@@ -7,8 +7,8 @@
     <title>{{ kit.full_name }} ({{ kit.handle }}) | SponsorSync Media Kit</title>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     {% set mk_raw_acc = (kit.agency_accent_hex | default('', true)) | string | trim %}
     {% set ns_acc = namespace(ok=(mk_raw_acc | length == 7 and mk_raw_acc.startswith('#'))) %}
@@ -27,22 +27,22 @@
 
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-surface: #FFFFFF;
-                --ss-surface-soft: #FDFBF7;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
-                --ss-border: #8C7E70;
-                --ss-border-soft: rgba(140, 126, 112, 0.35);
-                --ss-terra: {{ mk_raw_acc if ns_acc.ok else '#D92D20' }};
-                --ss-forest: #047857;
-                --ss-forest-bg: #ECFDF5;
-                --ss-terra-bg: #FEF2F2;
+                --ss-surface-soft: #FAF8F4;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
+                --ss-border: #9C9284;
+                --ss-border-soft: #DDD5C9;
+                --ss-terra: {{ mk_raw_acc if ns_acc.ok else '#B5441C' }};
+                --ss-forest: #166534;
+                --ss-forest-bg: #F2EFE8;
+                --ss-terra-bg: #F4EEEA;
             }
             body {
                 background: var(--ss-bg);
                 color: var(--ss-text);
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
                 line-height: 1.55;
                 min-height: 100vh;
             }
@@ -95,12 +95,12 @@
                 color: #FFFFFF;
                 display: grid;
                 place-items: center;
-                font-family: 'Fraunces', serif;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
                 font-size: 28px;
                 font-weight: 700;
             }
             .ss-title {
-                font-family: 'Fraunces', serif;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
                 font-size: 30px;
                 line-height: 1.2;
                 font-weight: 700;

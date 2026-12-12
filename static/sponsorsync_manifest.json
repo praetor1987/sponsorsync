@@ -5,8 +5,8 @@
   "start_url": "/sponsorsync",
   "scope": "/sponsorsync",
   "display": "standalone",
-  "background_color": "#06070D",
-  "theme_color": "#06070D",
+  "background_color": "#F7F3EC",
+  "theme_color": "#B5441C",
   "orientation": "portrait-primary",
   "icons": [
     {

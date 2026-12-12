@@ -2,6 +2,7 @@
 
 import logging
 import os
+import secrets
 from dotenv import load_dotenv
 from flask import Flask, jsonify, redirect, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -75,11 +76,15 @@ def create_app() -> Flask:
         static_folder=os.path.join(BASE_DIR, "static"),
         static_url_path="/static",
     )
-    app.secret_key = (
+    app.url_map.strict_slashes = False
+    secret_val = (
         os.environ.get("SECRET_KEY")
         or os.environ.get("FLASK_SECRET_KEY")
-        or "dev-local-sponsorsync-secret-change-in-prod"
-    )
+        or ""
+    ).strip()
+    if is_prod and not secret_val:
+        raise RuntimeError("SECRET_KEY obligatoriu in mediul de productie.")
+    app.secret_key = secret_val or secrets.token_hex(32)
     app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
     app.config["PORT"] = port
     app.config["IS_PRODUCTION"] = is_prod
@@ -113,7 +118,7 @@ def create_app() -> Flask:
 
     @app.route("/studio")
     def alias_studio():
-        return redirect("/sponsorsync/studio", code=302)
+        return redirect("/sponsorsync", code=302)
 
     @app.route("/admin")
     def alias_admin():
@@ -126,43 +131,43 @@ def create_app() -> Flask:
     @app.route("/health")
     def health():
         db_ok = False
-        db_status = "DB unreachable"
         conn = get_db_connection()
         if conn:
             try:
                 cur = conn.cursor()
-                cur.execute('SELECT COUNT(*) FROM "sponsorsync".bp_users;')
-                users_cnt = int(cur.fetchone()[0])
+                cur.execute("SELECT 1;")
+                cur.fetchone()
                 cur.close()
                 db_ok = True
-                db_status = f"OK ({users_cnt} users in sponsorsync.bp_users)"
-            except Exception as exc:
-                db_status = f"Schema/query pending: {str(exc)[:120]}"
+            except Exception:
+                db_ok = False
             finally:
                 conn.close()
-        status_code = 200 if (db_ok or not is_prod) else 503
+        status_code = 200 if db_ok else 503
         return jsonify({
-            "ok": True,
+            "ok": db_ok,
             "service": "SponsorSync Studio",
-            "env": os.environ.get("APP_ENV", "development"),
-            "port": port,
-            "schema": "sponsorsync",
+            "status": "ok" if db_ok else "degraded",
             "db_ok": db_ok,
-            "db_status": db_status,
-            "email_sink": "praetor19876@gmail.com",
         }), status_code
 
     @app.errorhandler(404)
     def handle_404(_err):
         if _wants_json_error():
             return jsonify({"success": False, "ok": False, "error": "Resursa solicitata nu a fost gasita."}), 404
-        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261212a"), 404
+        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261212d"), 404
 
     @app.errorhandler(413)
     def handle_413(_err):
         if _wants_json_error():
             return jsonify({"success": False, "ok": False, "message": "Fisierul depaseste limita maxima de 25 MB."}), 413
         return "Fisierul depaseste limita de 25 MB (SponsorSync Studio).", 413
+
+    @app.errorhandler(500)
+    def handle_500(_err):
+        if _wants_json_error():
+            return jsonify({"success": False, "ok": False, "message": "Eroare interna a serverului."}), 500
+        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261212d"), 500
 
     return app
 

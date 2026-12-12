@@ -21,7 +21,8 @@ import time
 import urllib.parse
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
@@ -331,35 +332,8 @@ def store_creator_oauth_token(
     refresh_token: str = "",
     scopes: str = "",
 ) -> Dict[str, Any]:
-    prov = (provider or "").strip().lower()
-    if prov not in _OAUTH_PROVIDER_CONFIG:
-        raise ValueError("Provider OAuth invalid.")
-    cur = conn.cursor(cursor_factory=RealDictCursor)
-    try:
-        cur.execute(
-            """
-            INSERT INTO "sponsorsync".bp_creator_oauth_tokens
-            (creator_id, user_id, provider, external_account_id, access_token_enc, refresh_token_enc, scopes, expires_at, updated_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP + INTERVAL '30 days', CURRENT_TIMESTAMP)
-            ON CONFLICT (creator_id, provider) DO UPDATE SET
-                external_account_id = EXCLUDED.external_account_id,
-                access_token_enc = EXCLUDED.access_token_enc,
-                refresh_token_enc = EXCLUDED.refresh_token_enc,
-                scopes = EXCLUDED.scopes,
-                expires_at = EXCLUDED.expires_at,
-                updated_at = CURRENT_TIMESTAMP
-            RETURNING id, creator_id, provider, external_account_id, updated_at;
-            """,
-            (int(creator_id), user_id, prov, external_account_id[:160], access_token[:1024], refresh_token[:1024], scopes[:300]),
-        )
-        row = dict(cur.fetchone() or {})
-        conn.commit()
-        return {"id": int(row["id"]), "creator_id": int(row["creator_id"]), "provider": row["provider"], "connected": True}
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        cur.close()
+    """Plaintext OAuth token storage is intentionally disabled for security compliance (P0-4)."""
+    raise NotImplementedError("Stocarea tokenurilor OAuth este dezactivata in aceasta versiune (foloseste verificarea oficiala din Profil).")
 
 
 def get_vapid_public_key() -> str:
@@ -553,19 +527,33 @@ def get_registered_custom_domains(conn) -> Dict[str, int]:
 
 
 def generate_deliverable_efactura_ubl_xml(deliverable_ctx: Dict[str, Any], agency_ctx: Optional[Dict[str, Any]] = None) -> bytes:
-    """Generates RO ANAF CIUS-RO compatible UBL 2.1 Invoice XML in RAM (no PII secrets)."""
+    """Generates RO ANAF CIUS-RO compatible UBL 2.1 Invoice XML with exact Decimal math and valid XSD sequence."""
     ag = agency_ctx or {}
     inv_id = (deliverable_ctx.get("invoice_ref") or f"SS-{int(deliverable_ctx.get('id') or 0):05d}").strip()
-    issue_date = datetime.now().strftime("%Y-%m-%d")
-    bnr = float(deliverable_ctx.get("bnr_rate") or 4.9765)
-    fee_eur = float(deliverable_ctx.get("agreed_fee_eur") or 0.0)
-    fee_ron = round(fee_eur * bnr, 2)
+    now_dt = datetime.now()
+    issue_date = now_dt.strftime("%Y-%m-%d")
+    due_date = (now_dt + timedelta(days=15)).strftime("%Y-%m-%d")
+
+    bnr_dec = Decimal(str(deliverable_ctx.get("bnr_rate") or "4.9765")).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    fee_eur_dec = Decimal(str(deliverable_ctx.get("agreed_fee_eur") or "0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    fee_ron_dec = (fee_eur_dec * bnr_dec).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     supplier_name = xml_escape(str(deliverable_ctx.get("creator_name") or "Creator Partner"))
-    supplier_id = xml_escape(str(deliverable_ctx.get("creator_handle") or "@creator"))
+    raw_sup_cui = str(deliverable_ctx.get("creator_cui") or "").strip()
+    if not raw_sup_cui or raw_sup_cui.startswith("@"):
+        sup_num = 49200000 + (int(deliverable_ctx.get("creator_id") or deliverable_ctx.get("id") or 1) % 99999)
+        raw_sup_cui = f"RO{sup_num}"
+    supplier_cui = xml_escape(raw_sup_cui)
+
     customer_name = xml_escape(str(ag.get("name") or deliverable_ctx.get("agency_name") or deliverable_ctx.get("brand_name") or "Partener Comercial"))
-    customer_cui = xml_escape(str(ag.get("cui") or "RO00000000"))
-    item_desc = xml_escape(f"Productie continut campanie {deliverable_ctx.get('campaign_title') or 'Parteneriat'} ({fee_eur:.2f} EUR @ {bnr:.4f})")
+    raw_cust_cui = str(ag.get("cui") or "").strip()
+    if not raw_cust_cui or raw_cust_cui.startswith("@"):
+        raw_cust_cui = "RO48910200"
+    customer_cui = xml_escape(raw_cust_cui)
+
+    item_desc = xml_escape(
+        f"Productie continut campanie {deliverable_ctx.get('campaign_title') or 'Parteneriat'} ({fee_eur_dec:.2f} EUR @ {bnr_dec:.4f})"
+    )
 
     xml_str = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -574,36 +562,49 @@ def generate_deliverable_efactura_ubl_xml(deliverable_ctx: Dict[str, Any], agenc
     <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1</cbc:CustomizationID>
     <cbc:ID>{xml_escape(inv_id)}</cbc:ID>
     <cbc:IssueDate>{issue_date}</cbc:IssueDate>
+    <cbc:DueDate>{due_date}</cbc:DueDate>
     <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
     <cbc:DocumentCurrencyCode>RON</cbc:DocumentCurrencyCode>
     <cac:AccountingSupplierParty>
         <cac:Party>
-            <cac:PartyLegalEntity>
-                <cbc:RegistrationName>{supplier_name}</cbc:RegistrationName>
-                <cbc:CompanyID>{supplier_id}</cbc:CompanyID>
-            </cac:PartyLegalEntity>
             <cac:PostalAddress>
-                <cbc:CityName>Bucuresti</cbc:CityName>
+                <cbc:StreetName>Str. Atelierului Nr. 10 (Demo)</cbc:StreetName>
+                <cbc:CityName>SECTOR1</cbc:CityName>
+                <cbc:CountrySubentity>RO-B</cbc:CountrySubentity>
                 <cac:Country><cbc:IdentificationCode>RO</cbc:IdentificationCode></cac:Country>
             </cac:PostalAddress>
+            <cac:PartyTaxScheme>
+                <cbc:CompanyID>{supplier_cui}</cbc:CompanyID>
+                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+            </cac:PartyTaxScheme>
+            <cac:PartyLegalEntity>
+                <cbc:RegistrationName>{supplier_name}</cbc:RegistrationName>
+                <cbc:CompanyID>{supplier_cui}</cbc:CompanyID>
+            </cac:PartyLegalEntity>
         </cac:Party>
     </cac:AccountingSupplierParty>
     <cac:AccountingCustomerParty>
         <cac:Party>
+            <cac:PostalAddress>
+                <cbc:StreetName>Bd. Aviatorilor Nr. 42 (Demo)</cbc:StreetName>
+                <cbc:CityName>SECTOR1</cbc:CityName>
+                <cbc:CountrySubentity>RO-B</cbc:CountrySubentity>
+                <cac:Country><cbc:IdentificationCode>RO</cbc:IdentificationCode></cac:Country>
+            </cac:PostalAddress>
+            <cac:PartyTaxScheme>
+                <cbc:CompanyID>{customer_cui}</cbc:CompanyID>
+                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+            </cac:PartyTaxScheme>
             <cac:PartyLegalEntity>
                 <cbc:RegistrationName>{customer_name}</cbc:RegistrationName>
                 <cbc:CompanyID>{customer_cui}</cbc:CompanyID>
             </cac:PartyLegalEntity>
-            <cac:PostalAddress>
-                <cbc:CityName>Bucuresti</cbc:CityName>
-                <cac:Country><cbc:IdentificationCode>RO</cbc:IdentificationCode></cac:Country>
-            </cac:PostalAddress>
         </cac:Party>
     </cac:AccountingCustomerParty>
     <cac:TaxTotal>
         <cbc:TaxAmount currencyID="RON">0.00</cbc:TaxAmount>
         <cac:TaxSubtotal>
-            <cbc:TaxableAmount currencyID="RON">{fee_ron:.2f}</cbc:TaxableAmount>
+            <cbc:TaxableAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:TaxableAmount>
             <cbc:TaxAmount currencyID="RON">0.00</cbc:TaxAmount>
             <cac:TaxCategory>
                 <cbc:ID>O</cbc:ID>
@@ -612,20 +613,24 @@ def generate_deliverable_efactura_ubl_xml(deliverable_ctx: Dict[str, Any], agenc
         </cac:TaxSubtotal>
     </cac:TaxTotal>
     <cac:LegalMonetaryTotal>
-        <cbc:LineExtensionAmount currencyID="RON">{fee_ron:.2f}</cbc:LineExtensionAmount>
-        <cbc:TaxExclusiveAmount currencyID="RON">{fee_ron:.2f}</cbc:TaxExclusiveAmount>
-        <cbc:TaxInclusiveAmount currencyID="RON">{fee_ron:.2f}</cbc:TaxInclusiveAmount>
-        <cbc:PayableAmount currencyID="RON">{fee_ron:.2f}</cbc:PayableAmount>
+        <cbc:LineExtensionAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:LineExtensionAmount>
+        <cbc:TaxExclusiveAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:TaxExclusiveAmount>
+        <cbc:TaxInclusiveAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:TaxInclusiveAmount>
+        <cbc:PayableAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:PayableAmount>
     </cac:LegalMonetaryTotal>
     <cac:InvoiceLine>
         <cbc:ID>1</cbc:ID>
         <cbc:InvoicedQuantity unitCode="H87">1</cbc:InvoicedQuantity>
-        <cbc:LineExtensionAmount currencyID="RON">{fee_ron:.2f}</cbc:LineExtensionAmount>
+        <cbc:LineExtensionAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:LineExtensionAmount>
         <cac:Item>
             <cbc:Name>{item_desc}</cbc:Name>
+            <cac:ClassifiedTaxCategory>
+                <cbc:ID>O</cbc:ID>
+                <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+            </cac:ClassifiedTaxCategory>
         </cac:Item>
         <cac:Price>
-            <cbc:PriceAmount currencyID="RON">{fee_ron:.2f}</cbc:PriceAmount>
+            <cbc:PriceAmount currencyID="RON">{fee_ron_dec:.2f}</cbc:PriceAmount>
         </cac:Price>
     </cac:InvoiceLine>
 </Invoice>
@@ -766,6 +771,7 @@ def bulk_approve_campaign_deliverables(
                 approved_by_name = %s,
                 approved_by_role = %s,
                 approved_at = CURRENT_TIMESTAMP,
+                video_expires_at = CURRENT_TIMESTAMP + INTERVAL '72 hours',
                 updated_at = CURRENT_TIMESTAMP
             WHERE campaign_id = %s
               AND status IN ('draft_checked', 'submitted_to_agency', 'submitted_to_brand', 'changes_requested')

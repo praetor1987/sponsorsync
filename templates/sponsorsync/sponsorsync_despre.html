@@ -7,17 +7,17 @@
     <title>Despre Noi | SponsorSync Studio</title>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     <style>
         @layer reset, base, components, theme, utilities;
         @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
         @layer base {
             body {
-                background: #FAF6F0;
-                color: #1F1A17;
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                background: var(--ss-bg, #F7F3EC);
+                color: var(--ss-text, #141312);
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
                 line-height: 1.65;
                 padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
             }
@@ -29,7 +29,7 @@
                 position: fixed;
                 inset: 0;
                 z-index: 80;
-                background: rgba(31, 26, 23, 0.52);
+                background: rgba(11, 11, 14, 0.56);
                 backdrop-filter: blur(5px);
                 align-items: flex-end;
                 justify-content: center;
@@ -40,9 +40,9 @@
             .ss-sheet {
                 width: 100%;
                 max-width: 440px;
-                background: #FFFFFF;
-                border: 1.5px solid #8C7E70;
-                border-radius: 24px;
+                background: var(--ss-card, #FFFFFF);
+                border: 1px solid var(--ss-divider, #DDD5C9);
+                border-radius: 14px;
                 padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px));
             }
             .ss-toast {
@@ -54,9 +54,10 @@
                 margin: 0 auto;
                 z-index: 180;
                 padding: 12px 18px;
-                border-radius: 15px;
-                background: #1F1A17;
-                color: #FFFFFF;
+                border-radius: 10px;
+                background: #141312;
+                color: #F7F3EC;
+                border: 1px solid #B5441C;
                 font-size: 13.5px;
                 font-weight: 600;
                 text-align: center;
@@ -69,7 +70,7 @@
             .ss-btn-pill {
                 min-height: 42px;
                 padding: 8px 18px;
-                border-radius: 9999px;
+                border-radius: 8px;
                 background: #B5441C;
                 color: #FFFFFF;
                 text-decoration: none;
@@ -80,37 +81,37 @@
             }
             .ss-lang-pill {
                 display: inline-flex;
-                background: #EFE8DC;
-                border: 1px solid #8C7E70;
-                border-radius: 9999px;
+                background: var(--ss-sand, #EFE9DF);
+                border: 1px solid var(--ss-divider, #DDD5C9);
+                border-radius: 8px;
                 padding: 3px;
             }
             .ss-lang-btn {
                 border: none;
                 background: transparent;
                 padding: 5px 11px;
-                border-radius: 9999px;
+                border-radius: 6px;
                 font-size: 12px;
                 font-weight: 700;
-                color: #1F1A17;
+                color: var(--ss-text, #141312);
                 cursor: pointer;
             }
             .ss-lang-btn.active { background: #B5441C; color: #FFFFFF; }
             .ss-hero {
-                background: #FFFFFF;
-                border: 1px solid #8C7E70;
-                border-radius: 24px;
+                background: var(--ss-card, #FFFFFF);
+                border: 1px solid var(--ss-divider, #DDD5C9);
+                border-radius: 14px;
                 padding: 34px 28px;
                 margin-bottom: 24px;
-                box-shadow: 0 12px 32px rgba(31, 26, 23, 0.05);
+                box-shadow: 0 6px 20px rgba(20, 19, 18, 0.04);
             }
             .ss-badge {
                 display: inline-block;
                 padding: 4px 12px;
                 border-radius: 9999px;
-                background: #FFF5F0;
-                color: #B5441C;
-                border: 1px solid #B5441C;
+                background: var(--ss-pill-bg, #F2EFE8);
+                color: var(--ss-terra, #B5441C);
+                border: 1px solid var(--ss-pill-border, #DFD8CC);
                 font-size: 11px;
                 font-weight: 700;
                 text-transform: uppercase;
@@ -118,7 +119,7 @@
                 margin-bottom: 12px;
             }
             h1 {
-                font-family: 'Fraunces', Georgia, serif;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
                 font-size: 30px;
                 line-height: 1.2;
                 margin-bottom: 14px;
@@ -130,18 +131,18 @@
                 margin-bottom: 24px;
             }
             .ss-card {
-                background: #FDFBF7;
-                border: 1px solid #8C7E70;
-                border-radius: 20px;
+                background: var(--ss-ivory, #FAF8F4);
+                border: 1px solid var(--ss-divider, #DDD5C9);
+                border-radius: 14px;
                 padding: 24px;
             }
             .ss-card h2 {
-                font-family: 'Fraunces', Georgia, serif;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
                 font-size: 18px;
                 margin-bottom: 8px;
-                color: #1F1A17;
+                color: var(--ss-text, #141312);
             }
-            .ss-card p { font-size: 14px; color: #5C5148; }
+            .ss-card p { font-size: 14px; color: var(--ss-muted, #5C564E); }
         }
     </style>
 </head>

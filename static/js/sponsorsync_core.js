@@ -70,7 +70,9 @@
         };
         var notifyErr = function () {
             if (typeof onErr === "function") onErr();
-            else if (typeof onOk === "string" && typeof window.showToast === "function") window.showToast(onOk);
+            else if (typeof window.showToast === "function") {
+                window.showToast("Copierea automat\u0103 a e\u0219uat. Copiaz\u0103 manual textul.", "error");
+            }
         };
         function fallbackExecCopy() {
             try {
@@ -108,18 +110,18 @@
 
     function getTheme() {
         try {
-            return localStorage.getItem("ss_theme") === "light" ? "light" : "dark";
+            return localStorage.getItem("ss_theme") === "dark" ? "dark" : "light";
         } catch (e) {
-            return "dark";
+            return "light";
         }
     }
 
     function applyTheme(theme) {
-        var t = (theme === "light") ? "light" : "dark";
+        var t = (theme === "dark") ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", t);
         try { localStorage.setItem("ss_theme", t); } catch (e) {}
         var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute("content", t === "light" ? "#F7F8FC" : "#06070D");
+        if (metaTheme) metaTheme.setAttribute("content", t === "dark" ? "#0B0B0E" : "#F7F3EC");
         return t;
     }
 
@@ -138,7 +140,7 @@
     }
 
     function applyDialogSemantics() {
-        var sheets = document.querySelectorAll(".ss-backdrop, #mk-mobile-drawer");
+        var sheets = document.querySelectorAll(".ss-backdrop, #mk-mobile-drawer, .ss-mobile-drawer");
         var anyOpen = false;
         sheets.forEach(function (el) {
             if (!el.getAttribute("role")) el.setAttribute("role", "dialog");
@@ -166,7 +168,7 @@
                 mutations.forEach(function (m) {
                     if (m.attributeName === "class") {
                         var tgt = m.target;
-                        if (tgt.classList && (tgt.classList.contains("ss-backdrop") || tgt.id === "mk-mobile-drawer")) {
+                        if (tgt.classList && (tgt.classList.contains("ss-backdrop") || tgt.id === "mk-mobile-drawer" || tgt.classList.contains("ss-mobile-drawer"))) {
                             changed = true;
                             if (tgt.classList.contains("open")) {
                                 _lastFocusedBeforeModal = document.activeElement;

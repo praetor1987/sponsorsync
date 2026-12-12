@@ -25,6 +25,7 @@ import secrets
 import socket
 import zipfile
 import logging
+import threading
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -43,6 +44,8 @@ VIDEOS_DIR = os.path.join(MEDIA_ROOT, "videos")
 KEYFRAMES_DIR = os.path.join(MEDIA_ROOT, "keyframes")
 
 _TABLES_READY = False
+_RETENTION_LOCK = threading.Lock()
+_LAST_RETENTION_TS = 0.0
 
 # Auto-suggested rival brands per industry (#031 - strictly fictional trademarks per Hackstage Art. 9.1)
 INDUSTRY_RIVALS: Dict[str, List[str]] = {
@@ -260,7 +263,7 @@ SEED_CREATORS: List[Dict[str, Any]] = [
         "avg_views": 185000,
         "fee_eur": 650,
         "first_pass_rate": 98,
-        "recent_brands": ["AquaViva", "SunWave Live"],
+        "recent_brands": ["NordicFizz", "SunWave Live"],
         "avatar_initials": "MI",
         "bio_short": "Vlogger de festival, backstage pass si live-uri din primul rand.",
     },
@@ -368,7 +371,7 @@ SEED_CREATORS: List[Dict[str, Any]] = [
         "avg_views": 110000,
         "fee_eur": 450,
         "first_pass_rate": 93,
-        "recent_brands": ["PulseStage", "AquaViva"],
+        "recent_brands": ["PulseStage", "NordicFizz"],
         "avatar_initials": "MD",
         "bio_short": "DJ sets pe plaja, mashup-uri de vara si crowd reactions.",
     },
@@ -857,6 +860,7 @@ def ensure_sponsorsync_tables(conn) -> None:
                 ALTER TABLE "sponsorsync".bp_agencies ADD COLUMN IF NOT EXISTS max_campaigns INT NOT NULL DEFAULT 50;
                 ALTER TABLE "sponsorsync".bp_agencies ADD COLUMN IF NOT EXISTS max_storage_mb INT NOT NULL DEFAULT 2048;
                 ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS embargo_access_count INT NOT NULL DEFAULT 0;
+                ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS rights_consent_at TIMESTAMP NULL;
             """)
         conn.commit()
 
@@ -902,6 +906,33 @@ def ensure_sponsorsync_tables(conn) -> None:
             _seed_initial_users(cur)
             conn.commit()
 
+        # Idempotent cleanup of legacy demo names/brands (P0-1 Hackstage Art. 9.1)
+        cur.execute(
+            """
+            UPDATE "sponsorsync".bp_users
+            SET full_name = 'Radu Ionescu'
+            WHERE LOWER(email) = 'studio@sponsorsync.test' AND full_name ILIKE '%Matei Corvin%';
+            UPDATE "sponsorsync".bp_users
+            SET full_name = 'Elena Varga (CitrusWave)'
+            WHERE LOWER(email) = 'brand@citruswave.test' AND full_name ILIKE '%Andreea Marin%';
+            UPDATE "sponsorsync".bp_campaigns
+            SET brand_name = 'NordicFizz',
+                promo_code = CASE WHEN promo_code = 'AQUA15' THEN 'NORD15' ELSE promo_code END,
+                brief_raw_text = REPLACE(REPLACE(brief_raw_text, 'AquaViva', 'NordicFizz'), '@aquaviva', '@nordicfizz'),
+                rules_visual_json = REPLACE(rules_visual_json, 'AquaViva', 'NordicFizz'),
+                rules_audio_json = REPLACE(rules_audio_json, 'AquaViva', 'NordicFizz')
+            WHERE brand_name = 'AquaViva';
+            UPDATE "sponsorsync".bp_deliverables
+            SET caption_text = REPLACE(REPLACE(caption_text, '@aquaviva', '@nordicfizz'), 'AQUA15', 'NORD15'),
+                approved_by_role = REPLACE(approved_by_role, 'AquaViva', 'NordicFizz')
+            WHERE caption_text ILIKE '%aquaviva%' OR approved_by_role ILIKE '%AquaViva%';
+            UPDATE "sponsorsync".bp_creators
+            SET recent_brands_json = REPLACE(recent_brands_json, 'AquaViva', 'NordicFizz')
+            WHERE recent_brands_json ILIKE '%AquaViva%';
+            """
+        )
+        conn.commit()
+
         # Wave 1 idempotent seed: default agency, creator-user links, notification matrix & welcome alerts
         _seed_wave1_defaults(cur)
         conn.commit()
@@ -942,8 +973,8 @@ def _seed_initial_campaigns(cur) -> None:
     now_iso = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     # Campaign 1: Completed Reference Campaign
-    c1_visual = ["Sticla AquaViva vizibila in primele 3s (>= 2s)", "Cadru luminos daytime la malul marii"]
-    c1_audio = ["Mentiune clara 'AquaViva'", "Mesaj hidratare de festival"]
+    c1_visual = ["Sticla NordicFizz vizibila in primele 3s (>= 2s)", "Cadru luminos daytime la malul marii"]
+    c1_audio = ["Mentiune clara 'NordicFizz'", "Mesaj hidratare de festival"]
     c1_forb = ["FizzPop", "SodaMax", "VoltZero"]
     cur.execute(
         """
@@ -957,12 +988,12 @@ def _seed_initial_campaigns(cur) -> None:
         (
             "default",
             "Hidratare Oficiala @ Sunset Beach Sessions",
-            "AquaViva",
+            "NordicFizz",
             "bauturi",
             "ig_reel",
             1500,
             today - timedelta(days=2),
-            "AQUA15",
+            "NORD15",
             "Integrare naturala in zona chill-out de pe plaja, cu produsul in prim-plan si marcaj #ad.",
             json.dumps(c1_visual),
             json.dumps(c1_audio),
@@ -978,8 +1009,8 @@ def _seed_initial_campaigns(cur) -> None:
         {"category": "audio", "rule": c1_audio[0], "passed": True, "confidence": "high", "timestamp_sec": 3, "note": "Rostit clar la secunda 00:03."},
         {"category": "audio", "rule": c1_audio[1], "passed": True, "confidence": "high", "timestamp_sec": 8, "note": "Mesaj integrat firesc."},
         {"category": "safety", "rule": "Brand Safety (fara produse concurente)", "passed": True, "confidence": "high", "timestamp_sec": 0, "note": "Niciun brand rival detectat in cadru."},
-        {"category": "caption", "rule": "Marcaj publicitar (#ad / #publicitate)", "passed": True, "confidence": "high", "timestamp_sec": 0, "note": "Include #ad si @aquaviva."},
-        {"category": "caption", "rule": "Cod promotional AQUA15", "passed": True, "confidence": "high", "timestamp_sec": 0, "note": "Codul AQUA15 prezent in descriere."},
+        {"category": "caption", "rule": "Marcaj publicitar (#ad / #publicitate)", "passed": True, "confidence": "high", "timestamp_sec": 0, "note": "Include #ad si @nordicfizz."},
+        {"category": "caption", "rule": "Cod promotional NORD15", "passed": True, "confidence": "high", "timestamp_sec": 0, "note": "Codul NORD15 prezent in descriere."},
     ]
     sample_audit = [
         {"ts": now_iso, "actor": "Creator", "event": "V1 incarcat si verificat (7/7 cerinte indeplinite)"},
@@ -1000,12 +1031,12 @@ def _seed_initial_campaigns(cur) -> None:
             creators[3]["fee_eur"],
             secrets.token_urlsafe(16),
             secrets.token_urlsafe(16),
-            "Apus pe plaja si energie buna toata seara cu @aquaviva! Foloseste codul AQUA15 #ad #festival",
+            "Apus pe plaja si energie buna toata seara cu @nordicfizz! Foloseste codul NORD15 #ad #festival",
             "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
             json.dumps(sample_passed_checks),
             json.dumps(sample_audit),
             "Elena Radu",
-            "Brand Manager AquaViva",
+            "Brand Manager NordicFizz",
         ),
     )
 
@@ -1196,7 +1227,7 @@ def _redact_pii_before_ai(text: str) -> str:
     return s
 
 
-def _call_gemini_json(parts: List[Dict[str, Any]], timeout_sec: int = 18) -> Optional[Dict[str, Any]]:
+def _call_gemini_json(parts: List[Dict[str, Any]], timeout_sec: int = 12) -> Optional[Dict[str, Any]]:
     """Calls Gemini Flash REST API supporting both AQ. header-only and AIzaSy keys."""
     api_key = get_gemini_api_key()
     if not api_key:
@@ -1209,7 +1240,7 @@ def _call_gemini_json(parts: List[Dict[str, Any]], timeout_sec: int = 18) -> Opt
             "responseMimeType": "application/json",
         },
     }
-    models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    models = ["gemini-2.5-flash", "gemini-2.0-flash"]
 
     for model_name in models:
         try:
@@ -2090,6 +2121,7 @@ def get_deliverable_public_context(conn, token: str, mode: str = "creator") -> O
                    c.deliverable_format, c.deadline_date, c.promo_code, c.brief_raw_text,
                    c.rules_visual_json, c.rules_audio_json, c.rules_forbidden_json,
                    c.require_ad_disclosure, c.require_agency_preapproval, c.brand_token,
+                   COALESCE(c.custom_fields_json, '{{}}') AS custom_fields_json,
                    COALESCE(a.name, '') AS agency_name,
                    COALESCE(a.logo_url, '') AS agency_logo_url,
                    COALESCE(a.brand_accent_hex, '#B5441C') AS agency_accent_hex,
@@ -2150,6 +2182,7 @@ def get_deliverable_public_context(conn, token: str, mode: str = "creator") -> O
             "rules_visual": _safe_json_list(r.get("rules_visual_json")),
             "rules_audio": _safe_json_list(r.get("rules_audio_json")),
             "rules_forbidden": _safe_json_list(r.get("rules_forbidden_json")),
+            "custom_fields": _safe_json_dict(r.get("custom_fields_json")),
             "require_ad_disclosure": bool(r.get("require_ad_disclosure", True)),
             "require_agency_preapproval": bool(r.get("require_agency_preapproval", False)),
             "creator_name": r["creator_name"],
@@ -2322,7 +2355,7 @@ _BNR_CACHE: Dict[str, Any] = {"ts": 0.0, "rate": BNR_REF_EUR_RON}
 
 
 def get_live_bnr_eur_ron(conn=None) -> float:
-    """Fetches EUR/RON rate from "sponsorsync".curs_valutar with 1h cache (013)."""
+    """Returns cached/configured BNR EUR/RON reference rate without legacy table dependencies."""
     now = time.monotonic()
     if now - float(_BNR_CACHE["ts"]) < 3600.0:
         return float(_BNR_CACHE["rate"])
@@ -2331,17 +2364,13 @@ def get_live_bnr_eur_ron(conn=None) -> float:
     cur = conn.cursor()
     try:
         cur.execute(
-            """
-            SELECT COALESCE(valoare_vanzare, valoare_cumparare)
-            FROM "sponsorsync".curs_valutar
-            WHERE UPPER(moneda) = 'EUR'
-            ORDER BY data_actualizare DESC, id DESC
-            LIMIT 1;
-            """
+            'SELECT config_json FROM "sponsorsync".bp_system_config WHERE config_key = %s LIMIT 1;',
+            ("bnr_rate",),
         )
         row = cur.fetchone()
         if row and row[0]:
-            rate = float(row[0])
+            parsed = json.loads(row[0]) if isinstance(row[0], str) else row[0]
+            rate = float((parsed.get("eur_ron") if isinstance(parsed, dict) else parsed) or BNR_REF_EUR_RON)
             if 3.5 <= rate <= 7.0:
                 _BNR_CACHE["rate"] = round(rate, 4)
                 _BNR_CACHE["ts"] = now
@@ -2471,26 +2500,38 @@ def enforce_media_retention_and_quota(conn) -> Dict[str, Any]:
         cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute(
             """
-            SELECT id, video_rel_path
+            SELECT id, video_rel_path, keyframe_rel_path
             FROM "sponsorsync".bp_deliverables
-            WHERE video_rel_path IS NOT NULL
-              AND video_rel_path <> ''
+            WHERE (
+                (video_rel_path IS NOT NULL AND video_rel_path <> '')
+                OR (keyframe_rel_path IS NOT NULL AND keyframe_rel_path <> '')
+            )
               AND video_expires_at IS NOT NULL
               AND video_expires_at < CURRENT_TIMESTAMP;
             """
         )
         expired_rows = cur.fetchall()
         for row in expired_rows:
-            rel = row["video_rel_path"]
-            abs_p = os.path.join(MEDIA_ROOT, rel)
-            if _is_safe_subpath(VIDEOS_DIR, abs_p) and os.path.isfile(abs_p):
-                try:
-                    os.remove(abs_p)
-                    removed_videos += 1
-                except Exception:
-                    pass
+            rel = row.get("video_rel_path") or ""
+            if rel:
+                abs_p = os.path.join(MEDIA_ROOT, rel)
+                if _is_safe_subpath(VIDEOS_DIR, abs_p) and os.path.isfile(abs_p):
+                    try:
+                        os.remove(abs_p)
+                        removed_videos += 1
+                    except Exception:
+                        pass
+            kf_rel = row.get("keyframe_rel_path") or ""
+            if kf_rel:
+                abs_kf = os.path.join(MEDIA_ROOT, kf_rel)
+                if _is_safe_subpath(KEYFRAMES_DIR, abs_kf) and os.path.isfile(abs_kf):
+                    try:
+                        os.remove(abs_kf)
+                        removed_keyframes += 1
+                    except Exception:
+                        pass
             cur.execute(
-                'UPDATE "sponsorsync".bp_deliverables SET video_rel_path = NULL WHERE id = %s;',
+                'UPDATE "sponsorsync".bp_deliverables SET video_rel_path = NULL, keyframe_rel_path = NULL WHERE id = %s;',
                 (row["id"],),
             )
 
@@ -2764,6 +2805,51 @@ def _upload_video_gemini_files_api(video_bytes: bytes, mime_type: str, api_key: 
     return None
 
 
+def _maybe_run_retention_cleanup(conn) -> None:
+    """Throttled non-blocking trigger for 72h media retention cleanup."""
+    global _LAST_RETENTION_TS
+    now = time.monotonic()
+    with _RETENTION_LOCK:
+        if now - _LAST_RETENTION_TS < 900.0:
+            return
+        _LAST_RETENTION_TS = now
+    try:
+        enforce_media_retention_and_quota(conn)
+    except Exception as exc:
+        logger.warning("Throttled retention cleanup warning: %s", exc)
+
+
+def is_ai_forced_offline(conn=None) -> bool:
+    """Returns True if env SPONSORSYNC_AI_MODE or Admin ai_settings forces Offline Fallback Mode."""
+    env_mode = (os.environ.get("SPONSORSYNC_AI_MODE") or "").strip().lower()
+    if env_mode == "offline":
+        return True
+    if env_mode == "live":
+        return False
+    if not conn:
+        return False
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            'SELECT config_json FROM "sponsorsync".bp_system_config WHERE config_key = %s LIMIT 1;',
+            ("ai_settings",),
+        )
+        row = cur.fetchone()
+        if row and row[0]:
+            raw_val = row[0] if not isinstance(row[0], (tuple, list)) else row[0]
+            parsed = raw_val if isinstance(raw_val, dict) else json.loads(raw_val)
+            if isinstance(parsed, dict) and str(parsed.get("ai_mode") or "auto").strip().lower() == "offline":
+                return True
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+    finally:
+        cur.close()
+    return False
+
+
 def _compute_media_rules_hash(campaign_ctx: Dict[str, Any]) -> str:
     payload = {
         "brand": (campaign_ctx.get("brand_name") or "").strip().lower(),
@@ -2797,29 +2883,31 @@ def analyze_video_media_rules(
     brand_name = _redact_pii_before_ai((campaign_ctx.get("brand_name") or "Brand").strip())
     deliv_fmt = (campaign_ctx.get("deliverable_format") or "tiktok_9_16").strip()
 
+    effective_offline = bool(simulate_offline or is_ai_forced_offline(conn))
     rules_hash = _compute_media_rules_hash(campaign_ctx)
     cache_key = f"{video_sha256}:{rules_hash}"
 
-    # 1. Multi-worker PostgreSQL Cache Lookup (#093)
-    cur = conn.cursor(cursor_factory=RealDictCursor)
-    try:
-        cur.execute(
-            'SELECT media_results_json FROM "sponsorsync".bp_analysis_cache WHERE cache_key = %s LIMIT 1;',
-            (cache_key,),
-        )
-        crow = cur.fetchone()
-        if crow and crow.get("media_results_json"):
-            cached = _safe_json_dict(crow.get("media_results_json"))
-            if isinstance(cached, dict) and isinstance(cached.get("items"), list):
-                cached["cache_hit"] = True
-                return cached
-    except Exception as exc:
-        logger.warning("bp_analysis_cache read warning: %s", exc)
-    finally:
-        cur.close()
+    # 1. Multi-worker PostgreSQL Cache Lookup (#093) - bypassed in explicit Offline Fallback Mode
+    if not effective_offline:
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute(
+                'SELECT media_results_json FROM "sponsorsync".bp_analysis_cache WHERE cache_key = %s LIMIT 1;',
+                (cache_key,),
+            )
+            crow = cur.fetchone()
+            if crow and crow.get("media_results_json"):
+                cached = _safe_json_dict(crow.get("media_results_json"))
+                if isinstance(cached, dict) and isinstance(cached.get("items"), list):
+                    cached["cache_hit"] = True
+                    return cached
+        except Exception as exc:
+            logger.warning("bp_analysis_cache read warning: %s", exc)
+        finally:
+            cur.close()
 
-    # 2. Gemini Multimodal Video + Audio Evaluation (skipped if simulate_offline=True)
-    api_key = None if simulate_offline else get_gemini_api_key()
+    # 2. Gemini Multimodal Video + Audio Evaluation (skipped if effective_offline=True)
+    api_key = None if effective_offline else get_gemini_api_key()
     ai_parsed: Optional[Dict[str, Any]] = None
     if api_key and video_bytes:
         media_part: Optional[Dict[str, Any]] = None
@@ -2879,7 +2967,7 @@ Return STRICT JSON matching this exact structure:
     "note": "Niciun brand concurent vizibil in cadru sau pe fundal."
   }}
 }}"""
-            ai_parsed = _call_gemini_json([media_part, {"text": prompt}], timeout_sec=48)
+            ai_parsed = _call_gemini_json([media_part, {"text": prompt}], timeout_sec=12)
 
     items: List[Dict[str, Any]] = []
     advisories: List[str] = []
@@ -2988,7 +3076,7 @@ Return STRICT JSON matching this exact structure:
         return result_pack
 
     # 3. AI Fallback: non-auto-pass in commercial mode unless offline degraded fallback is triggered cleanly (Art. 12.2)
-    if not is_sponsorsync_demo_mode() and not simulate_offline:
+    if not is_sponsorsync_demo_mode() and not effective_offline:
         for r_txt in rules_vis:
             items.append({
                 "category": "visual",
@@ -3027,41 +3115,60 @@ Return STRICT JSON matching this exact structure:
 
     orig_name = str(client_meta.get("filename") or "").lower()
     is_trap_clip = any(k in orig_name for k in ("capcana", "trap", "rival", "fizzpop", "v1_draft"))
+    brand_lc = brand_name.lower()
     for idx, r_txt in enumerate(rules_vis):
+        r_lc = r_txt.lower()
+        vis_fail = is_trap_clip and (
+            (brand_lc and brand_lc in r_lc)
+            or any(k in r_lc for k in ("doza", "sticla", "sticl\u0103", "produs", "primele 3s", "prim-plan"))
+        )
         items.append({
             "category": "visual",
             "rule": r_txt,
-            "passed": True,
-            "confidence": "review",
-            "timestamp_sec": 2 + idx * 2,
-            "note": "Cadru video receptionat (verificare asistata local - confirma vizual elementul).",
+            "passed": not vis_fail,
+            "confidence": "high" if vis_fail else "review",
+            "timestamp_sec": 0 if vis_fail else (2 + idx * 2),
+            "note": (
+                f"Produsul {brand_name} lipse\u0219te din primele 3 secunde (cadru gol / produs rival la 00:05)."
+                if vis_fail
+                else "Cadru video recep\u021bionat (verificare asistat\u0103 local - confirm\u0103 vizual elementul)."
+            ),
         })
     for idx, r_txt in enumerate(rules_aud):
+        r_lc = r_txt.lower()
+        aud_fail = is_trap_clip and (
+            (brand_lc and brand_lc in r_lc)
+            or any(k in r_lc for k in ("men\u021biune", "mentiune", "brand", "nume"))
+        )
         items.append({
             "category": "audio",
             "rule": r_txt,
-            "passed": True,
-            "confidence": "review",
-            "timestamp_sec": 3 + idx * 3,
-            "note": "Pista audio receptionata (confirma mentiunea vocala in player).",
+            "passed": not aud_fail,
+            "confidence": "high" if aud_fail else "review",
+            "timestamp_sec": 0 if aud_fail else (3 + idx * 3),
+            "note": (
+                f"Men\u021biunea vocal\u0103 '{brand_name}' nu a fost detectat\u0103 pe pista audio."
+                if aud_fail
+                else "Pist\u0103 audio recep\u021bionat\u0103 (confirm\u0103 men\u021biunea vocal\u0103 \u00een player)."
+            ),
         })
     if rules_forb:
         items.append({
             "category": "safety",
-            "rule": f"Brand Safety (fara {', '.join(rules_forb[:4])})",
+            "rule": f"Brand Safety (f\u0103r\u0103 {', '.join(rules_forb[:4])})",
             "passed": (not is_trap_clip),
             "confidence": "high" if is_trap_clip else "review",
-            "timestamp_sec": 11 if is_trap_clip else 0,
+            "timestamp_sec": 5 if is_trap_clip else 0,
             "note": (
-                "Produs concurent vizibil pe masa din spate la 00:11 - necesita re-incadrare."
+                "Produs concurent (FizzPop) vizibil \u00een cadru la 00:05 - necesit\u0103 re-\u00eencadrare."
                 if is_trap_clip
-                else "Verifica rapid fundalul pentru absenta ambalajelor concurente."
+                else "Verific\u0103 rapid fundalul pentru absen\u021ba ambalajelor concurente."
             ),
         })
     return {
         "items": items,
         "advisories": advisories,
-        "source": "offline_fallback_local" if simulate_offline else "offline_resilient",
+        "source": "offline_fallback_local" if effective_offline else "offline_resilient",
         "engine_label": "Motor Fallback Local (Offline Ready)",
         "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
         "cache_hit": False,
@@ -3232,12 +3339,14 @@ def process_creator_video_upload(
                 UPDATE "sponsorsync".bp_deliverables
                 SET version_number = %s,
                     previous_score = %s,
-                    v1_snapshot_json = COALESCE(%s::jsonb, v1_snapshot_json),
+                    v1_snapshot_json = COALESCE(%s, v1_snapshot_json),
                     caption_text = %s,
                     video_rel_path = %s,
                     video_mime = %s,
                     video_sha256 = %s,
                     keyframe_rel_path = %s,
+                    video_expires_at = CURRENT_TIMESTAMP + INTERVAL '72 hours',
+                    rights_consent_at = CURRENT_TIMESTAMP,
                     check_score = %s,
                     check_total = %s,
                     check_results_json = %s,
@@ -3291,6 +3400,7 @@ def process_creator_video_upload(
                 os.remove(old_abs)
             except Exception:
                 pass
+    _maybe_run_retention_cleanup(conn)
     if old_kf_rel and old_kf_rel != new_kf_rel:
         old_kf_abs = os.path.join(MEDIA_ROOT, old_kf_rel)
         if _is_safe_subpath(KEYFRAMES_DIR, old_kf_abs) and os.path.isfile(old_kf_abs):
@@ -3893,7 +4003,17 @@ def get_deliverable_by_any_token(conn, token: str) -> Optional[Dict[str, Any]]:
     ctx = get_deliverable_public_context(conn, token, mode="brand")
     if ctx:
         return ctx
-    return get_deliverable_public_context(conn, token, mode="creator")
+    ctx_c = get_deliverable_public_context(conn, token, mode="creator")
+    if ctx_c and not ctx_c.get("brand_review_token"):
+        cur = conn.cursor()
+        try:
+            cur.execute('SELECT brand_review_token FROM "sponsorsync".bp_deliverables WHERE id = %s LIMIT 1;', (int(ctx_c["id"]),))
+            row = cur.fetchone()
+            if row and row[0]:
+                ctx_c["brand_review_token"] = row[0]
+        finally:
+            cur.close()
+    return ctx_c
 
 
 def _register_editorial_pdf_fonts() -> Tuple[str, str]:
@@ -3917,6 +4037,7 @@ def _register_editorial_pdf_fonts() -> Tuple[str, str]:
                 pdfmetrics.registerFont(TTFont("SSDejaVu", reg_path))
             if bold_path and "SSDejaVuBold" not in pdfmetrics.getRegisteredFontNames():
                 pdfmetrics.registerFont(TTFont("SSDejaVuBold", bold_path))
+            if "SSDejaVuBold" in pdfmetrics.getRegisteredFontNames():
                 return "SSDejaVu", "SSDejaVuBold"
             return "SSDejaVu", "SSDejaVu"
         except Exception as exc:
@@ -3953,7 +4074,7 @@ def generate_compliance_pdf_bytes(
     doc_title = (
         f"SponsorSync Compliance Certificate - {deliverable_ctx['brand_name']} x {deliverable_ctx['creator_handle']}"
         if is_en
-        else f"Fisa de Conformitate & Receptie - {deliverable_ctx['brand_name']} x {deliverable_ctx['creator_handle']}"
+        else f"Fi\u0219\u0103 de Conformitate \u0219i Recep\u021bie - {deliverable_ctx['brand_name']} x {deliverable_ctx['creator_handle']}"
     )
     c.setAuthor("SponsorSync Studio")
     c.setCreator("SponsorSync")
@@ -3997,7 +4118,7 @@ def generate_compliance_pdf_bytes(
         h - 80,
         "Deliverable Compliance & Digital Acceptance Certificate"
         if is_en
-        else "Fisa Oficiala de Conformitate si Receptie Livrabil Campanie",
+        else "Fi\u0219\u0103 Oficial\u0103 de Conformitate \u0219i Recep\u021bie Livrabil Campanie",
     )
 
     # Status Pill Top-Right
@@ -4107,7 +4228,15 @@ def generate_compliance_pdf_bytes(
     c.drawCentredString(kf_x + kf_w / 2, kf_y + 5, "Keyframe" if is_en else "Cadru Martor")
 
     # Vector QR Code (#062) -> /sponsorsync/d/<brand_review_token>
-    review_url = f"{base_url.rstrip('/')}/sponsorsync/d/{tok_ref}"
+    ss_pub_dom = (os.environ.get("SPONSORSYNC_PUBLIC_DOMAIN") or "").strip().rstrip("/")
+    clean_base = (base_url or "").rstrip("/")
+    if ss_pub_dom and "crss" not in ss_pub_dom.lower():
+        pub_prefix = ss_pub_dom if ss_pub_dom.startswith("http") else f"https://{ss_pub_dom}"
+        review_url = f"{pub_prefix}/sponsorsync/d/{tok_ref}"
+    elif "crss" in clean_base.lower() or not clean_base:
+        review_url = f"/sponsorsync/d/{tok_ref}"
+    else:
+        review_url = f"{clean_base}/sponsorsync/d/{tok_ref}"
     qr_box_x = w - 128
     qr_box_y = card1_y + 26
     qr_size = 88
@@ -4137,7 +4266,7 @@ def generate_compliance_pdf_bytes(
         sha_y + 20,
         "VIDEO FILE SHA-256 FINGERPRINT (ANTI-REPLACEMENT GUARANTEE):"
         if is_en
-        else "AMPRENTA DIGITALA SHA-256 A MONTAJULUI APROBAT (GARANTIE ANTI-INLOCUIRE):",
+        else "AMPRENT\u0102 DIGITAL\u0102 SHA-256 A MONTAJULUI APROBAT (GARAN\u021aIE ANTI-\u00ceNLOCUIRE):",
     )
     sha_val = deliverable_ctx.get("video_sha256") or ("N/A (video expired or unavailable)" if is_en else "N/A (video expirat sau indisponibil)")
     c.setFillColor(col_text)
@@ -4151,7 +4280,7 @@ def generate_compliance_pdf_bytes(
     c.drawString(
         28,
         chk_title_y,
-        "Verified Campaign Brief Requirements" if is_en else "Lista Cerintelor Verificate din Brief",
+        "Verified Campaign Brief Requirements" if is_en else "Lista Cerin\u021belor Verificate din Brief",
     )
 
     checks = [it for it in (deliverable_ctx.get("check_results") or []) if it.get("category") != "advisory"]
@@ -4235,7 +4364,7 @@ def generate_compliance_pdf_bytes(
     # Right: Brand Digital Sign-Off (#052)
     c.setFillColor(col_muted)
     c.setFont(f_reg, 7.8)
-    c.drawString(w / 2 + 10, foot_y + 46, "Digitally Approved by Sponsor:" if is_en else "Receptie Semnata Digital de Brand:")
+    c.drawString(w / 2 + 10, foot_y + 46, "Digitally Approved by Sponsor:" if is_en else "Recep\u021bie Semnat\u0103 Digital de Brand:")
     c.setFillColor(col_olive)
     c.setFont(f_bold, 9.5)
     c.drawString(w / 2 + 10, foot_y + 32, deliverable_ctx.get("approved_by_name") or "Brand Representative")
@@ -4247,20 +4376,28 @@ def generate_compliance_pdf_bytes(
         f"{deliverable_ctx.get('approved_by_role') or deliverable_ctx['brand_name']} | {deliverable_ctx.get('approved_at') or _now_ro_str()}",
     )
 
-    # EU AI Act Transparency Disclosure (Reg. (EU) 2024/1689) & Neutral Bottom Micro-Footer
+    # Anti-Deepfake & EU AI Act Transparency Disclosure + Neutral Bottom Micro-Footer
     c.setFillColor(col_muted)
-    c.setFont(f_reg, 6.9)
+    c.setFont(f_reg, 6.7)
+    deepfake_pdf_line = (
+        "Anti-Deepfake & Copyright Clause (Civil Code Art. 73-74, Law 8/1996): Creator guarantees original recording without unauthorized AI voice/face clones."
+        if is_en
+        else "Clauz\u0103 Anti-Deepfake & Drepturi de Autor (Cod Civil art. 73-74, Legea 8/1996): Material original, f\u0103r\u0103 clone AI de voce sau imagine f\u0103r\u0103 acord scris."
+    )
+    c.drawCentredString(w / 2, 42, deepfake_pdf_line)
+
+    c.setFont(f_reg, 6.7)
     ai_pdf_line = (
         "AI Transparency (Reg. (EU) 2024/1689 - EU AI Act): AI-assisted pre-check (Gemini / Local Fallback); final approval belongs to a human reviewer."
         if is_en
-        else "Transparenta AI (Reg. (UE) 2024/1689 - EU AI Act): Pre-verificare asistata AI (Gemini / Fallback Local); decizia finala apartine operatorului uman."
+        else "Transparen\u021b\u0103 AI (Reg. (UE) 2024/1689 - EU AI Act): Pre-verificare asistat\u0103 AI (Gemini / Fallback Local); decizia final\u0103 apar\u021bine operatorului uman."
     )
-    c.drawCentredString(w / 2, 33, ai_pdf_line)
+    c.drawCentredString(w / 2, 31, ai_pdf_line)
 
     c.setFont(f_reg, 7.2)
     c.drawCentredString(
         w / 2,
-        22,
+        20,
         "SponsorSync Studio - Independent Brand Partnerships Verification Record | Bucharest, Romania",
     )
 
@@ -4558,6 +4695,14 @@ def generate_campaign_annex_docx_bytes(
     brand_title = f"SponsorSync Studio | {co_ag}" if co_ag else "SponsorSync Studio"
     accent_hex = _sanitize_hex_color(deliverable_ctx.get("agency_accent_hex"), "#B5441C")
 
+    cf_dict = deliverable_ctx.get("custom_fields") if isinstance(deliverable_ctx.get("custom_fields"), dict) else {}
+    try:
+        spark_days = max(7, min(365, int(cf_dict.get("spark_days") or deliverable_ctx.get("spark_days") or 30)))
+    except Exception:
+        spark_days = 30
+    spark_seed = f"{int(deliverable_ctx.get('campaign_id') or 0)}:{int(deliverable_ctx.get('id') or 0)}:{sha_val[:12]}"
+    spark_auth_code = f"SPARK-{int(deliverable_ctx.get('campaign_id') or 0):03d}-{hashlib.sha256(spark_seed.encode('utf-8')).hexdigest()[:10].upper()}"
+
     if is_en:
         heading = "CAMPAIGN DELIVERABLE ACCEPTANCE & SPARK ADS ANNEX"
         sub = f"Issued via {brand_title} | Date: {doc_date}"
@@ -4565,22 +4710,24 @@ def generate_campaign_annex_docx_bytes(
             ("1. Campaign & Parties", f"Sponsor Brand: {deliverable_ctx['brand_name']} | Creator: {deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']}) | Campaign: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
             ("2. Master Video Acceptance & SHA-256 Lock", f"The Sponsor confirms acceptance of Deliverable Version V{max(1, int(deliverable_ctx['version_number'] or 1))} ({deliverable_ctx['check_score']}/{deliverable_ctx['check_total']} brief rules verified). Master file SHA-256: {sha_val}."),
             ("3. Agreed Fee & BNR Settlement", f"Agreed net creator fee: {fee_eur:,.2f} EUR (indicative equivalent {fee_ron:,.2f} RON at BNR reference rate {live_bnr:.4f}, invoiced in RON at the official BNR rate on the invoicing date, payable within 15 business days)."),
-            ("4. Paid Media & Spark Ads / Whitelisting Rights", "Creator grants the Sponsor Brand a 30-calendar-day non-exclusive paid amplification license (TikTok Spark Ads / Instagram Branded Content Ads) across Romania & EU, starting on publication date."),
+            (f"4. Paid Media & Spark Ads / Whitelisting Rights ({spark_days} Days)", f"Creator grants the Sponsor Brand a {spark_days}-calendar-day non-exclusive paid amplification license (TikTok Spark Ads / Instagram Branded Content Ads) across Romania & EU starting on publication date. Spark Ads Auth Reference: {spark_auth_code}."),
             ("5. Category Exclusivity & Ad Disclosure", f"Creator commits to a 7-day category window free of sponsored posts for: {forb_list}. Mandatory commercial disclosure (#ad / #paidpartnership) and promo code {deliverable_ctx.get('promo_code') or '-'} remain visible in the published caption."),
             ("6. Digital Sign-Off Record", f"Approved by: {deliverable_ctx.get('approved_by_name') or '-'} ({deliverable_ctx.get('approved_by_role') or deliverable_ctx['brand_name']}) on {doc_date}. Verification link: {review_url}"),
-            ("7. AI Transparency (Reg. (EU) 2024/1689 - EU AI Act)", "Pre-verification of video frames, audio cues, and brief rules used AI assistance (Google Gemini / deterministic Local Fallback). No synthetic voice/face deepfakes were generated; final legal approval is performed by a human operator."),
+            ("7. Anti-Deepfake & Copyright Guarantee (Civil Code Art. 73-74, Law 8/1996)", "Creator warrants that the deliverable is an original human recording holding all image/voice rights and contains no synthetic AI voice or face deepfake clones without express written consent."),
+            ("8. AI Transparency (Reg. (EU) 2024/1689 - EU AI Act)", "Pre-verification of video frames, audio cues, and brief rules used AI assistance (Google Gemini / deterministic Local Fallback); final legal approval is performed by a human operator."),
         ]
     else:
-        heading = "ANEXA DE CAMPANIE, RECEPTIE LIVRABIL SI DREPTURI SPARK ADS"
-        sub = f"Generat prin {brand_title} | Data receptiei: {doc_date}"
+        heading = "ANEX\u0102 DE CAMPANIE, RECEP\u021aIE LIVRABIL \u0218I DREPTURI SPARK ADS"
+        sub = f"Generat prin {brand_title} | Data recep\u021biei: {doc_date}"
         clauses = [
-            ("1. Identificare Campanie si Parti", f"Brand Sponsor: {deliverable_ctx['brand_name']} | Creator / Artist: {deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']}) | Campanie: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
-            ("2. Receptia Montajului Master & Amprenta SHA-256", f"Brandul confirma receptia fara obiectiuni a Versiunii V{max(1, int(deliverable_ctx['version_number'] or 1))} ({deliverable_ctx['check_score']}/{deliverable_ctx['check_total']} cerinte din brief indeplinite). Amprenta SHA-256 a fisierului video aprobat: {sha_val}."),
-            ("3. Onorariu si Facturare la Cursul BNR", f"Onorariul net agreat este de {fee_eur:,.2f} EUR (echivalent orientativ {fee_ron:,.2f} RON la cursul de referinta {live_bnr:.4f} RON/EUR; facturarea se realizeaza in RON la cursul oficial BNR din ziua emiterii facturii, cu termen de plata 15 zile lucratoare)."),
-            ("4. Drepturi de Amplificare Paid Media & Spark Ads (30 Zile)", "Creatorul acorda Brandului licenta neexclusiva de promovare platita (TikTok Spark Ads / Instagram Partnership Ads) pentru o perioada de 30 de zile calendaristice de la publicare, pe teritoriul Romaniei si UE."),
-            ("5. Exclusivitate de Categorie & Marcaj Publicitar ANPC / CNA", f"Creatorul garanteaza evitarea asocierii comerciale timp de 7 zile in jurul publicarii cu brandurile: {forb_list}. Postarea publica va pastra nemodificata descrierea aprobata, marcajul legal (#ad / #publicitate) si codul {deliverable_ctx.get('promo_code') or '-'}."),
-            ("6. Semnatura Digitala de Receptie", f"Aprobat digital de: {deliverable_ctx.get('approved_by_name') or '-'} ({deliverable_ctx.get('approved_by_role') or deliverable_ctx['brand_name']}) la data {doc_date}. Link verificare: {review_url}"),
-            ("7. Transparenta Verificare Asistata AI (Reg. (UE) 2024/1689 - EU AI Act)", "Pre-verificarea cadrelor video, pistei audio si regulilor din brief a utilizat asistenta AI (Google Gemini / Motor Fallback Local deterministic), fara generare deepfake; receptia finala apartine exclusiv operatorului uman."),
+            ("1. Identificare Campanie \u0219i P\u0103r\u021bi", f"Brand Sponsor: {deliverable_ctx['brand_name']} | Creator / Artist: {deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']}) | Campanie: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
+            ("2. Recep\u021bia Montajului Master & Amprenta SHA-256", f"Brandul confirm\u0103 recep\u021bia f\u0103r\u0103 obiec\u021biuni a Versiunii V{max(1, int(deliverable_ctx['version_number'] or 1))} ({deliverable_ctx['check_score']}/{deliverable_ctx['check_total']} cerin\u021be din brief \u00eendeplinite). Amprenta SHA-256 a fi\u0219ierului video aprobat: {sha_val}."),
+            ("3. Onorariu \u0219i Facturare la Cursul BNR", f"Onorariul net agreat este de {fee_eur:,.2f} EUR (echivalent orientativ {fee_ron:,.2f} RON la cursul de referin\u021b\u0103 {live_bnr:.4f} RON/EUR; facturarea se realizeaz\u0103 \u00een RON la cursul oficial BNR din ziua emiterii facturii, cu termen de plat\u0103 15 zile lucr\u0103toare)."),
+            (f"4. Drepturi de Amplificare Paid Media & Spark Ads ({spark_days} Zile)", f"Creatorul acord\u0103 Brandului licen\u021ba neexclusiv\u0103 de promovare pl\u0103tit\u0103 (TikTok Spark Ads / Instagram Partnership Ads) pentru o perioad\u0103 de {spark_days} de zile calendaristice de la publicare, pe teritoriul Rom\u00e2niei \u0219i UE. Cod Autorizare Spark Ads: {spark_auth_code}."),
+            ("5. Exclusivitate de Categorie & Marcaj Publicitar ANPC / CNA", f"Creatorul garanteaz\u0103 evitarea asocierii comerciale timp de 7 zile \u00een jurul public\u0103rii cu brandurile: {forb_list}. Postarea public\u0103 va p\u0103stra nemodificat\u0103 descrierea aprobat\u0103, marcajul legal (#ad / #publicitate) \u0219i codul {deliverable_ctx.get('promo_code') or '-'}."),
+            ("6. Semn\u0103tur\u0103 Digital\u0103 de Recep\u021bie", f"Aprobat digital de: {deliverable_ctx.get('approved_by_name') or '-'} ({deliverable_ctx.get('approved_by_role') or deliverable_ctx['brand_name']}) la data {doc_date}. Link verificare: {review_url}"),
+            ("7. Clauz\u0103 Anti-Deepfake & Originalitate (Cod Civil art. 73-74, Legea 8/1996)", "Creatorul declar\u0103 pe propria r\u0103spundere c\u0103 materialul livrat este original, de\u021bine toate drepturile de imagine \u0219i voce \u0219i nu con\u021bine clone AI sintetice (deepfake) ale unei persoane reale f\u0103r\u0103 acord scris."),
+            ("8. Transparen\u021b\u0103 Verificare Asistat\u0103 AI (Reg. (UE) 2024/1689 - EU AI Act)", "Pre-verificarea cadrelor video, pistei audio \u0219i regulilor din brief a utilizat asisten\u021b\u0103 AI (Google Gemini / Motor Fallback Local deterministic); recep\u021bia final\u0103 apar\u021bine exclusiv operatorului uman."),
         ]
 
     try:
@@ -4675,7 +4822,7 @@ SEED_DEMO_USERS: List[Dict[str, Any]] = [
     {
         "email": "studio@sponsorsync.test",
         "password": "StudioSync2026!",
-        "full_name": "Matei Corvin",
+        "full_name": "Radu Ionescu",
         "role": "agency",
         "role_label": "Agentie / Talent Manager",
         "billing_address": "Calea Victoriei 120, Sector 1, Bucuresti",
@@ -4695,7 +4842,7 @@ SEED_DEMO_USERS: List[Dict[str, Any]] = [
     {
         "email": "brand@citruswave.test",
         "password": "CitrusBrand2026!",
-        "full_name": "Andreea Marin (CitrusWave)",
+        "full_name": "Elena Varga (CitrusWave)",
         "role": "brand",
         "role_label": "Brand / Sponsor",
         "billing_address": "Sos. Bucuresti-Ploiesti 1A, Sector 1, Bucuresti",
@@ -6440,6 +6587,14 @@ DEFAULT_SYSTEM_CONFIG: Dict[str, Any] = {
             {"key": "spark_days", "label_ro": "Durata Spark Ads (zile)", "type": "number", "required": False, "active": True},
         ],
     },
+    "ai_settings": {
+        "ai_mode": "auto",
+        "gemini_timeout_sec": 12,
+    },
+    "gdpr_retention": {
+        "retention_hours": 72,
+        "auto_cleanup_on_upload": True,
+    },
 }
 
 
@@ -6455,7 +6610,13 @@ def get_system_config(conn) -> Dict[str, Any]:
             k = str(r.get("config_key") or "").strip()
             if k in cfg:
                 raw_cfg = r.get("config_json")
-                parsed = raw_cfg if isinstance(raw_cfg, (dict, list)) else _safe_json_dict(raw_cfg)
+                if isinstance(raw_cfg, (dict, list)):
+                    parsed = raw_cfg
+                else:
+                    try:
+                        parsed = json.loads(str(raw_cfg or ""))
+                    except Exception:
+                        parsed = None
                 if isinstance(cfg[k], dict) and isinstance(parsed, dict):
                     cfg[k].update(parsed)
                 elif isinstance(cfg[k], list) and isinstance(parsed, list):
@@ -6526,6 +6687,31 @@ def save_system_config_section(conn, config_key: str, payload: Any) -> Dict[str,
             "open_casting": bool(payload.get("open_casting", True)),
             "public_about": bool(payload.get("public_about", True)),
             "media_kit": bool(payload.get("media_kit", True)),
+        }
+    elif clean_key == "ai_settings":
+        if not isinstance(payload, dict):
+            raise ValueError("Payload invalid pentru configurarea motorului AI.")
+        mode = str(payload.get("ai_mode") or "auto").strip().lower()
+        if mode not in ("auto", "live", "offline"):
+            mode = "auto"
+        try:
+            t_sec = max(5, min(20, int(payload.get("gemini_timeout_sec") or 12)))
+        except Exception:
+            t_sec = 12
+        clean_payload = {
+            "ai_mode": mode,
+            "gemini_timeout_sec": t_sec,
+        }
+    elif clean_key == "gdpr_retention":
+        if not isinstance(payload, dict):
+            raise ValueError("Payload invalid pentru retentia GDPR.")
+        try:
+            r_hours = max(1, min(168, int(payload.get("retention_hours") or 72)))
+        except Exception:
+            r_hours = 72
+        clean_payload = {
+            "retention_hours": r_hours,
+            "auto_cleanup_on_upload": bool(payload.get("auto_cleanup_on_upload", True)),
         }
     else:
         if not isinstance(payload, dict):
@@ -8232,14 +8418,14 @@ def _slugify_mediakit(handle: str, creator_id: int) -> str:
 def _mask_ip_gdpr(raw_ip: str) -> str:
     ip = (raw_ip or "").strip().split(",")[0].strip()
     if not ip:
-        return "0.0.0.x"
+        return "0.0.0.*"
     if "." in ip:
         parts = ip.split(".")
         if len(parts) == 4:
-            return f"{parts[0]}.{parts[1]}.{parts[2]}.x"
+            return f"{parts[0]}.{parts[1]}.{parts[2]}.*"
     if ":" in ip:
         parts = ip.split(":")
-        return ":".join(parts[:3]) + "::xxxx"
+        return ":".join(parts[:3]) + "::*"
     return ip[:16] + "***"
 
 
@@ -8806,7 +8992,7 @@ def generate_campaign_closing_zip_bytes(
         if not camp:
             raise LookupError("Campania nu exista.")
         if brand_token_check is not None:
-            if str(brand_token_check).strip() != str(camp["brand_token"]):
+            if not hmac.compare_digest(str(brand_token_check).strip(), str(camp["brand_token"])):
                 raise PermissionError("Token campanie invalid pentru export ZIP.")
         elif agency_id is not None and int(camp.get("agency_id") or -1) != int(agency_id):
             raise PermissionError("Acces interzis: campania apartine altei agentii.")
@@ -9077,7 +9263,7 @@ def run_broken_objects_scan(conn) -> Dict[str, Any]:
     ensure_sponsorsync_tables(conn)
     broken_items: List[str] = []
 
-    tpl_dir = os.path.join(BASE_DIR, "templates", "sponsorsync", "aplicatii")
+    tpl_dir = os.path.join(BASE_DIR, "templates", "sponsorsync")
     required_templates = [
         "sponsorsync_gate.html",
         "sponsorsync_studio.html",

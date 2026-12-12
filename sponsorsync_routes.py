@@ -8,6 +8,7 @@ import hmac
 import hashlib
 import secrets
 import threading
+import uuid
 from collections import defaultdict
 from datetime import datetime, date
 from functools import wraps
@@ -38,6 +39,7 @@ _base_dir = os.path.dirname(os.path.abspath(__file__))
 sponsorsync_bp = Blueprint("sponsorsync_standalone", __name__)
 
 _db_pool = None
+_db_pool_pid = 0
 _db_pool_lock = threading.Lock()
 
 
@@ -53,19 +55,28 @@ class _PooledConnectionProxy:
     def close(self):
         if not self._closed:
             self._closed = True
+            broken = bool(getattr(self._conn, "closed", 0))
             try:
-                self._conn.rollback()
+                if not broken:
+                    self._conn.rollback()
             except Exception:
-                pass
-            self._pool.putconn(self._conn)
+                broken = True
+            try:
+                self._pool.putconn(self._conn, close=broken)
+            except Exception:
+                try:
+                    self._conn.close()
+                except Exception:
+                    pass
 
 
 def _get_or_init_db_pool():
-    global _db_pool
-    if _db_pool is not None:
+    global _db_pool, _db_pool_pid
+    cur_pid = os.getpid()
+    if _db_pool is not None and _db_pool_pid == cur_pid:
         return _db_pool
     with _db_pool_lock:
-        if _db_pool is not None:
+        if _db_pool is not None and _db_pool_pid == cur_pid:
             return _db_pool
         db_host = (os.environ.get("DB_HOST") or "").strip()
         db_pass = os.environ.get("DB_PASSWORD")
@@ -79,9 +90,10 @@ def _get_or_init_db_pool():
                 dbname=(os.environ.get("DB_NAME") or "sponsorsync_db").strip(),
                 user=(os.environ.get("DB_USER") or "sponsorsync_user").strip(),
                 password=db_pass,
+                connect_timeout=5,
             )
         elif dsn:
-            _db_pool = ThreadedConnectionPool(1, 12, dsn=dsn)
+            _db_pool = ThreadedConnectionPool(1, 12, dsn=dsn, connect_timeout=5)
         else:
             _db_pool = ThreadedConnectionPool(
                 1,
@@ -91,7 +103,9 @@ def _get_or_init_db_pool():
                 dbname=os.environ.get("DB_NAME", "sponsorsync_db"),
                 user=os.environ.get("DB_USER", "sponsorsync_user"),
                 password=os.environ.get("DB_PASSWORD", ""),
+                connect_timeout=5,
             )
+        _db_pool_pid = cur_pid
         return _db_pool
 
 
@@ -105,7 +119,9 @@ def get_db_connection():
 
 
 def _get_app_secret_bytes() -> bytes:
-    raw = os.environ.get("SECRET_KEY") or os.environ.get("FLASK_SECRET_KEY") or current_app.secret_key or "sponsorsync-local-secret"
+    raw = os.environ.get("SECRET_KEY") or os.environ.get("FLASK_SECRET_KEY") or current_app.secret_key
+    if not raw:
+        raise RuntimeError("SECRET_KEY lipseste din configuratia aplicatiei.")
     return raw.encode("utf-8") if isinstance(raw, str) else bytes(raw)
 
 
@@ -141,19 +157,68 @@ def _is_crawler_or_prefetch(req) -> bool:
 
 @sponsorsync_bp.context_processor
 def _inject_sponsorsync_asset_version():
-    return {"ss_asset_ver": "20261212a"}
+    return {"ss_asset_ver": "20261212d"}
+
+
+@sponsorsync_bp.before_request
+def _sponsorsync_request_context_and_csrf():
+    g.ss_request_id = (request.headers.get("X-Request-Id") or "").strip()[:64] or uuid.uuid4().hex[:16]
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and (
+        request.path.startswith("/sponsorsync") or request.path.startswith("/api/sponsorsync")
+    ):
+        sfs = (request.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if sfs == "cross-site":
+            return jsonify({
+                "success": False,
+                "message": "Cerere cross-site respinsa de politica de securitate CSRF.",
+            }), 403
+        origin_hdr = (request.headers.get("Origin") or "").strip()
+        if origin_hdr and origin_hdr.lower() != "null":
+            try:
+                origin_host = (urlparse(origin_hdr).netloc or "").strip().lower()
+            except Exception:
+                origin_host = ""
+            req_host = (request.host or "").strip().lower()
+            if origin_host and req_host and origin_host != req_host:
+                return jsonify({
+                    "success": False,
+                    "message": "Origine neautorizata pentru aceasta cerere (CSRF guard).",
+                }), 403
 
 
 @sponsorsync_bp.after_request
 def _add_standalone_security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if (os.environ.get("APP_ENV") or "").strip().lower() == "production":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.path.startswith("/sponsorsync"):
+    response.headers["X-Request-Id"] = getattr(g, "ss_request_id", None) or uuid.uuid4().hex[:16]
+    if request.path.startswith("/sponsorsync") or request.path.startswith("/api/sponsorsync"):
         response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    set_cookies_str = " ".join(response.headers.getlist("Set-Cookie"))
+    has_auth = (
+        "ss_user_session=" in set_cookies_str
+        or "ss_studio_auth=" in set_cookies_str
+        or bool(request.cookies.get("ss_user_session"))
+        or bool(request.cookies.get("ss_studio_auth"))
+    )
+    if (
+        has_auth
+        and "/logout" not in request.path
+        and "ss_isolated_session=" not in set_cookies_str
+        and not request.cookies.get("ss_isolated_session")
+    ):
+        response.set_cookie(
+            "ss_isolated_session",
+            "1",
+            max_age=86400 * 7,
+            path="/",
+            httponly=True,
+            secure=_is_cookie_secure(),
+            samesite="Lax",
+        )
     return response
 
 
@@ -269,39 +334,86 @@ def _render_sponsorsync_login_gate():
     conn = get_db_connection()
     demo_accounts = []
     demo_video_url = ""
+    static_preview = os.path.join(_base_dir, 'static', 'media', 'login_preview_9x16.mp4')
     if conn:
         try:
             from utils.sponsorsync_service import get_login_demo_accounts, resolve_deliverable_media_by_token
             demo_accounts = get_login_demo_accounts(conn)
             if demo_accounts:
-                try:
-                    with conn.cursor() as cur:
-                        cur.execute(
-                            """
-                            SELECT d.brand_review_token, COALESCE(d.version_number, 1)
-                            FROM "sponsorsync".bp_deliverables d
-                            JOIN "sponsorsync".bp_campaigns c ON c.id = d.campaign_id
-                            WHERE COALESCE(d.video_rel_path, '') <> ''
-                              AND (COALESCE(c.is_demo_anchor, FALSE) = TRUE OR c.brand_name IN ('CitrusWave', 'AquaViva'))
-                            ORDER BY COALESCE(c.is_demo_anchor, FALSE) DESC, d.version_number DESC, d.id DESC
-                            LIMIT 1;
-                            """
-                        )
-                        vrow = cur.fetchone()
-                    if vrow and vrow[0] and resolve_deliverable_media_by_token(conn, vrow[0], kind='video'):
-                        demo_video_url = f"/api/sponsorsync/video/{vrow[0]}?v={int(vrow[1] or 1)}"
-                except Exception:
-                    demo_video_url = ""
+                if os.path.isfile(static_preview):
+                    demo_video_url = "/api/sponsorsync/demo-preview-video"
+                else:
+                    try:
+                        with conn.cursor() as cur:
+                            cur.execute(
+                                """
+                                SELECT d.brand_review_token
+                                FROM "sponsorsync".bp_deliverables d
+                                JOIN "sponsorsync".bp_campaigns c ON c.id = d.campaign_id
+                                WHERE COALESCE(d.video_rel_path, '') <> ''
+                                  AND (COALESCE(c.is_demo_anchor, FALSE) = TRUE OR c.brand_name IN ('CitrusWave', 'NordicFizz'))
+                                ORDER BY COALESCE(c.is_demo_anchor, FALSE) DESC, d.version_number DESC, d.id DESC
+                                LIMIT 1;
+                                """
+                            )
+                            vrow = cur.fetchone()
+                        if vrow and vrow[0] and resolve_deliverable_media_by_token(conn, vrow[0], kind='video'):
+                            demo_video_url = "/api/sponsorsync/demo-preview-video"
+                    except Exception:
+                        demo_video_url = ""
         except Exception:
             demo_accounts = []
             demo_video_url = ""
         finally:
             conn.close()
+    elif os.path.isfile(static_preview):
+        demo_video_url = "/api/sponsorsync/demo-preview-video"
     return render_template(
         'sponsorsync/sponsorsync_gate.html',
         demo_accounts=demo_accounts,
         demo_video_url=demo_video_url,
     )
+
+
+@sponsorsync_bp.route('/api/sponsorsync/demo-preview-video', methods=['GET'])
+def api_sponsorsync_demo_preview_video():
+    """Read-only login demo preview stream without exposing editable Brand tokens."""
+    static_preview = os.path.join(_base_dir, 'static', 'media', 'login_preview_9x16.mp4')
+    if os.path.isfile(static_preview):
+        resp = make_response(send_file(static_preview, mimetype='video/mp4', conditional=True, max_age=3600))
+        resp.headers['Accept-Ranges'] = 'bytes'
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        return resp
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Previzualizarea nu este disponibila.'}), 404
+    resolved = None
+    try:
+        from utils.sponsorsync_service import resolve_deliverable_media_by_token
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT d.brand_review_token
+                FROM "sponsorsync".bp_deliverables d
+                JOIN "sponsorsync".bp_campaigns c ON c.id = d.campaign_id
+                WHERE COALESCE(d.video_rel_path, '') <> ''
+                  AND (COALESCE(c.is_demo_anchor, FALSE) = TRUE OR c.brand_name IN ('CitrusWave', 'NordicFizz'))
+                ORDER BY COALESCE(c.is_demo_anchor, FALSE) DESC, d.version_number DESC, d.id DESC
+                LIMIT 1;
+                """
+            )
+            vrow = cur.fetchone()
+        if vrow and vrow[0]:
+            resolved = resolve_deliverable_media_by_token(conn, vrow[0], kind='video')
+    finally:
+        conn.close()
+    if not resolved:
+        return jsonify({'success': False, 'message': 'Previzualizarea video nu este disponibila.'}), 404
+    real_path, mime_type = resolved
+    resp = make_response(send_file(real_path, mimetype=mime_type, conditional=True, max_age=3600))
+    resp.headers['Accept-Ranges'] = 'bytes'
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    return resp
 
 
 def require_sponsorsync_studio(f):
@@ -338,7 +450,7 @@ def _render_sponsorsync_og_crawler(title: str, desc: str):
     <meta property="og:description" content="{{ desc }}">
     <meta property="og:type" content="website">
 </head>
-<body style="background:#FAF6F0;"></body>
+<body style="background:#F7F3EC;"></body>
 </html>""", title=title, desc=desc)
 
 
@@ -356,7 +468,9 @@ def _resolve_agency_scope_id(conn, ss_cookie):
 
 
 @sponsorsync_bp.route('/sponsorsync')
+@sponsorsync_bp.route('/sponsorsync/')
 @sponsorsync_bp.route('/sponsorsync/login')
+@sponsorsync_bp.route('/sponsorsync/studio')
 def sponsorsync_studio_home():
     if _is_crawler_or_prefetch(request):
         return _render_sponsorsync_og_crawler(
@@ -366,7 +480,7 @@ def sponsorsync_studio_home():
 
     # Explicit login screen request or unauthenticated session -> show Login Gate
     ss_cookie = _read_sponsorsync_user_cookie()
-    if request.path.endswith('/login') or not ss_cookie or not ss_cookie.get('uid'):
+    if request.path.rstrip('/').endswith('/login') or not ss_cookie or not ss_cookie.get('uid'):
         return _render_sponsorsync_login_gate()
 
     conn = get_db_connection()
@@ -520,7 +634,7 @@ def api_sponsorsync_logout_studio():
         return resp_405, 405
     is_sec = _is_cookie_secure()
     resp = jsonify({'success': True, 'redirect_url': '/sponsorsync'})
-    for cname in ('ss_user_session', 'ss_studio_auth', 'crss_app_auth_sponsorsync', 'ss_last_path'):
+    for cname in ('ss_user_session', 'ss_studio_auth', 'ss_isolated_session', 'ss_last_path'):
         resp.delete_cookie(cname, path='/', samesite='Lax', secure=is_sec, httponly=True)
     return resp
 
@@ -1387,11 +1501,13 @@ def api_sponsorsync_decide_application(application_id):
 
 @sponsorsync_bp.route('/api/sponsorsync/deliverable/<token>/messages', methods=['GET', 'POST'])
 def api_sponsorsync_deliverable_messages(token):
+    ss_cookie = _read_sponsorsync_user_cookie()
     conn = get_db_connection()
     if not conn:
         return jsonify({'success': False, 'message': 'Database unavailable'}), 500
     try:
         from utils.sponsorsync_service import (
+            assert_agency_owns_deliverable,
             get_deliverable_public_context,
             list_deliverable_messages,
             add_deliverable_message,
@@ -1404,8 +1520,10 @@ def api_sponsorsync_deliverable_messages(token):
         if request.method == 'GET':
             return jsonify({'success': True, 'messages': list_deliverable_messages(conn, ctx['id'])})
         body = request.get_json(silent=True) or {}
-        ss_cookie = _read_sponsorsync_user_cookie()
-        if ss_cookie and ss_cookie.get('role') == 'agency':
+        if ss_cookie and ss_cookie.get('role') in ('agency', 'admin'):
+            ag_id = _resolve_agency_scope_id(conn, ss_cookie)
+            if ag_id is not None:
+                assert_agency_owns_deliverable(conn, int(ctx['id']), ag_id)
             sender_role = 'agency'
             sender_name = ss_cookie.get('name') or ss_cookie.get('full_name') or 'Agentie'
         elif ctx_b:
@@ -1423,6 +1541,8 @@ def api_sponsorsync_deliverable_messages(token):
             timestamp_sec=body.get('timestamp_sec'),
         )
         return jsonify({'success': True, 'messages': msgs})
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
         return jsonify({'success': False, 'message': str(ve)}), 400
     except LookupError as le:
@@ -1708,6 +1828,83 @@ def api_sponsorsync_admin_purge_confidential():
         conn.close()
 
 
+@sponsorsync_bp.route('/api/sponsorsync/verify-hash', methods=['GET', 'POST'])
+def api_sponsorsync_verify_hash():
+    """Cryptographic SHA-256 deliverable verifier against bp_deliverables (P1-1 / scop.md)."""
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not _is_valid_internal_token() and not ss_cookie:
+        return jsonify({'success': False, 'message': 'Autentificare necesara pentru verificarea SHA-256.'}), 401
+    if request.method == 'POST':
+        body = request.get_json(silent=True) or {}
+        raw_hash = str(body.get('sha256') or body.get('hash') or '').strip().lower()
+    else:
+        raw_hash = str(request.args.get('sha256') or request.args.get('hash') or '').strip().lower()
+    if not re.fullmatch(r'[0-9a-f]{64}', raw_hash):
+        return jsonify({
+            'success': False,
+            'matched': False,
+            'message': 'Amprenta SHA-256 invalida (introdu exact 64 caractere hexazecimale).',
+        }), 400
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(
+            """
+            SELECT d.id, d.status, d.version_number, d.approved_by_name, d.approved_at,
+                   d.video_sha256, d.check_score, d.check_total,
+                   c.title AS campaign_title, c.brand_name, c.agency_id,
+                   cr.full_name AS creator_name, cr.handle AS creator_handle
+            FROM "sponsorsync".bp_deliverables d
+            JOIN "sponsorsync".bp_campaigns c ON c.id = d.campaign_id
+            JOIN "sponsorsync".bp_creators cr ON cr.id = d.creator_id
+            WHERE LOWER(COALESCE(d.video_sha256, '')) = %s
+            ORDER BY d.updated_at DESC, d.id DESC
+            LIMIT 1;
+            """,
+            (raw_hash,),
+        )
+        row = cur.fetchone()
+        cur.close()
+        if not row:
+            return jsonify({
+                'success': True,
+                'matched': False,
+                'sha256': raw_hash,
+                'message': 'Niciun livrabil inregistrat nu corespunde acestei amprente SHA-256.',
+            })
+        if ss_cookie and ss_cookie.get('role') == 'agency':
+            ag_id = _resolve_agency_scope_id(conn, ss_cookie)
+            if ag_id is not None and int(row.get('agency_id') or -1) != int(ag_id):
+                return jsonify({
+                    'success': True,
+                    'matched': False,
+                    'sha256': raw_hash,
+                    'message': 'Niciun livrabil din agentia ta nu corespunde acestei amprente.',
+                })
+        return jsonify({
+            'success': True,
+            'matched': True,
+            'sha256': raw_hash,
+            'record': {
+                'deliverable_id': int(row['id']),
+                'campaign_title': row['campaign_title'],
+                'brand_name': row['brand_name'],
+                'creator_name': row['creator_name'],
+                'creator_handle': row['creator_handle'],
+                'version_number': int(row['version_number'] or 1),
+                'check_score': int(row['check_score'] or 0),
+                'check_total': int(row['check_total'] or 0),
+                'status': row['status'] or 'draft_checked',
+                'approved_by_name': row.get('approved_by_name') or '',
+                'approved_at': row['approved_at'].strftime('%d.%m.%Y %H:%M') if row.get('approved_at') else '',
+            },
+        })
+    finally:
+        conn.close()
+
+
 @sponsorsync_bp.route('/sponsorsync/legal')
 def sponsorsync_legal_page():
     return render_template('sponsorsync/sponsorsync_legal.html')
@@ -1850,7 +2047,7 @@ def api_sponsorsync_parse_brief():
     if not ss_cookie or ss_cookie.get('role') != 'agency':
         return jsonify({'success': False, 'message': 'Doar rolul Agentie poate analiza brief-uri.'}), 403
     try:
-        from utils.sponsorsync_service import extract_brief_text_in_ram, parse_brief_to_rules
+        from utils.sponsorsync_service import extract_brief_text_in_ram, parse_brief_to_rules, is_ai_forced_offline
         raw_text = ''
         brand_name = ''
         industry_cat = 'general'
@@ -1872,6 +2069,16 @@ def api_sponsorsync_parse_brief():
                     'success': False,
                     'message': 'Fisierul de brief depaseste 15 MB.'
                 }), 400
+            if ext == 'pdf' and not fbytes.lstrip().startswith(b'%PDF-'):
+                return jsonify({
+                    'success': False,
+                    'message': 'Fisier PDF invalid (semnatura binara nu corespunde formatului PDF).'
+                }), 400
+            if ext == 'docx' and not (fbytes.startswith(b'PK\x03\x04') or fbytes.startswith(b'PK\x05\x06')):
+                return jsonify({
+                    'success': False,
+                    'message': 'Fisier DOCX invalid (arhiva OOXML corupta).'
+                }), 400
             raw_text = extract_brief_text_in_ram(fbytes, fname)
             if ext == 'pdf' and not raw_text.strip():
                 pdf_bytes = fbytes
@@ -1892,6 +2099,14 @@ def api_sponsorsync_parse_brief():
                 'success': False,
                 'message': 'Adauga textul brief-ului sau incarca un document .pdf / .docx.'
             }), 400
+
+        if not sim_off:
+            conn_ai = get_db_connection()
+            if conn_ai:
+                try:
+                    sim_off = is_ai_forced_offline(conn_ai)
+                finally:
+                    conn_ai.close()
 
         parsed = parse_brief_to_rules(
             brief_text=raw_text,
@@ -2017,7 +2232,7 @@ def api_sponsorsync_qr_svg():
     svg_xml = generate_qr_svg(full_url)
     resp = make_response(svg_xml)
     resp.headers['Content-Type'] = 'image/svg+xml; charset=utf-8'
-    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    resp.headers['Cache-Control'] = 'private, no-store'
     return resp
 
 
@@ -2053,17 +2268,6 @@ def api_sponsorsync_public_state(token):
 
 @sponsorsync_bp.route('/api/sponsorsync/upload/<creator_token>', methods=['POST'])
 def api_sponsorsync_upload_video(creator_token):
-    client_ip = (request.remote_addr or '0.0.0.0').strip()
-    now = time.time()
-    with _ss_upload_ip_lock:
-        _ss_upload_ip_hits[client_ip] = [t for t in _ss_upload_ip_hits[client_ip] if now - t < 900]
-        if len(_ss_upload_ip_hits[client_ip]) >= 10:
-            return jsonify({
-                'success': False,
-                'message': 'Prea multe incarcari intr-un interval scurt (max 10 / 15 min). Asteapta cateva minute.'
-            }), 429
-        _ss_upload_ip_hits[client_ip].append(now)
-
     if 'video' not in request.files:
         return jsonify({'success': False, 'message': 'Selecteaza un fisier video (.mp4 sau .mov).'}), 400
 
@@ -2075,12 +2279,19 @@ def api_sponsorsync_upload_video(creator_token):
             'message': 'Trebuie sa confirmi drepturile asupra materialului si clauza anti-deepfake (Art. 9.1-9.2) inainte de incarcare.',
         }), 400
 
+    client_ip = (request.remote_addr or '0.0.0.0').strip()
+    now = time.time()
+    with _ss_upload_ip_lock:
+        _ss_upload_ip_hits[client_ip] = [t for t in _ss_upload_ip_hits[client_ip] if now - t < 900]
+        if len(_ss_upload_ip_hits[client_ip]) >= 30:
+            return jsonify({
+                'success': False,
+                'message': 'Prea multe incarcari intr-un interval scurt (max 30 / 15 min). Asteapta cateva minute.'
+            }), 429
+        _ss_upload_ip_hits[client_ip].append(now)
+
     vfile = request.files['video']
     fname = vfile.filename or ''
-    vbytes = vfile.read()
-    if len(vbytes) > 25 * 1024 * 1024:
-        return jsonify({'success': False, 'message': 'Clipul depaseste limita maxima de 25 MB.'}), 413
-
     caption_txt = request.form.get('caption_text', '')
     kf_data_url = request.form.get('keyframe_jpeg', '')
     sim_off = str(request.form.get('simulate_offline', '')).strip().lower() in ('1', 'true', 'yes')
@@ -2090,16 +2301,37 @@ def api_sponsorsync_upload_video(creator_token):
         'height': request.form.get('height', 0),
     }
 
+    from utils.sponsorsync_service import (
+        validate_video_magic_bytes,
+        process_creator_video_upload,
+        check_and_record_rate_limit,
+    )
+
     conn = get_db_connection()
     if not conn:
         return jsonify({'success': False, 'message': 'Database unavailable'}), 500
     try:
-        from utils.sponsorsync_service import process_creator_video_upload, check_and_record_rate_limit
-        if not check_and_record_rate_limit(conn, f"upl_ip:{client_ip}", 10, 900):
+        if not check_and_record_rate_limit(conn, f"upl_ip:{client_ip}", 30, 900):
             return jsonify({
                 'success': False,
-                'message': 'Prea multe incarcari intr-un interval scurt (max 10 / 15 min). Asteapta cateva minute.'
+                'message': 'Prea multe incarcari intr-un interval scurt (max 30 / 15 min). Asteapta cateva minute.'
             }), 429
+        with conn.cursor() as cur_tok:
+            cur_tok.execute(
+                'SELECT id FROM "sponsorsync".bp_deliverables WHERE creator_token = %s LIMIT 1;',
+                ((creator_token or '').strip(),),
+            )
+            if not cur_tok.fetchone():
+                return jsonify({'success': False, 'message': 'Link creator invalid sau expirat.'}), 404
+
+        vbytes = vfile.read()
+        if len(vbytes) > 25 * 1024 * 1024:
+            return jsonify({'success': False, 'message': 'Clipul depaseste limita maxima de 25 MB.'}), 413
+
+        ok_magic, _detected_mime, err_magic = validate_video_magic_bytes(vbytes, fname)
+        if not ok_magic:
+            return jsonify({'success': False, 'message': err_magic}), 400
+
         updated = process_creator_video_upload(
             conn=conn,
             creator_token=creator_token,
@@ -2421,6 +2653,7 @@ def api_sponsorsync_ready():
         ensure_media_dirs,
         get_gemini_api_key,
         get_sponsorsync_access_code,
+        is_ai_forced_offline,
         MEDIA_ROOT,
     )
     required_tables = (
@@ -2441,6 +2674,7 @@ def api_sponsorsync_ready():
     conn = get_db_connection()
     db_ok = False
     tables_count = 0
+    forced_offline = False
     if conn:
         try:
             ensure_sponsorsync_tables(conn)
@@ -2456,12 +2690,14 @@ def api_sponsorsync_ready():
             tables_count = int(cur.fetchone()[0])
             db_ok = (tables_count == len(required_tables))
             cur.close()
+            forced_offline = is_ai_forced_offline(conn)
         except Exception:
             db_ok = False
         finally:
             conn.close()
 
     gkey = get_gemini_api_key()
+    offline_active = bool(forced_offline or not gkey)
     font_candidates = [
         '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
         os.path.join(_base_dir, 'static', 'fonts', 'DejaVuSans.ttf'),
@@ -2489,7 +2725,6 @@ def api_sponsorsync_ready():
 
     all_ready = bool(
         db_ok
-        and gkey
         and get_sponsorsync_access_code()
         and media_ok
         and len(leaks) == 0
@@ -2504,8 +2739,10 @@ def api_sponsorsync_ready():
             'postgresql_tables_ready': db_ok,
             'tables_count': tables_count,
             'tables_expected': len(required_tables),
+            'ai_mode': 'offline_fallback' if offline_active else 'gemini_live',
+            'offline_fallback_ready': True,
             'gemini_api_key_present': bool(gkey),
-            'gemini_key_format': ('AQ.' if (gkey and gkey.startswith('AQ.')) else ('AIzaSy' if gkey else 'missing')),
+            'gemini_key_format': ('AQ.' if (gkey and gkey.startswith('AQ.')) else ('AIzaSy' if gkey else 'offline_fallback')),
             'access_code_configured': bool(get_sponsorsync_access_code()),
             'dejavu_font_found': font_ok,
             'media_dir_writable': media_ok,
@@ -2557,28 +2794,19 @@ def api_sponsorsync_admin_maintenance_retention():
 
 @sponsorsync_bp.route('/api/sponsorsync/oauth/<provider>/connect', methods=['GET'])
 def api_sponsorsync_oauth_connect(provider):
-    ss_cookie = _read_sponsorsync_user_cookie()
-    if not ss_cookie or not ss_cookie.get('uid'):
-        return jsonify({'success': False, 'message': 'Autentifica-te in contul SponsorSync.'}), 401
-    try:
-        from utils.sponsorsync_enterprise import build_social_oauth_authorize_url
-        state_tok = secrets.token_urlsafe(24)
-        redir = f"{request.host_url.rstrip('/')}/api/sponsorsync/oauth/{provider}/callback"
-        res = build_social_oauth_authorize_url(provider, state_tok, redir)
-        return jsonify({'success': True, **res})
-    except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+    return jsonify({
+        'success': False,
+        'configured': False,
+        'message': 'Conectorul OAuth2 este dezactivat in aceasta editie (foloseste verificarea oficiala din Profil).',
+    }), 501
 
 
 @sponsorsync_bp.route('/api/sponsorsync/oauth/<provider>/callback', methods=['GET'])
 def api_sponsorsync_oauth_callback(provider):
-    ss_cookie = _read_sponsorsync_user_cookie()
-    if not ss_cookie or not ss_cookie.get('uid'):
-        return redirect('/sponsorsync/login')
-    code = (request.args.get('code') or '').strip()
-    if not code:
-        return redirect('/sponsorsync/profil?oauth=cancelled')
-    return redirect(f'/sponsorsync/profil?oauth={provider}&status=received')
+    return jsonify({
+        'success': False,
+        'message': 'Conectorul OAuth2 este dezactivat in aceasta editie.',
+    }), 501
 
 
 @sponsorsync_bp.route('/api/sponsorsync/push/vapid-key', methods=['GET'])
@@ -2686,6 +2914,40 @@ def api_sponsorsync_deliverable_efactura(deliverable_id):
         conn.close()
 
 
+@sponsorsync_bp.route('/api/sponsorsync/deliverable/<token>/efactura.xml', methods=['GET'])
+def api_sponsorsync_deliverable_efactura_by_token(token):
+    """Tokenized UBL 2.1 / CIUS-RO e-Factura XML download for Brand (no login required), Creator, and Studio."""
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import get_deliverable_by_any_token, get_live_bnr_eur_ron
+        from utils.sponsorsync_enterprise import generate_deliverable_efactura_ubl_xml
+        ctx = get_deliverable_by_any_token(conn, token)
+        if not ctx:
+            return jsonify({'success': False, 'message': 'Livrabil inexistent.'}), 404
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('SELECT c.agency_id, d.invoice_ref, d.bnr_rate FROM "sponsorsync".bp_deliverables d JOIN "sponsorsync".bp_campaigns c ON c.id = d.campaign_id WHERE d.id = %s LIMIT 1;', (int(ctx['id']),))
+        row = cur.fetchone() or {}
+        ag_row = None
+        if row.get('agency_id'):
+            cur.execute('SELECT * FROM "sponsorsync".bp_agencies WHERE id = %s LIMIT 1;', (row['agency_id'],))
+            ag_row = cur.fetchone()
+        cur.close()
+        ctx['invoice_ref'] = row.get('invoice_ref') or ctx.get('invoice_ref') or ''
+        ctx['bnr_rate'] = float(row.get('bnr_rate') or get_live_bnr_eur_ron(conn))
+        xml_bytes = generate_deliverable_efactura_ubl_xml(ctx, dict(ag_row) if ag_row else None)
+        resp = make_response(xml_bytes)
+        resp.headers['Content-Type'] = 'application/xml; charset=utf-8'
+        resp.headers['Content-Disposition'] = f'attachment; filename="eFactura_SS_{int(ctx["id"])}.xml"'
+        return resp
+    except Exception as exc:
+        print(f"[SponsorSync] efactura token error: {exc}", flush=True)
+        return jsonify({'success': False, 'message': 'Eroare interna la generarea e-Factura XML.'}), 500
+    finally:
+        conn.close()
+
+
 @sponsorsync_bp.route('/api/sponsorsync/gdpr/export', methods=['GET'])
 def api_sponsorsync_gdpr_export():
     ss_cookie = _read_sponsorsync_user_cookie()
@@ -2723,7 +2985,7 @@ def api_sponsorsync_gdpr_delete_account():
         res = anonymize_user_gdpr_account(conn, int(ss_cookie['uid']))
         is_sec = _is_cookie_secure()
         resp = jsonify({'success': True, 'redirect_url': '/sponsorsync', **res})
-        for cname in ('ss_user_session', 'ss_studio_auth', 'crss_app_auth_sponsorsync', 'ss_last_path'):
+        for cname in ('ss_user_session', 'ss_studio_auth', 'ss_isolated_session', 'ss_last_path'):
             resp.delete_cookie(cname, path='/', samesite='Lax', secure=is_sec, httponly=True)
         return resp
     except PermissionError as pe:

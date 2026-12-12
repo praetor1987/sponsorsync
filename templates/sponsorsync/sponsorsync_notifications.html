@@ -7,8 +7,8 @@
     <title>SponsorSync Studio - Notificări</title>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     <style>
         @layer reset, base, components, theme, utilities;
@@ -20,33 +20,33 @@
 
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: #B5441C;
-                --ss-terra-dark: #8F3312;
-                --ss-olive: #245C33;
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;
-                --ss-amber-soft: #FEF3C7;
-                --ss-border: #8C7E70;
-                --ss-divider: #E2D9CE;
-                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
+                --ss-terra-dark: #963513;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-border: #9C9284;
+                --ss-divider: #DDD5C9;
+                --ss-shadow: 0 6px 20px rgba(20, 19, 18, 0.04);
             }
             body {
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
                 background: var(--ss-bg); color: var(--ss-text);
                 line-height: 1.5; min-height: 100vh; overflow-x: hidden;
             }
-            h1, h2, h3, .ss-serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.015em; }
+            h1, h2, h3, .ss-serif { font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); letter-spacing: -0.02em; }
         }
 
         @layer components {
             .ss-tab-btn {
-                min-height: 36px; padding: 6px 14px; border-radius: 9999px;
+                min-height: 36px; padding: 6px 14px; border-radius: 8px;
                 border: 1px solid transparent; background: transparent;
                 color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
                 text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
@@ -56,30 +56,30 @@
             .ss-main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; display: flex; flex-direction: column; gap: 20px; }
             .ss-card {
                 background: var(--ss-card); border: 1px solid var(--ss-divider);
-                border-radius: 22px; padding: 24px; box-shadow: var(--ss-shadow);
+                border-radius: 14px; padding: 24px; box-shadow: var(--ss-shadow);
             }
             .ss-badge-olive {
                 display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
                 border-radius: 9999px; background: var(--ss-olive-soft); color: var(--ss-olive);
-                border: 1px solid var(--ss-olive); font-size: 12px; font-weight: 700; white-space: nowrap;
+                border: 1px solid #DFD8CC; font-size: 12px; font-weight: 700; white-space: nowrap;
             }
             .ss-badge-amber {
                 display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
                 border-radius: 9999px; background: var(--ss-amber-soft); color: var(--ss-amber);
-                border: 1px solid var(--ss-amber); font-size: 12px; font-weight: 700; white-space: nowrap;
+                border: 1px solid #DFD8CC; font-size: 12px; font-weight: 700; white-space: nowrap;
             }
             .ss-btn {
-                min-height: 40px; padding: 8px 16px; border-radius: 9999px;
+                min-height: 40px; padding: 8px 16px; border-radius: 8px;
                 font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
                 display: inline-flex; align-items: center; justify-content: center; gap: 6px;
                 text-decoration: none; white-space: nowrap; word-break: normal;
             }
             .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
-            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1px solid var(--ss-border); }
+            .ss-btn-secondary { background: var(--ss-sand); color: var(--ss-text); border: 1px solid var(--ss-divider); }
 
             .ss-table-scroll {
-                overflow-x: auto; border: 1px solid var(--ss-border); border-radius: 18px; background: var(--ss-card);
-                scrollbar-color: rgba(140, 126, 112, 0.5) transparent;
+                overflow-x: auto; border: 1px solid var(--ss-divider); border-radius: 14px; background: var(--ss-card);
+                scrollbar-color: rgba(156, 146, 132, 0.5) transparent;
             }
             .ss-table-scroll:hover { scrollbar-color: rgba(181, 68, 28, 1) transparent; }
             table.ss-table { width: 100%; border-collapse: collapse; min-width: 720px; }

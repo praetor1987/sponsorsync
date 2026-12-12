@@ -7,8 +7,8 @@
     <title>SponsorSync Studio - Consolă Admin</title>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     <style>
         @layer reset, base, components, theme, utilities;
@@ -20,28 +20,28 @@
 
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: #B5441C;
-                --ss-terra-dark: #8F3312;
-                --ss-terra-soft: #FFF5F0;
-                --ss-olive: #245C33;
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;
-                --ss-amber-soft: #FEF3C7;
-                --ss-crimson: #9E1C1C;
-                --ss-crimson-soft: #FEF2F2;
-                --ss-border: #8C7E70;
-                --ss-divider: #E2D9CE;
-                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
-                --ss-radius: 22px;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
+                --ss-border: #9C9284;
+                --ss-divider: #DDD5C9;
+                --ss-shadow: 0 6px 20px rgba(20, 19, 18, 0.04);
+                --ss-radius: 14px;
             }
             body {
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
                 background: var(--ss-bg);
                 color: var(--ss-text);
                 line-height: 1.5;
@@ -49,15 +49,15 @@
                 overflow-x: hidden;
             }
             h1, h2, h3, .ss-serif {
-                font-family: 'Fraunces', Georgia, serif;
-                letter-spacing: -0.015em;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
+                letter-spacing: -0.02em;
                 color: var(--ss-text);
             }
         }
 
         @layer components {
             .ss-tab-btn {
-                min-height: 36px; padding: 6px 13px; border-radius: 9999px;
+                min-height: 36px; padding: 6px 13px; border-radius: 8px;
                 border: 1px solid transparent; background: transparent;
                 color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
                 cursor: pointer; transition: all 0.16s ease;
@@ -592,6 +592,35 @@
                 </div>
                 <div id="cfg-custom-fields-list" style="display:flex;flex-direction:column;gap:10px;"></div>
             </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-amber">Mod Scenă &amp; Rezervă Offline</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Motor Verificare AI (Live vs. Offline Fallback) &amp; Retenție GDPR 72h</h2>
+                        <p class="ss-muted">Comută global între Gemini Live și Motorul Fallback Local determinist, și rulează instant curățarea media GDPR 72h.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" id="btn-save-ai-gdpr-cfg" class="ss-btn ss-btn-primary" onclick="saveAiAndRetentionConfig()">Salvează Politică AI &amp; GDPR</button>
+                        <button type="button" id="btn-run-retention-now" class="ss-btn ss-btn-secondary" onclick="runRetentionCleanupNow()">Curăță Media Expirată (72h)</button>
+                    </div>
+                </div>
+                <div class="ss-form-grid">
+                    <div class="ss-field">
+                        <select id="cfg-ai-mode" class="ss-select">
+                            <option value="auto">Auto (Gemini Live cu Fallback Local instant)</option>
+                            <option value="offline">Offline Fallback Forțat (mod scenă fără Wi-Fi)</option>
+                            <option value="live">Live Preferat (Gemini API + fallback timeout 12s)</option>
+                        </select>
+                        <label for="cfg-ai-mode" class="ss-float-lbl">Mod Motor AI</label>
+                    </div>
+                    <div class="ss-field">
+                        <input type="number" id="cfg-retention-hours" class="ss-input" placeholder=" " min="1" max="168" value="72">
+                        <label for="cfg-retention-hours" class="ss-float-lbl">Retenție automată clipuri (ore GDPR)</label>
+                    </div>
+                </div>
+                <div id="admin-retention-result" class="ss-hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;"></div>
+            </section>
         </div>
 
         <!-- TAB 3: MULTI-AGENCY CAMPAIGNS MONITOR & GROUPED CREATORS (#004, #005) -->
@@ -830,6 +859,24 @@
                     </div>
                 </div>
                 <div id="admin-purge-result" class="ss-hidden" style="margin-top:14px;padding:14px;border-radius:14px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;"></div>
+            </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                    <div>
+                        <span class="ss-badge-olive">Autenticitate &amp; Anti-Tamper</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Verificator Criptografic Amprentă SHA-256</h2>
+                        <p class="ss-muted">Lipește amprenta SHA-256 (64 caractere hex) din Fișa PDF sau Anexa DOCX pentru a verifica instant livrabilul aprobat în baza PostgreSQL.</p>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                    <div class="ss-field" style="flex:1;min-width:260px;">
+                        <input type="text" id="sha256-verify-input" class="ss-input" placeholder=" " maxlength="64" style="font-family:var(--ss-font-mono, monospace);font-size:13px;">
+                        <label for="sha256-verify-input" class="ss-float-lbl">Amprentă video SHA-256 (64 caractere hex)</label>
+                    </div>
+                    <button type="button" id="btn-verify-sha256" class="ss-btn ss-btn-primary" onclick="verifySha256Hash()">Verifică Amprenta SHA-256</button>
+                </div>
+                <div id="sha256-verify-result" class="ss-hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;"></div>
             </section>
 
             <section class="ss-card">
@@ -1116,6 +1163,11 @@
                     <div class="ss-kpi-val">${c.val}</div>
                 </div>
             `).join('');
+
+            const aiSel = document.getElementById('cfg-ai-mode');
+            if (aiSel) aiSel.value = (sysConfig.ai_settings && sysConfig.ai_settings.ai_mode) ? sysConfig.ai_settings.ai_mode : 'auto';
+            const retInp = document.getElementById('cfg-retention-hours');
+            if (retInp) retInp.value = String((sysConfig.gdpr_retention && sysConfig.gdpr_retention.retention_hours) || 72);
         }
 
         function populateAgencyDropdown() {
@@ -1475,6 +1527,11 @@
                     <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="sysConfig.form_fields.custom_brief_fields.splice(${idx},1);renderAllConfigBuilders()">Șterge</button>
                 </div>
             `).join('');
+
+            const aiSel = document.getElementById('cfg-ai-mode');
+            if (aiSel) aiSel.value = (sysConfig.ai_settings && sysConfig.ai_settings.ai_mode) ? sysConfig.ai_settings.ai_mode : 'auto';
+            const retInp = document.getElementById('cfg-retention-hours');
+            if (retInp) retInp.value = String((sysConfig.gdpr_retention && sysConfig.gdpr_retention.retention_hours) || 72);
         }
         function toggleCfgBool(grp, key, val) {
             if (grp === 'vis') { sysConfig.page_visibility = sysConfig.page_visibility || {}; sysConfig.page_visibility[key] = val; }
@@ -1508,6 +1565,29 @@
         async function saveVisibilityAndFieldsConfig() {
             await postConfigSection('page_visibility', sysConfig.page_visibility, 'btn-save-fields-cfg');
             await postConfigSection('form_fields', sysConfig.form_fields, 'btn-save-fields-cfg');
+        }
+        async function saveAiAndRetentionConfig() {
+            const modeVal = (document.getElementById('cfg-ai-mode')?.value || 'auto').trim();
+            const hoursVal = parseInt(document.getElementById('cfg-retention-hours')?.value || '72', 10) || 72;
+            await postConfigSection('ai_settings', { ai_mode: modeVal, gemini_timeout_sec: 12 }, 'btn-save-ai-gdpr-cfg');
+            await postConfigSection('gdpr_retention', { retention_hours: hoursVal, auto_cleanup_on_upload: true }, 'btn-save-ai-gdpr-cfg');
+        }
+        async function runRetentionCleanupNow() {
+            const btn = document.getElementById('btn-run-retention-now');
+            const box = document.getElementById('admin-retention-result');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/maintenance/retention', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (data.success) {
+                    if (box) {
+                        box.classList.remove('ss-hidden');
+                        box.innerHTML = `<strong>Curățare GDPR 72h executată:</strong> ${Number(data.removed_videos || 0)} clipuri și ${Number(data.removed_keyframes || 0)} cadre-martor expirate eliminate.`;
+                    }
+                    showToast('Politica GDPR 72h a fost aplicată.');
+                } else showToast(data.message || 'Eroare la curățarea GDPR.');
+            } catch (e) { showToast('Eroare de conexiune.'); }
+            finally { if (btn) btn.disabled = false; }
         }
 
         // TAB 3: MONITOR CAMPANII MULTI-AGENTIE & GRUPARE CREATORI (#004, #005)
@@ -2007,6 +2087,35 @@
                 if (btnDry) btnDry.disabled = false;
                 if (btnConf) btnConf.disabled = false;
             }
+        }
+        async function verifySha256Hash() {
+            const inp = document.getElementById('sha256-verify-input');
+            const box = document.getElementById('sha256-verify-result');
+            const btn = document.getElementById('btn-verify-sha256');
+            const val = (inp?.value || '').trim().toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(val)) {
+                showToast('Introdu exact 64 caractere hexazecimale pentru SHA-256.');
+                return;
+            }
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/verify-hash', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sha256: val })
+                });
+                const data = await res.json();
+                if (box) {
+                    box.classList.remove('ss-hidden');
+                    if (data.matched && data.record) {
+                        const r = data.record;
+                        box.innerHTML = `<span class="ss-badge-olive">AMPRENTĂ VALIDĂ</span> <strong style="margin-left:8px;">${escapeHtml(r.brand_name)} — ${escapeHtml(r.campaign_title)}</strong><div style="margin-top:6px;font-size:12.5px;color:var(--ss-muted);">Creator: ${escapeHtml(r.creator_name)} (${escapeHtml(r.creator_handle)}) &middot; Versiune V${Number(r.version_number || 1)} &middot; Scor ${Number(r.check_score || 0)}/${Number(r.check_total || 0)}${r.approved_by_name ? ` &middot; Aprobat de ${escapeHtml(r.approved_by_name)}` : ''}</div>`;
+                    } else {
+                        box.innerHTML = `<span class="ss-badge-crimson">NECONFIRMAT</span> <span style="margin-left:8px;">${escapeHtml(data.message || 'Amprenta nu a fost găsită.')}</span>`;
+                    }
+                }
+            } catch (e) { showToast('Eroare de conexiune la verificarea SHA-256.'); }
+            finally { if (btn) btn.disabled = false; }
         }
 
         document.addEventListener('click', (e) => {

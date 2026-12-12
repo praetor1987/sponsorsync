@@ -1,18 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="ssLoopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6E62FF"/>
-      <stop offset="52%" stop-color="#8B7BFF"/>
-      <stop offset="100%" stop-color="#34D399"/>
-    </linearGradient>
-    <radialGradient id="ssBgGlow" cx="25%" cy="20%" r="80%">
-      <stop offset="0%" stop-color="#171B34"/>
-      <stop offset="100%" stop-color="#06070D"/>
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#ssBgGlow)"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="url(#ssLoopGrad)" stroke-opacity="0.45" stroke-width="2"/>
-  <path d="M16 21C20 14 31 14 36 22L41 30C45 37 51 35 51 28C51 21 44 17 38 22" fill="none" stroke="url(#ssLoopGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M48 43C44 50 33 50 28 42L23 34C19 27 13 29 13 36C13 43 20 47 26 42" fill="none" stroke="url(#ssLoopGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="27,23 41,32 27,41" fill="#FFFFFF"/>
+  <rect width="64" height="64" rx="14" fill="#141312"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#B5441C" stroke-width="2.5"/>
+  <path d="M16 21C20 14 31 14 36 22L41 30C45 37 51 35 51 28C51 21 44 17 38 22" fill="none" stroke="#B5441C" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 43C44 50 33 50 28 42L23 34C19 27 13 29 13 36C13 43 20 47 26 42" fill="none" stroke="#F7F3EC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="27,23 41,32 27,41" fill="#F7F3EC"/>
 </svg>

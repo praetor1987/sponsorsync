@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
     <title>SponsorSync Studio - Legal, Confidențialitate &amp; GDPR</title>
@@ -15,30 +15,30 @@
         @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-border: #8C7E70;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
+                --ss-border: #9C9284;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: #B5441C;
             }
             body {
                 background: var(--ss-bg);
                 color: var(--ss-text);
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
                 line-height: 1.65;
             }
         }
         @layer components {
             .ss-wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 64px; }
-            .ss-card { background: var(--ss-card); border: 1.5px solid var(--ss-border); border-radius: 22px; padding: 24px; margin-bottom: 18px; }
-            .ss-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 9999px; border: 1.5px solid var(--ss-border); background: #FFFFFF; color: var(--ss-text); text-decoration: none; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+            .ss-card { background: var(--ss-card); border: 1px solid #DDD5C9; border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+            .ss-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 8px; border: 1px solid #DDD5C9; background: #EFE9DF; color: var(--ss-text); text-decoration: none; font-weight: 700; font-size: 13.5px; cursor: pointer; }
             .ss-btn-primary { background: var(--ss-terra); border-color: var(--ss-terra); color: #FFFFFF; }
-            .ss-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(31, 26, 23, 0.52); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
+            .ss-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(11, 11, 14, 0.56); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
             .ss-backdrop.open { display: flex; }
             @media (min-width: 768px) { .ss-backdrop { align-items: center; padding: 20px; } }
-            .ss-sheet { width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(31, 26, 23, 0.2); }
-            @media (min-width: 768px) { .ss-sheet { border-radius: 24px; } }
+            .ss-sheet { width: 100%; max-width: 520px; background: var(--ss-card, #FFFFFF); border-radius: 14px 14px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(20, 19, 18, 0.18); }
+            @media (min-width: 768px) { .ss-sheet { border-radius: 14px; } }
         }
     </style>
 </head>

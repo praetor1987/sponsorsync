@@ -10,8 +10,8 @@
     <meta property="og:description" content="Brief în 30s, selecție creatori, coduri QR și verificare livrabile.">
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     <style>
         @layer reset, base, components, theme, utilities;
@@ -22,31 +22,31 @@
 
         @layer base {
             :root {
-                /* WCAG 2.1 AA / AAA Verified Warm Editorial Palette */
-                --ss-bg: #FAF6F0;
+                /* Editorial Luxury Agency Palette */
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-sand-deep: #E4DACB;
-                --ss-divider: #DED4C6;
-                --ss-border: #8C7E70;       /* 3.85:1 vs #FAF6F0 - SC 1.4.11 AA Pass */
-                --ss-text: #1F1A17;         /* 15.6:1 AAA */
-                --ss-muted: #5C5148;        /* 7.10:1 AAA */
-                --ss-terra: #B5441C;        /* 5.49:1 with #FFFFFF AA */
-                --ss-terra-dark: #963614;
-                --ss-terra-soft: #FFF5F0;
-                --ss-olive: #245C33;        /* 7.80:1 with #FFFFFF AAA */
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;        /* 6.22:1 on #FEF3C7 AA */
-                --ss-amber-soft: #FEF3C7;
-                --ss-crimson: #9E1C1C;      /* 7.40:1 with #FFFFFF AAA */
-                --ss-crimson-soft: #FEF2F2;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-sand-deep: #E5DDD0;
+                --ss-divider: #DDD5C9;
+                --ss-border: #9C9284;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
             }
             html { scroll-behavior: smooth; }
             body {
                 background: var(--ss-bg);
                 color: var(--ss-text);
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 15px;
                 line-height: 1.55;
                 min-height: 100vh;
@@ -59,7 +59,7 @@
             .ss-tab-btn {
                 min-height: 36px;
                 padding: 6px 14px;
-                border-radius: 9999px;
+                border-radius: 8px;
                 border: 1px solid transparent;
                 background: transparent;
                 color: var(--ss-text);
@@ -83,15 +83,15 @@
             }
             .ss-card {
                 background: var(--ss-card);
-                border: 1px solid var(--ss-border);
-                border-radius: 24px;
+                border: 1px solid var(--ss-divider);
+                border-radius: 14px;
                 padding: 26px;
-                box-shadow: 0 12px 34px rgba(31, 26, 23, 0.04);
+                box-shadow: 0 6px 20px rgba(20, 19, 18, 0.03);
             }
             .ss-card-ivory {
                 background: var(--ss-ivory);
-                border: 1px solid var(--ss-border);
-                border-radius: 20px;
+                border: 1px solid var(--ss-divider);
+                border-radius: 14px;
                 padding: 20px;
             }
             .ss-section-title {
@@ -494,6 +494,12 @@
                 font-weight: 500;
                 z-index: 60;
             }
+            html[data-theme="dark"] .ss-tooltip {
+                background: #141316 !important;
+                border-color: #D96236 !important;
+                color: #F7F3EC !important;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72) !important;
+            }
             .ss-tip-wrap:hover .ss-tooltip,
             .ss-tip-wrap:focus-within .ss-tooltip { display: block; }
 
@@ -632,10 +638,10 @@
         <!-- ================================================================= -->
         <!-- VIEW 1: CAMPAIGN BRIEF IN 30S & CREATOR ALLOCATION (CAP. 4 & 5)   -->
         <!-- ================================================================= -->
-        <div id="view-builder" style="display:flex;flex-direction:column;gap:22px;">
+        <div id="view-builder" style="display:flex;flex-direction:column;gap:14px;">
 
-            <!-- Valul 2 (010, 011, 015): Clean Executive Utility Ribbon, Jury Demo Toggle & Executive One-Pager -->
-            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;">
+            <!-- Valul 2 (010, 011, 015): Compact Executive Utility Ribbon -->
+            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;padding:8px 12px;">
                 <button type="button" id="ss-system-status-pill" onclick="refreshSystemStatusPill(true)" data-testid="system-status-pill" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--ss-divider);background:var(--ss-ivory);color:var(--ss-text);font-size:12px;font-weight:700;cursor:pointer;max-width:100%;">
                     <span id="ss-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ss-olive);display:inline-block;flex-shrink:0;box-shadow:0 0 0 3px rgba(16,185,129,0.22);"></span>
                     <span id="ss-status-text">Studio Live Ready</span>
@@ -695,15 +701,15 @@
             </div>
 
             <!-- Valul 2 (009): Impact & ROI Simulator with Real Inline SVG Sparklines -->
-            <section id="ss-impact-roi-card" data-testid="impact-roi-simulator" class="ss-card" style="padding:18px 20px;max-width:100%;box-sizing:border-box;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <section id="ss-impact-roi-card" data-testid="impact-roi-simulator" class="ss-card" style="padding:12px 16px;max-width:100%;box-sizing:border-box;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
                     <div>
                         <span class="ss-badge-olive" data-i18n="impactBadge">Impact Măsurabil &amp; Simulator ROI</span>
-                        <h2 class="ss-section-title" style="margin-top:6px;" data-i18n="impactTitle">Valoare Operațională în Timp Real (Brief &rarr; Sign-Off)</h2>
+                        <h2 class="ss-section-title" style="margin-top:4px;font-size:17px;" data-i18n="impactTitle">Valoare Operațională în Timp Real (Brief &rarr; Sign-Off)</h2>
                     </div>
                     <span id="ss-impact-context-pill" class="ss-badge-olive">Live Telemetry</span>
                 </div>
-                <div id="ss-impact-roi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;max-width:100%;"></div>
+                <div id="ss-impact-roi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;max-width:100%;"></div>
             </section>
 
             <!-- Step 1: 1-Click Templates & Brief Parser -->
@@ -1133,7 +1139,7 @@
                 <div class="ss-card-ivory" style="margin-top:14px;font-size:13px;color:var(--ss-muted);">
                     <strong style="color:var(--ss-text);">Glosar de calcul al indicatorilor:</strong>
                     <ul style="margin-top:6px;padding-left:18px;">
-                        <li><strong>Scor Cerințe (check_score / check_total):</strong> fiecare regulă vizuală = 1p, fiecare regulă audio = 1p, întreaga listă de branduri interzise contează consolidat ca 1p Brand Safety, marcajul #ad = 1p, iar codul promoțional = 1p.</li>
+                        <li><strong>Scor Cerințe (cerințe bifate / total cerințe):</strong> fiecare regulă vizuală = 1p, fiecare regulă audio = 1p, întreaga listă de branduri interzise contează consolidat ca 1p Brand Safety, marcajul #ad = 1p, iar codul promoțional = 1p.</li>
                         <li><strong>CPM Estimat (EUR / 1.000 vizualizări):</strong> se calculează prin formula <code>(Suma Onorarii Alocate EUR / Suma Vizualizări Medii Creatori) * 1000</code>. Celulele cu depășire de buget sunt marcate distinct.</li>
                     </ul>
                 </div>
@@ -1170,7 +1176,7 @@
             <div class="ss-sheet-handle"></div>
             <h3 class="ss-section-title" style="margin-bottom:14px;">Meniu SponsorSync</h3>
             <div style="display:flex;flex-direction:column;gap:10px;">
-                <button type="button" class="ss-btn ss-btn-primary" onclick="switchStudioView('builder');closeSheet('mobile-nav-sheet')">Campanie Noua (30s)</button>
+                <button type="button" class="ss-btn ss-btn-primary" onclick="switchStudioView('builder');closeSheet('mobile-nav-sheet')">Campanie Nouă (30s)</button>
                 <button type="button" class="ss-btn ss-btn-secondary" onclick="switchStudioView('campaigns');closeSheet('mobile-nav-sheet')">Campanii &amp; Coduri QR</button>
                 <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary">Despre SponsorSync Studio</a>
                 <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1188,8 +1194,8 @@
     <div id="sheet-add-creator" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-add-creator')">
         <div class="ss-sheet">
             <div class="ss-sheet-handle"></div>
-            <h3 class="ss-section-title" style="margin-bottom:6px;">Adauga creator in catalog</h3>
-            <p class="ss-muted" style="margin-bottom:16px;">Profilul devine imediat disponibil pentru alocare si generare link QR.</p>
+            <h3 class="ss-section-title" style="margin-bottom:6px;">Adaugă creator în catalog</h3>
+            <p class="ss-muted" style="margin-bottom:16px;">Profilul devine imediat disponibil pentru alocare și generare link QR.</p>
             <form onsubmit="submitNewCreator(event)" style="display:flex;flex-direction:column;gap:14px;">
                 <div class="ss-field">
                     <input type="text" id="new-cr-name" class="ss-input" placeholder=" " required>
@@ -1203,11 +1209,11 @@
                     <div class="ss-field">
                         <select id="new-cr-niche" class="ss-select">
                             <option value="Festival">Festival</option>
-                            <option value="Muzica">Muzica</option>
+                            <option value="Muzica">Muzică</option>
                             <option value="Vlog">Vlog</option>
                             <option value="Urban">Urban</option>
                         </select>
-                        <label for="new-cr-niche" class="ss-float-lbl">Nisa principala</label>
+                        <label for="new-cr-niche" class="ss-float-lbl">Nișă principală</label>
                     </div>
                     <div class="ss-field">
                         <input type="number" id="new-cr-fee" class="ss-input" placeholder=" " value="600" min="50" step="50" required>
@@ -1216,11 +1222,11 @@
                 </div>
                 <div class="ss-field">
                     <input type="text" id="new-cr-brands" class="ss-input" placeholder=" ">
-                    <label for="new-cr-brands" class="ss-float-lbl">Branduri recente separate prin virgula (optional)</label>
+                    <label for="new-cr-brands" class="ss-float-lbl">Branduri recente separate prin virgulă (opțional)</label>
                 </div>
                 <div style="display:flex;gap:10px;margin-top:4px;">
-                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-add-creator')">Anuleaza</button>
-                    <button type="submit" id="btn-save-creator" class="ss-btn ss-btn-primary" style="flex:1;">Salveaza Creatorul</button>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-add-creator')">Anulează</button>
+                    <button type="submit" id="btn-save-creator" class="ss-btn ss-btn-primary" style="flex:1;">Salvează Creatorul</button>
                 </div>
             </form>
         </div>
@@ -1232,9 +1238,9 @@
     <div id="sheet-qr" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-qr')">
         <div class="ss-sheet" style="text-align:center;max-width:480px;">
             <div class="ss-sheet-handle"></div>
-            <span id="qr-modal-badge" class="ss-badge-olive">Scanare Rapida pe Mobil</span>
+            <span id="qr-modal-badge" class="ss-badge-olive">Scanare Rapidă pe Mobil</span>
             <h3 id="qr-modal-title" class="ss-section-title" style="margin-top:8px;">Cod QR Livrabil</h3>
-            <p id="qr-modal-sub" class="ss-muted" style="margin-top:4px;">Scaneaza cu camera telefonului - se deschide direct, fara cont.</p>
+            <p id="qr-modal-sub" class="ss-muted" style="margin-top:4px;">Scanează cu camera telefonului — se deschide direct, fără cont.</p>
 
             <div style="margin:20px auto;width:340px;max-width:100%;aspect-ratio:1/1;background:#FFFFFF;border:2px solid var(--ss-border);border-radius:22px;padding:12px;display:flex;align-items:center;justify-content:center;">
                 <img id="qr-modal-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" alt="SponsorSync QR Code" style="width:100%;height:100%;display:block;">
@@ -1243,8 +1249,8 @@
             <div id="qr-modal-url" style="font-family:monospace;font-size:12px;color:var(--ss-muted);background:var(--ss-ivory);border:1px solid var(--ss-divider);padding:8px 12px;border-radius:12px;word-break:break-all;margin-bottom:16px;"></div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <button type="button" class="ss-btn ss-btn-primary" style="flex:1;" onclick="copyQrModalUrl()">Copiaza Link-ul</button>
-                <a id="qr-modal-open-link" href="/sponsorsync" target="_blank" rel="noopener noreferrer" class="ss-btn ss-btn-secondary" style="flex:1;">Deschide in Tab Nou</a>
+                <button type="button" class="ss-btn ss-btn-primary" style="flex:1;" onclick="copyQrModalUrl()">Copiază Link-ul</button>
+                <a id="qr-modal-open-link" href="/sponsorsync" target="_blank" rel="noopener noreferrer" class="ss-btn ss-btn-secondary" style="flex:1;">Deschide în Tab Nou</a>
             </div>
         </div>
     </div>
@@ -1257,10 +1263,10 @@
             <div class="ss-sheet-handle"></div>
             <span class="ss-badge-amber">Securitate Link</span>
             <h3 class="ss-section-title" style="margin-top:8px;">Regenerezi link-urile acestui livrabil?</h3>
-            <p class="ss-muted" style="margin:8px 0 18px;">Link-ul vechi va fi invalidat imediat si se va emite un cod QR nou pentru creator si brand.</p>
+            <p class="ss-muted" style="margin:8px 0 18px;">Link-ul vechi va fi invalidat imediat și se va emite un cod QR nou pentru creator și brand.</p>
             <div style="display:flex;gap:10px;">
-                <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-regen-confirm')">Pastreaza Link-ul</button>
-                <button type="button" id="btn-confirm-regen" class="ss-btn ss-btn-primary" style="flex:1;" onclick="executeTokenRegen()">Regenereaza Acum</button>
+                <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-regen-confirm')">Păstrează Link-ul</button>
+                <button type="button" id="btn-confirm-regen" class="ss-btn ss-btn-primary" style="flex:1;" onclick="executeTokenRegen()">Regenerează Acum</button>
             </div>
         </div>
     </div>
@@ -1272,11 +1278,11 @@
         <div class="ss-sheet" style="max-width:450px;">
             <div class="ss-sheet-handle"></div>
             <span class="ss-badge-amber">Regie Prezentare Live</span>
-            <h3 class="ss-section-title" style="margin-top:8px;">Resetezi campania demonstrativa?</h3>
-            <p class="ss-muted" style="margin:8px 0 18px;">Livrabilele campaniei demo revin instantaneu la starea curata de start (V0), pastrand aceleasi coduri QR deja deschise pe telefoane.</p>
+            <h3 class="ss-section-title" style="margin-top:8px;">Resetezi campania demonstrativă?</h3>
+            <p class="ss-muted" style="margin:8px 0 18px;">Livrabilele campaniei demo revin instantaneu la starea curată de start (V0), păstrând aceleași coduri QR deja deschise pe telefoane.</p>
             <div style="display:flex;gap:10px;">
-                <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-reset-demo')">Anuleaza</button>
-                <button type="button" id="btn-confirm-reset-demo" class="ss-btn ss-btn-primary" style="flex:1;" onclick="executeDemoReset()">Reseteaza Demo</button>
+                <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-reset-demo')">Anulează</button>
+                <button type="button" id="btn-confirm-reset-demo" class="ss-btn ss-btn-primary" style="flex:1;" onclick="executeDemoReset()">Resetează Demo</button>
             </div>
         </div>
     </div>
@@ -1289,10 +1295,10 @@
             <div class="ss-sheet-handle"></div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                 <div>
-                    <span class="ss-badge-olive">Planificare Productie</span>
+                    <span class="ss-badge-olive">Planificare Producție</span>
                     <h3 class="ss-section-title" style="margin-top:6px;">Calendar Editorial &amp; Export .ics</h3>
                 </div>
-                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:6px 14px;" onclick="closeSheet('sheet-editorial-calendar')">Inchide</button>
+                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:6px 14px;" onclick="closeSheet('sheet-editorial-calendar')">Închide</button>
             </div>
             <div id="editorial-calendar-list" style="display:flex;flex-direction:column;gap:10px;margin-top:16px;"></div>
         </div>
@@ -1304,16 +1310,16 @@
     <div id="sheet-save-template" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-save-template')">
         <div class="ss-sheet" style="max-width:440px;">
             <div class="ss-sheet-handle"></div>
-            <span class="ss-badge-olive">Biblioteca Sabloane Agentie</span>
-            <h3 class="ss-section-title" style="margin-top:8px;">Salveaza configuratia ca sablon</h3>
+            <span class="ss-badge-olive">Bibliotecă Șabloane Agenție</span>
+            <h3 class="ss-section-title" style="margin-top:8px;">Salvează configurația ca șablon</h3>
             <form onsubmit="submitAgencyTemplate(event)" style="display:flex;flex-direction:column;gap:14px;margin-top:14px;">
                 <div class="ss-field">
                     <input type="text" id="tpl-save-name" class="ss-input" placeholder=" " required minlength="2">
-                    <label for="tpl-save-name" class="ss-float-lbl">Nume sablon (ex: Festival Vara 9:16)</label>
+                    <label for="tpl-save-name" class="ss-float-lbl">Nume șablon (ex: Festival Vară 9:16)</label>
                 </div>
                 <div style="display:flex;gap:10px;">
-                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-save-template')">Anuleaza</button>
-                    <button type="submit" id="btn-save-agency-tpl" class="ss-btn ss-btn-primary" style="flex:1;">Salveaza Sablon</button>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-save-template')">Anulează</button>
+                    <button type="submit" id="btn-save-agency-tpl" class="ss-btn ss-btn-primary" style="flex:1;">Salvează Șablon</button>
                 </div>
             </form>
         </div>
@@ -1325,15 +1331,15 @@
     <div id="sheet-agency-changes" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-agency-changes')">
         <div class="ss-sheet" style="max-width:460px;">
             <div class="ss-sheet-handle"></div>
-            <span class="ss-badge-amber">Pre-aprobare Agentie</span>
-            <h3 class="ss-section-title" style="margin-top:8px;">Cere ajustari creatorului inainte de Brand</h3>
+            <span class="ss-badge-amber">Pre-aprobare Agenție</span>
+            <h3 class="ss-section-title" style="margin-top:8px;">Cere ajustări creatorului înainte de Brand</h3>
             <form onsubmit="submitAgencyPreapproveChanges(event)" style="display:flex;flex-direction:column;gap:14px;margin-top:14px;">
                 <div class="ss-field">
                     <textarea id="agency-chg-note" class="ss-textarea" placeholder=" " required minlength="3"></textarea>
-                    <label for="agency-chg-note" class="ss-float-lbl">Observatie pentru creator</label>
+                    <label for="agency-chg-note" class="ss-float-lbl">Observație pentru creator</label>
                 </div>
                 <div style="display:flex;gap:10px;">
-                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-agency-changes')">Anuleaza</button>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-agency-changes')">Anulează</button>
                     <button type="submit" id="btn-agency-chg-send" class="ss-btn ss-btn-primary" style="flex:1;">Trimite Creatorului</button>
                 </div>
             </form>
@@ -1511,6 +1517,7 @@
                 submitted_to_agency: { ro: 'Pre-aprobare Agenție', en: 'Agency pre-approval' },
                 submitted_to_brand: { ro: 'Trimis la Brand', en: 'Sent to Brand' },
                 changes_requested: { ro: 'Ajustări cerute', en: 'Changes requested' },
+                manual_review_required: { ro: 'Verificare manuală', en: 'Manual review required' },
                 approved: { ro: 'Aprobat', en: 'Approved' }
             };
             const item = map[String(status || '').trim()];
@@ -2458,10 +2465,13 @@
                         ${d.status === 'approved' ? `
                         <div style="display:flex;flex-wrap:wrap;gap:6px;">
                             <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/pdf?lang=${currentLang}" class="ss-btn ss-btn-olive" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
-                                Fisa PDF
+                                Fișa PDF
                             </a>
                             <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/docx?lang=${currentLang}" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
                                 Anexa DOCX
+                            </a>
+                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/efactura.xml" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
+                                e-Factura XML
                             </a>
                             <button type="button" onclick="reopenDeliverableFromStudio(${d.id})" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 10px;font-size:11px;">
                                 Redeschide
@@ -2729,7 +2739,8 @@
                                     </button>
                                     ${r.status === 'approved'
                                         ? `<a href="/api/sponsorsync/deliverable/${r.brand_review_token}/pdf?lang=${currentLang}" class="ss-btn ss-btn-olive" style="min-height:34px;padding:4px 10px;font-size:12px;">PDF</a>
-                                           <a href="/api/sponsorsync/deliverable/${r.brand_review_token}/docx?lang=${currentLang}" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;">DOCX</a>`
+                                           <a href="/api/sponsorsync/deliverable/${r.brand_review_token}/docx?lang=${currentLang}" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;">DOCX</a>
+                                           <a href="/api/sponsorsync/deliverable/${r.brand_review_token}/efactura.xml" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;">XML</a>`
                                         : `<button type="button" data-warn-status="${escapeHtml(r.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:34px;padding:4px 10px;font-size:11.5px;" title="Disponibil dupa aprobarea Brandului">PDF (Blocat)</button>`}
                                 </div>
                             </td>

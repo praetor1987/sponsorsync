@@ -10,8 +10,8 @@
     <meta property="og:description" content="Vizionare livrabil, verificare cerințe și semnare recepție într-un click.">
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     {% set raw_accent = (campaign.agency_accent_hex if campaign else (deliverable.agency_accent_hex if deliverable else '')) | string | trim %}
     {% set ns_acc = namespace(ok=(raw_accent | length == 7 and raw_accent.startswith('#'))) %}
@@ -29,29 +29,29 @@
 
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-divider: #DED4C6;
-                --ss-border: #8C7E70;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-divider: #DDD5C9;
+                --ss-border: #9C9284;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: {{ raw_accent if ns_acc.ok else '#B5441C' }};
-                --ss-terra-dark: #963614;
-                --ss-terra-soft: #FFF5F0;
-                --ss-olive: #245C33;
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;
-                --ss-amber-soft: #FEF3C7;
-                --ss-crimson: #9E1C1C;
-                --ss-crimson-soft: #FEF2F2;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
             }
             html { scroll-behavior: smooth; }
             body {
                 background: var(--ss-bg);
                 color: var(--ss-text);
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 15px;
                 line-height: 1.55;
                 min-height: 100vh;
@@ -217,6 +217,12 @@
                 background: radial-gradient(circle at center, rgba(255,255,255,0.94) 0%, rgba(250,246,240,0.98) 100%);
                 backdrop-filter: blur(16px); box-shadow: 0 12px 26px rgba(31,26,23,0.16);
                 color: var(--ss-text); font-size: 12px; z-index: 60;
+            }
+            html[data-theme="dark"] .ss-tooltip {
+                background: #141316 !important;
+                border-color: #D96236 !important;
+                color: #F7F3EC !important;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72) !important;
             }
             .ss-tip-wrap:hover .ss-tooltip, .ss-tip-wrap:focus-within .ss-tooltip { display: block; }
 
@@ -605,6 +611,9 @@
                         <a id="btn-dl-docx" href="#" class="ss-btn ss-btn-secondary">
                             <span data-i18n="btnDlDocx">Descarcă Anexa Spark Ads (DOCX)</span>
                         </a>
+                        <a id="btn-dl-efactura" href="#" class="ss-btn ss-btn-secondary">
+                            <span data-i18n="btnDlXml">Descarcă e-Factura XML (ANAF)</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -640,7 +649,7 @@
             <form onsubmit="submitBrandApproval(event)" style="display:flex;flex-direction:column;gap:14px;">
                 <div class="ss-field">
                     <input type="text" id="approve-name" class="ss-input" placeholder=" " required>
-                    <label for="approve-name" class="ss-float-lbl" data-i18n="lblSignerName">Numele tău complet (ex: Andreea Marin)</label>
+                    <label for="approve-name" class="ss-float-lbl" data-i18n="lblSignerName">Numele tău complet (ex: Elena Varga)</label>
                 </div>
                 <div class="ss-field">
                     <input type="text" id="approve-role" class="ss-input" placeholder=" " value="Brand Manager {{ deliverable.brand_name }}">
@@ -731,7 +740,7 @@
                 signBadge: "Recepție Digitală 1-Click",
                 signTitle: "Semnează aprobarea livrabilului",
                 signSub: "Generează pe loc Fișa PDF cu amprentă SHA-256 și Anexa contractuală Spark Ads.",
-                lblSignerName: "Numele tău complet (ex: Andreea Marin)",
+                lblSignerName: "Numele tău complet (ex: Elena Varga)",
                 lblSignerRole: "Rol / Funcție",
                 btnConfirmSign: "Semnează & Aprobă",
                 chgTitle: "Trimite o notă colegială de ajustare",
@@ -945,13 +954,15 @@
                 prevScore = DELIV.v1_snapshot.check_score;
             }
             const hasV2 = ver >= 2 && prevScore !== null && !isNaN(prevScore);
-            const prevPct = hasV2 ? Math.round((prevScore / total) * 100) : Math.max(20, Math.round(curPct * 0.55));
+            const prevPct = hasV2 ? Math.round((prevScore / total) * 100) : curPct;
             const deltaPts = curPct - prevPct;
-            const badgeTxt = isEn ? 'Compliance Delta V1 → V2 & Impact' : 'Delta Conformitate V1 → V2 & Impact';
+            const badgeTxt = hasV2
+                ? (isEn ? 'Compliance Delta V1 → V2 & Impact' : 'Delta Conformitate V1 → V2 & Impact')
+                : (isEn ? 'Pre-Publish AI Audit Summary' : 'Sumar Audit AI Pre-Publicare');
             const titleTxt = hasV2
                 ? (isEn ? `Pre-publish AI caught gaps in V1 → upgraded to V${ver}` : `Auditul pre-publicare a corectat V1 → îmbunătățit în V${ver}`)
-                : (isEn ? 'Pre-Publish AI Verification vs. Manual Email Review' : 'Audit Pre-Publicare vs. Triere Manuală pe Email');
-            const beforeLbl = hasV2 ? `V1 (${prevScore}/${total})` : (isEn ? 'Manual draft risk' : 'Riscuri nefiltrate');
+                : (isEn ? `Version V${ver}: Verified ${curScore}/${total} brief requirements (${curPct}%)` : `Versiunea V${ver}: ${curScore}/${total} cerințe din brief verificate (${curPct}%)`);
+            const beforeLbl = hasV2 ? `V1 (${prevScore}/${total})` : '';
             const afterLbl = `V${ver} (${curScore}/${total})`;
             const arcLen = 138;
             const dashOff = Math.round(arcLen - (arcLen * Math.max(0, Math.min(100, curPct))) / 100);
@@ -969,10 +980,10 @@
                             <h2 class="ss-h2" style="margin-top:6px;">${titleTxt}</h2>
                         </div>
                     </div>
-                    <span class="ss-pill-olive" style="font-weight:800;">+${Math.max(0, deltaPts)}% ${isEn ? 'compliance gain' : 'câștig conformitate'}</span>
+                    <span class="ss-pill-olive" style="font-weight:800;">${hasV2 ? `+${Math.max(0, deltaPts)}% ${isEn ? 'compliance gain' : 'câștig conformitate'}` : `${curPct}% ${isEn ? 'verified' : 'verificat'}`}</span>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;max-width:100%;">
-                    <div class="ss-card-ivory" style="padding:12px 14px;">
+                    ${hasV2 ? `<div class="ss-card-ivory" style="padding:12px 14px;">
                         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ss-err, #FB7185);margin-bottom:6px;">
                             <span>${isEn ? 'BEFORE' : 'ÎNAINTE'}: ${beforeLbl}</span>
                             <span>${prevPct}%</span>
@@ -980,10 +991,10 @@
                         <div style="height:8px;border-radius:999px;background:var(--ss-divider);overflow:hidden;">
                             <div style="height:100%;width:${prevPct}%;background:var(--ss-err, #FB7185);border-radius:999px;"></div>
                         </div>
-                    </div>
+                    </div>` : ''}
                     <div class="ss-card-ivory" style="padding:12px 14px;">
                         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ss-olive);margin-bottom:6px;">
-                            <span>${isEn ? 'AFTER' : 'DUPĂ'}: ${afterLbl}</span>
+                            <span>${hasV2 ? (isEn ? 'AFTER' : 'DUPĂ') : (isEn ? 'CURRENT CUT' : 'VERSIUNEA CURENTĂ')}: ${afterLbl}</span>
                             <span>${curPct}%</span>
                         </div>
                         <div style="height:8px;border-radius:999px;background:var(--ss-divider);overflow:hidden;">
@@ -1212,6 +1223,8 @@
                     DELIV.video_sha256 ? `SHA-256: ${DELIV.video_sha256}` : '';
                 document.getElementById('btn-dl-pdf').href = `/api/sponsorsync/deliverable/${tok}/pdf?lang=${currentLang}`;
                 document.getElementById('btn-dl-docx').href = `/api/sponsorsync/deliverable/${tok}/docx?lang=${currentLang}`;
+                const xmlBtn = document.getElementById('btn-dl-efactura');
+                if (xmlBtn) xmlBtn.href = `/api/sponsorsync/deliverable/${tok}/efactura.xml`;
             } else if (readyForDecision) {
                 setBrNode(1, 'done', isEn ? 'Video received' : 'Clip recepționat');
                 setBrNode(2, 'active', isEn ? 'Active now' : 'Activ acum');
@@ -1415,10 +1428,11 @@
                 box.innerHTML = '<p class="ss-muted" style="font-size:13px;">Niciun mesaj încă. Poți atașa un reper [MM:SS] direct din player.</p>';
                 return;
             }
+            const roleMap = { agency: 'Agenție', creator: 'Creator', brand: 'Brand', admin: 'Admin' };
             box.innerHTML = msgs.map(m => `
                 <div style="padding:9px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--ss-muted);font-weight:700;">
-                        <span>${escapeHtml(m.sender_name)} (${escapeHtml(m.sender_role)})</span>
+                        <span>${escapeHtml(m.sender_name)} (${escapeHtml(roleMap[m.sender_role] || m.sender_role)})</span>
                         <span>${m.timestamp_sec !== null && m.timestamp_sec !== undefined ? `<button type="button" class="ss-ts-btn" onclick="seekBrandPlayer(${parseInt(m.timestamp_sec, 10)})">[${formatSec(m.timestamp_sec)}]</button> ` : ''}${escapeHtml(m.created_display)}</span>
                     </div>
                     <div style="margin-top:3px;">${escapeHtml(m.message_text)}</div>

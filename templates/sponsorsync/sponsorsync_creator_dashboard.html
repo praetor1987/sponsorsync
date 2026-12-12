@@ -7,8 +7,8 @@
     <title>SponsorSync Studio - Dashboard Creator</title>
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     <style>
         @layer reset, base, components, theme, utilities;
@@ -20,41 +20,41 @@
 
         @layer base {
             :root {
-                --ss-bg: #FAF6F0;
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-text: #1F1A17;
-                --ss-muted: #5C5148;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: #B5441C;
-                --ss-terra-dark: #8F3312;
-                --ss-terra-soft: #FFF5F0;
-                --ss-olive: #245C33;
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;
-                --ss-amber-soft: #FEF3C7;
-                --ss-crimson: #9E1C1C;
-                --ss-crimson-soft: #FEF2F2;
-                --ss-border: #8C7E70;
-                --ss-divider: #E2D9CE;
-                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
-                --ss-radius: 22px;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
+                --ss-border: #9C9284;
+                --ss-divider: #DDD5C9;
+                --ss-shadow: 0 6px 20px rgba(20, 19, 18, 0.04);
+                --ss-radius: 14px;
             }
             html, body { max-width: 100%; overflow-x: hidden; }
             body {
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
                 background: var(--ss-bg); color: var(--ss-text);
                 line-height: 1.5; min-height: 100vh;
             }
             h1, h2, h3, .ss-serif {
-                font-family: 'Fraunces', Georgia, serif;
-                letter-spacing: -0.015em; color: var(--ss-text);
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
+                letter-spacing: -0.02em; color: var(--ss-text);
             }
         }
 
         @layer components {
             .ss-tab-btn {
-                min-height: 36px; padding: 6px 13px; border-radius: 9999px;
+                min-height: 36px; padding: 6px 13px; border-radius: 8px;
                 border: 1px solid transparent; background: transparent;
                 color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
                 cursor: pointer; transition: all 0.16s ease;
@@ -74,8 +74,8 @@
                 border-radius: var(--ss-radius); padding: 24px; box-shadow: var(--ss-shadow);
             }
             .ss-card-ivory {
-                background: var(--ss-ivory); border: 1px solid var(--ss-border);
-                border-radius: 18px; padding: 16px;
+                background: var(--ss-ivory); border: 1px solid var(--ss-divider);
+                border-radius: 14px; padding: 16px;
             }
             .ss-section-title { font-size: clamp(20px, 2.4vw, 24px); line-height: 1.25; font-weight: 700; }
             .ss-muted { color: var(--ss-muted); font-size: 14px; }
@@ -84,11 +84,11 @@
                 display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
             }
             .ss-kpi-box {
-                background: var(--ss-ivory); border: 1px solid var(--ss-border);
-                border-radius: 18px; padding: 16px 18px;
+                background: var(--ss-ivory); border: 1px solid var(--ss-divider);
+                border-radius: 14px; padding: 16px 18px;
             }
             .ss-kpi-val {
-                font-family: 'Fraunces', Georgia, serif; font-size: 28px; font-weight: 700;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); font-size: 28px; font-weight: 700;
                 color: var(--ss-terra); margin-top: 4px;
             }
 
@@ -719,16 +719,16 @@
             const avgEng = totalFollowers > 0 ? '4.8%' : '4.2%';
 
             const tipText = verifiedSocials < socials.length
-                ? (isEn ? 'Verify all social channels in Profile to unlock +15% casting visibility.' : 'Verifica toate canalele sociale in Profil pentru +15% vizibilitate la castinguri.')
+                ? (isEn ? 'Verify all social channels in Profile to unlock +15% casting visibility.' : 'Verifică toate canalele sociale în Profil pentru +15% vizibilitate la castinguri.')
                 : (passPct >= 90
-                    ? (isEn ? `Reliability ${relScore}/100 qualifies your kit for priority Brand fee tiers (${estFeeBoost}).` : `Scorul de fiabilitate ${relScore}/100 iti permite cresterea tarifului de referinta cu ${estFeeBoost}.`)
-                    : (isEn ? 'Include product in first 3s + #ad marker to raise First-Pass Rate above 90%.' : 'Include produsul in primele 3s + marcajul #ad pentru rata de aprobare > 90%.'));
+                    ? (isEn ? `Reliability ${relScore}/100 qualifies your kit for priority Brand fee tiers (${estFeeBoost}).` : `Scorul de fiabilitate ${relScore}/100 îți permite creșterea tarifului de referință cu ${estFeeBoost}.`)
+                    : (isEn ? 'Include product in first 3s + #ad marker to raise First-Pass Rate above 90%.' : 'Include produsul în primele 3s + marcajul #ad pentru rată de aprobare > 90%.'));
 
             box.innerHTML = `
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
                     <div>
-                        <span class="ss-badge-olive">${isEn ? 'Audience & Talent Growth Insights' : 'Analiza Audienta & Crestere Talent'}</span>
-                        <h2 class="ss-section-title" style="margin-top:6px;">${isEn ? 'Creator Performance & Fee Optimization' : 'Performanta Creativa & Optimizare Tarif'}</h2>
+                        <span class="ss-badge-olive">${isEn ? 'Audience & Talent Growth Insights' : 'Analiză Audiență & Creștere Talent'}</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">${isEn ? 'Creator Performance & Fee Optimization' : 'Performanță Creativă & Optimizare Tarif'}</h2>
                     </div>
                     <span class="ss-badge-amber">${isEn ? 'Verified Kit Ready' : 'Media Kit Verificat'}</span>
                 </div>
@@ -739,13 +739,13 @@
                         <div style="font-size:12px;color:var(--ss-muted);">${approvedDelivs} ${isEn ? 'approved deliverables' : 'livrabile aprobate'}</div>
                     </div>
                     <div class="ss-spark-card" style="box-sizing:border-box;">
-                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'VERIFIED REACH' : 'AUDIENTA VERIFICATA'}</div>
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'VERIFIED REACH' : 'AUDIENȚĂ VERIFICATĂ'}</div>
                         <div style="font-size:23px;font-weight:800;color:var(--ss-text);margin:4px 0;font-variant-numeric:tabular-nums;">${totalFollowers > 0 ? totalFollowers.toLocaleString('en-US') : (isEn ? 'Active' : 'Activ')}</div>
                         <div style="font-size:12px;color:var(--ss-muted);">Est. engagement ${avgEng} | ${verifiedSocials}/${socials.length || 1} ${isEn ? 'verified' : 'verificate'}</div>
                     </div>
                     <div class="ss-spark-card" style="box-sizing:border-box;">
-                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'NEXT GROWTH ACTION' : 'RECOMANDARE CRESTERE'}</div>
-                        <div style="font-size:17px;font-weight:800;color:var(--ss-terra);margin:4px 0;">${estFeeBoost} ${isEn ? 'Fee Potential' : 'Potential Tarif'}</div>
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'NEXT GROWTH ACTION' : 'RECOMANDARE CREȘTERE'}</div>
+                        <div style="font-size:17px;font-weight:800;color:var(--ss-terra);margin:4px 0;">${estFeeBoost} ${isEn ? 'Fee Potential' : 'Potențial Tarif'}</div>
                         <div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(tipText)}</div>
                     </div>
                 </div>

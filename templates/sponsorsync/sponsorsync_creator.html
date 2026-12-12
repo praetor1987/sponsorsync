@@ -10,8 +10,8 @@
     <meta property="og:description" content="Încarcă și verifică videoclipul campaniei înainte de trimiterea la brand.">
     <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
     <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
-    <meta name="theme-color" content="#06070D">
-    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
     <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
     {% set raw_accent = (deliverable.agency_accent_hex if deliverable else '') | string | trim %}
     {% set ns_acc = namespace(ok=(raw_accent | length == 7 and raw_accent.startswith('#'))) %}
@@ -29,30 +29,30 @@
 
         @layer base {
             :root {
-                /* WCAG 2.1 AA / AAA Verified Warm Editorial Palette */
-                --ss-bg: #FAF6F0;
+                /* Editorial Luxury Agency Palette */
+                --ss-bg: #F7F3EC;
                 --ss-card: #FFFFFF;
-                --ss-ivory: #FDFBF7;
-                --ss-sand: #EFE8DC;
-                --ss-divider: #DED4C6;
-                --ss-border: #8C7E70;       /* 3.85:1 vs #FAF6F0 - SC 1.4.11 AA */
-                --ss-text: #1F1A17;         /* 15.6:1 AAA */
-                --ss-muted: #5C5148;        /* 7.10:1 AAA */
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-divider: #DDD5C9;
+                --ss-border: #9C9284;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
                 --ss-terra: {{ raw_accent if ns_acc.ok else '#B5441C' }};
-                --ss-terra-dark: #963614;
-                --ss-terra-soft: #FFF5F0;
-                --ss-olive: #245C33;        /* 7.80:1 with #FFFFFF AAA */
-                --ss-olive-soft: #EEF7F0;
-                --ss-amber: #8A4B08;        /* 6.22:1 on #FEF3C7 AA */
-                --ss-amber-soft: #FEF3C7;
-                --ss-crimson: #9E1C1C;      /* 7.40:1 with #FFFFFF AAA */
-                --ss-crimson-soft: #FEF2F2;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
             }
             html { scroll-behavior: smooth; }
             body {
                 background: var(--ss-bg);
                 color: var(--ss-text);
-                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 15px;
                 line-height: 1.55;
                 min-height: 100vh;
@@ -395,6 +395,12 @@
                 font-size: 12px;
                 z-index: 60;
             }
+            html[data-theme="dark"] .ss-tooltip {
+                background: #141316 !important;
+                border-color: #D96236 !important;
+                color: #F7F3EC !important;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72) !important;
+            }
             .ss-tip-wrap:hover .ss-tooltip,
             .ss-tip-wrap:focus-within .ss-tooltip { display: block; }
 
@@ -585,6 +591,15 @@
             {% endif %}
         </section>
 
+        <!-- Compliance Consent: Anti-Deepfake & EU AI Act right above Upload flow -->
+        <section id="rights-consent-card" class="ss-card" style="padding:14px 18px;">
+            <label for="creator-rights-antideepfake" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ss-text);font-weight:600;line-height:1.45;">
+                <input type="checkbox" id="creator-rights-antideepfake" name="accept_rights_antideepfake" value="1" required style="width:20px;height:20px;min-width:20px;margin-top:2px;accent-color:var(--ss-terra);">
+                <span data-i18n="lblRightsConsent">Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).</span>
+            </label>
+            <p id="creator-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin:8px 0 0 30px;font-size:12px;color:var(--ss-muted);">Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5) · Retenție automată 72h.</p>
+        </section>
+
         <!-- Brand Adjustment Feedback Alert (Visible in State 3 changes_requested - #051) -->
         <section id="brand-feedback-card" class="ss-card ss-hidden" style="background:var(--ss-crimson-soft);border-color:var(--ss-crimson);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -649,6 +664,15 @@
                 </div>
             </div>
             {% endif %}
+        </section>
+
+        <!-- Compliance Consent: Anti-Deepfake & EU AI Act right above Upload flow -->
+        <section id="rights-consent-card" class="ss-card" style="padding:14px 18px;">
+            <label for="creator-rights-antideepfake" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ss-text);font-weight:600;line-height:1.45;">
+                <input type="checkbox" id="creator-rights-antideepfake" name="accept_rights_antideepfake" value="1" required style="width:20px;height:20px;min-width:20px;margin-top:2px;accent-color:var(--ss-terra);">
+                <span data-i18n="lblRightsConsent">Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).</span>
+            </label>
+            <p id="creator-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin:8px 0 0 30px;font-size:12px;color:var(--ss-muted);">Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5) · Retenție automată 72h.</p>
         </section>
 
         <!-- ================================================================= -->
@@ -746,14 +770,6 @@
                 <button type="button" id="btn-recheck-caption" class="ss-btn ss-btn-secondary" style="min-height:42px;padding:8px 15px;font-size:13px;" onclick="recheckCaptionOnly()">
                     <span data-i18n="btnRecheckCap">Reverifică doar descrierea (0.2s)</span>
                 </button>
-            </div>
-
-            <div class="ss-card-ivory" style="margin-bottom:14px;padding:12px 14px;">
-                <label for="creator-rights-antideepfake" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ss-text);font-weight:600;line-height:1.45;">
-                    <input type="checkbox" id="creator-rights-antideepfake" name="accept_rights_antideepfake" value="1" required style="width:20px;height:20px;min-width:20px;margin-top:2px;accent-color:var(--ss-terra);">
-                    <span data-i18n="lblRightsConsent">Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).</span>
-                </label>
-                <p id="creator-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin:8px 0 0 30px;font-size:12px;color:var(--ss-muted);">Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5).</p>
             </div>
 
             <div class="ss-field">
@@ -1445,7 +1461,7 @@
             if (cChk && !cChk.checked) {
                 showToast(currentLang === 'en'
                     ? 'Please tick the rights & anti-deepfake declaration before uploading.'
-                    : 'Bifeaza mai intai declaratia de drepturi autor si anti-deepfake.');
+                    : 'Bifează mai întâi declarația de drepturi de autor și anti-deepfake.');
                 cChk.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 cChk.focus();
                 return;
@@ -1538,7 +1554,7 @@
             if (cChk && !cChk.checked) {
                 showToast(currentLang === 'en'
                     ? 'Please tick the rights & anti-deepfake declaration before uploading.'
-                    : 'Bifeaza mai intai declaratia de drepturi autor si anti-deepfake.');
+                    : 'Bifează mai întâi declarația de drepturi de autor și anti-deepfake.');
                 cChk.focus();
                 return;
             }
@@ -1546,18 +1562,18 @@
             // Client-side pre-flight <= 25 MB (#025)
             const sizeMb = file.size / (1024 * 1024);
             if (file.size > 25 * 1024 * 1024) {
-                showToast(`Clipul are ${sizeMb.toFixed(1)} MB. Limita maxima este 25 MB (exporta 1080p H.264).`);
+                showToast(`Clipul are ${sizeMb.toFixed(1)} MB. Limita maximă este 25 MB (exportă 1080p H.264).`);
                 return;
             }
             const ext = (file.name.split('.').pop() || '').toLowerCase();
             if (ext !== 'mp4' && ext !== 'mov') {
-                showToast('Selecteaza un fisier video .mp4 sau .mov.');
+                showToast('Selectează un fișier video .mp4 sau .mov.');
                 return;
             }
 
             const meta = await inspectAndCaptureKeyframe(file);
             if (meta.duration && meta.duration > 65) {
-                showToast(`Clipul are ${Math.round(meta.duration)}s. Te rugam sa incarci un spot scurt de pana la 60s.`);
+                showToast(`Clipul are ${Math.round(meta.duration)}s. Te rugăm să încarci un spot scurt de până la 60s.`);
                 return;
             }
 
@@ -1565,7 +1581,7 @@
             if (meta.width > 0 && meta.height > 0 && meta.width > meta.height) {
                 oriWarn.textContent = currentLang === 'en'
                     ? `Heads up: your video is landscape (${meta.width}x${meta.height}), while this campaign expects vertical 9:16.`
-                    : `Atentie: videoclipul selectat este orizontal (${meta.width}x${meta.height}), iar campania cere format vertical 9:16.`;
+                    : `Atenție: videoclipul selectat este orizontal (${meta.width}x${meta.height}), iar campania cere format vertical 9:16.`;
                 oriWarn.classList.remove('ss-hidden');
             } else {
                 oriWarn.classList.add('ss-hidden');
@@ -1612,10 +1628,10 @@
                     if (pct >= 98) {
                         stageLbl.textContent = currentLang === 'en'
                             ? 'Checking image & sound against campaign rules...'
-                            : 'Verificam imaginea si sunetul fata de cerintele campaniei...';
-                        metaLbl.textContent = currentLang === 'en' ? 'Almost done (3-5s)...' : 'Analiza cadrelor si a pistei audio (3-5s)...';
+                            : 'Verificăm imaginea și sunetul față de cerințele campaniei...';
+                        metaLbl.textContent = currentLang === 'en' ? 'Almost done (3-5s)...' : 'Analiza cadrelor și a pistei audio (3-5s)...';
                     } else {
-                        stageLbl.textContent = currentLang === 'en' ? 'Uploading draft video...' : 'Se incarca clipul draft...';
+                        stageLbl.textContent = currentLang === 'en' ? 'Uploading draft video...' : 'Se încarcă clipul draft...';
                         metaLbl.textContent = `${loadedMb} / ${totalMb} MB | ~${remSec}s`;
                     }
                 };
@@ -1629,11 +1645,11 @@
                             reject({ fatal: xhr.status >= 400 && xhr.status < 500, message: json.message || 'Eroare la verificarea clipului.' });
                         }
                     } catch (e) {
-                        reject({ fatal: false, message: 'Raspuns neasteptat de la server.' });
+                        reject({ fatal: false, message: 'Răspuns neașteptat de la server.' });
                     }
                 };
 
-                xhr.onerror = () => reject({ fatal: false, message: 'Intrerupere temporara Wi-Fi / 4G.' });
+                xhr.onerror = () => reject({ fatal: false, message: 'Întrerupere temporară Wi-Fi / 4G.' });
 
                 const fd = new FormData();
                 fd.append('video', file);
@@ -1655,15 +1671,15 @@
                 showToast(
                     currentLang === 'en'
                         ? `Check complete: ${DELIV.check_score}/${DELIV.check_total} rules verified`
-                        : `Verificare completa: ${DELIV.check_score} din ${DELIV.check_total} cerinte bifate`
+                        : `Verificare completă: ${DELIV.check_score} din ${DELIV.check_total} cerințe bifate`
                 );
             } catch (err) {
                 if (!err.fatal && retriesLeft > 0) {
-                    metaLbl.textContent = `Reconectare automata (${retriesLeft} incercari ramase)...`;
+                    metaLbl.textContent = `Reconectare automată (${retriesLeft} încercări rămase)...`;
                     await new Promise(r => setTimeout(r, 1200));
                     return uploadVideoWithRetry(file, meta, retriesLeft - 1);
                 }
-                showToast(err.message || 'Eroare la incarcarea videoclipului.');
+                showToast(err.message || 'Eroare la încărcarea videoclipului.');
             } finally {
                 progCard.classList.add('ss-hidden');
                 btnUp.disabled = false;
@@ -1688,7 +1704,7 @@
                 if (data.success && data.deliverable) {
                     DELIV = data.deliverable;
                     renderCreatorState();
-                    showToast(currentLang === 'en' ? 'Caption re-verified in 0.2s!' : 'Descrierea a fost reverificata instant!');
+                    showToast(currentLang === 'en' ? 'Caption re-verified in 0.2s!' : 'Descrierea a fost reverificată instant!');
                 } else {
                     showToast(data.message || 'Nu s-a putut reverifica descrierea.');
                 }
@@ -1720,7 +1736,7 @@
                     showToast(data.message || 'Eroare la trimitere.');
                 }
             } catch (e) {
-                showToast('Eroare de retea.');
+                showToast('Eroare de rețea.');
             } finally {
                 btn.disabled = false;
             }
@@ -1729,10 +1745,10 @@
         function copyApprovedCaption() {
             const txt = DELIV.caption_text || document.getElementById('creator-caption-input').value || '';
             if (!txt) {
-                showToast('Nu exista text de copiat.');
+                showToast('Nu există text de copiat.');
                 return;
             }
-            const okMsg = currentLang === 'en' ? 'Approved caption copied to clipboard!' : 'Descrierea si hashtag-urile aprobate au fost copiate!';
+            const okMsg = currentLang === 'en' ? 'Approved caption copied to clipboard!' : 'Descrierea și hashtag-urile aprobate au fost copiate!';
             if (window.SponsorSyncCore && window.SponsorSyncCore.copyTextSafe) {
                 window.SponsorSyncCore.copyTextSafe(txt, okMsg);
                 return;
@@ -1748,7 +1764,7 @@
             creatorChatTsSec = sec;
             const p = document.getElementById('creator-chat-ts-pill');
             if (p) {
-                p.textContent = `[${formatSec(sec)}] atasat`;
+                p.textContent = `[${formatSec(sec)}] atașat`;
                 p.classList.remove('ss-hidden');
             }
         }
@@ -1769,6 +1785,7 @@
                 box.innerHTML = '<p class="ss-muted" style="font-size:13px;">Niciun mesaj încă. Poți întreba Agenția sau Brandul cu reper [MM:SS].</p>';
                 return;
             }
+            const roleMap = { agency: 'Agenție', creator: 'Creator', brand: 'Brand', admin: 'Admin' };
             box.innerHTML = msgs.map(m => {
                 const ts = m.timestamp_sec;
                 const tsStr = (ts !== null && ts !== undefined)
@@ -1777,7 +1794,7 @@
                 return `
                     <div style="padding:9px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--ss-muted);font-weight:700;">
-                            <span>${escapeHtml(m.sender_name)} (${escapeHtml(m.sender_role)})</span>
+                            <span>${escapeHtml(m.sender_name)} (${escapeHtml(roleMap[m.sender_role] || m.sender_role)})</span>
                             <span>${tsStr}${escapeHtml(m.created_display)}</span>
                         </div>
                         <div style="margin-top:3px;">${escapeHtml(m.message_text)}</div>
