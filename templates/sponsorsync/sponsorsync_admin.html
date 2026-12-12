@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Consolă Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+            html { -webkit-text-size-adjust: 100%; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FDFBF7;
+                --ss-sand: #EFE8DC;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #8F3312;
+                --ss-terra-soft: #FFF5F0;
+                --ss-olive: #245C33;
+                --ss-olive-soft: #EEF7F0;
+                --ss-amber: #8A4B08;
+                --ss-amber-soft: #FEF3C7;
+                --ss-crimson: #9E1C1C;
+                --ss-crimson-soft: #FEF2F2;
+                --ss-border: #8C7E70;
+                --ss-divider: #E2D9CE;
+                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
+                --ss-radius: 22px;
+            }
+            body {
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: var(--ss-bg);
+                color: var(--ss-text);
+                line-height: 1.5;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            h1, h2, h3, .ss-serif {
+                font-family: 'Fraunces', Georgia, serif;
+                letter-spacing: -0.015em;
+                color: var(--ss-text);
+            }
+        }
+
+        @layer components {
+            .ss-tab-btn {
+                min-height: 36px; padding: 6px 13px; border-radius: 9999px;
+                border: 1px solid transparent; background: transparent;
+                color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
+                cursor: pointer; transition: all 0.16s ease;
+                display: inline-flex; align-items: center; gap: 6px;
+                white-space: nowrap; text-decoration: none;
+            }
+            .ss-tab-btn:hover { background: var(--ss-sand); }
+            .ss-tab-btn.active { background: var(--ss-terra); color: #FFFFFF; }
+
+            .ss-main {
+                max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px;
+                display: flex; flex-direction: column; gap: 22px;
+            }
+            .ss-card {
+                background: var(--ss-card); border: 1px solid var(--ss-divider);
+                border-radius: var(--ss-radius); padding: 24px; box-shadow: var(--ss-shadow);
+            }
+            .ss-card-ivory {
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                border-radius: 18px; padding: 18px;
+            }
+            .ss-section-title { font-size: clamp(20px, 2.4vw, 24px); line-height: 1.25; font-weight: 700; }
+            .ss-muted { color: var(--ss-muted); font-size: 14px; }
+
+            .ss-kpi-grid {
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+            }
+            .ss-kpi-box {
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                border-radius: 18px; padding: 16px 18px;
+            }
+            .ss-kpi-val { font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); font-size: 28px; font-weight: 700; color: var(--ss-terra); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+            .ss-badge-olive {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-olive-soft);
+                color: var(--ss-olive); border: 1px solid var(--ss-olive);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-amber {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-amber-soft);
+                color: var(--ss-amber); border: 1px solid var(--ss-amber);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-crimson {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: rgba(251, 113, 133, 0.14);
+                color: var(--ss-err, #FB7185); border: 1px solid var(--ss-err, #FB7185);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+
+            .ss-btn {
+                min-height: 44px; padding: 9px 18px; border-radius: 9999px;
+                font-family: inherit; font-size: 14px; font-weight: 600;
+                cursor: pointer; transition: all 0.16s ease;
+                display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                text-decoration: none; white-space: nowrap; word-break: normal;
+            }
+            .ss-btn:disabled { opacity: 0.72; cursor: not-allowed; }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
+            .ss-btn-primary:hover { background: var(--ss-terra-dark); }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1px solid var(--ss-border); }
+            .ss-btn-secondary:hover { background: var(--ss-sand); }
+
+            /* Floating Border Labels (Rule 3.9, G1c) */
+            .ss-form-grid {
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 15px;
+            }
+            .ss-field { position: relative; }
+            .ss-input, .ss-select, .ss-textarea {
+                width: 100%; min-height: 50px; padding: 15px 14px 11px;
+                font-size: 16px; font-family: inherit; color: var(--ss-text);
+                background: var(--ss-card); border: 1.5px solid var(--ss-border);
+                border-radius: 14px; outline: none; transition: border-color 0.16s ease;
+            }
+            .ss-select { padding-right: 32px; text-overflow: ellipsis; }
+            .ss-textarea { min-height: 82px; resize: vertical; }
+            .ss-input:focus, .ss-select:focus, .ss-textarea:focus {
+                border-color: var(--ss-terra); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+            }
+            .ss-float-lbl {
+                position: absolute; left: 12px; top: 15px; padding: 0 5px;
+                font-size: 15px; color: var(--ss-muted); pointer-events: none;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                max-width: calc(100% - 24px); transition: all 0.15s ease;
+            }
+            .ss-input:focus + .ss-float-lbl,
+            .ss-input:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-textarea:focus + .ss-float-lbl,
+            .ss-textarea:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-select + .ss-float-lbl {
+                top: -8px; font-size: 11px; font-weight: 700;
+                color: var(--ss-terra); background: var(--ss-card);
+            }
+            .ss-eye-btn {
+                position: absolute; right: 8px; top: 6px; width: 38px; height: 38px;
+                border: none; background: transparent; color: var(--ss-muted);
+                cursor: pointer; display: flex; align-items: center; justify-content: center;
+                border-radius: 10px;
+            }
+
+            /* Rule 5 Interactive Tables + Rule 8.3 Scrollbar + G1b/G2b */
+            .ss-table-scroll {
+                overflow-x: auto; border: 1px solid var(--ss-border);
+                border-radius: 18px; background: var(--ss-card);
+                scrollbar-color: rgba(140, 126, 112, 0.5) transparent;
+            }
+            .ss-table-scroll:hover, .ss-table-scroll:focus-within {
+                scrollbar-color: rgba(181, 68, 28, 1) transparent;
+            }
+            .ss-table-scroll::-webkit-scrollbar { height: 9px; }
+            .ss-table-scroll::-webkit-scrollbar-thumb { background: rgba(140, 126, 112, 0.5); border-radius: 999px; }
+            .ss-table-scroll:hover::-webkit-scrollbar-thumb { background: rgba(181, 68, 28, 1); }
+
+            table.ss-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+            table.ss-table caption {
+                caption-side: top; text-align: left; font-size: 13px; color: var(--ss-muted);
+                padding: 10px 14px; background: var(--ss-ivory);
+                border-bottom: 1px solid var(--ss-divider); font-weight: 600;
+            }
+            table.ss-table th, table.ss-table td {
+                padding: 12px 13px; text-align: left; border-bottom: 1px solid var(--ss-divider);
+                font-size: 14px; vertical-align: middle; position: relative;
+            }
+            table.ss-table th {
+                background: var(--ss-ivory); font-size: 12px; font-weight: 700;
+                text-transform: uppercase; letter-spacing: 0.04em; color: var(--ss-muted);
+                user-select: none;
+            }
+            table.ss-table tfoot td {
+                background: var(--ss-ivory); font-weight: 700; color: var(--ss-text);
+                border-top: 2px solid var(--ss-border);
+            }
+            table.ss-table th:last-child, table.ss-table td:last-child { width: 1%; white-space: nowrap; }
+            table.ss-table td .ss-btn {
+                white-space: nowrap !important; word-break: keep-all !important;
+                min-width: max-content; max-width: none !important;
+            }
+            .ss-col-resizer {
+                position: absolute; right: 0; top: 0; bottom: 0; width: 6px;
+                cursor: col-resize; border-right: 2px solid rgba(92, 81, 72, 0.72);
+            }
+            .ss-col-resizer:hover { border-right-color: var(--ss-terra); }
+
+            /* Switch toggle for Admin Notification Matrix */
+            .ss-switch {
+                position: relative; display: inline-flex; align-items: center; gap: 8px;
+                cursor: pointer; font-size: 13px; font-weight: 600;
+            }
+            .ss-switch input { width: 18px; height: 18px; accent-color: var(--ss-olive); cursor: pointer; }
+
+            /* Accessible Accordion for Creator Grouping (Rule 7.1 - 7.5) */
+            .ss-acc-list { display: flex; flex-direction: column; gap: 10px; }
+            .ss-acc-item {
+                border: 1px solid var(--ss-border); border-radius: 16px;
+                background: var(--ss-ivory); overflow: hidden;
+            }
+            .ss-acc-trigger {
+                width: 100%; padding: 14px 16px; border: none; background: transparent;
+                color: var(--ss-text); font-family: inherit; text-align: left; cursor: pointer;
+                display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            }
+            .ss-acc-trigger:hover { background: var(--ss-sand); }
+            .ss-acc-panel {
+                padding: 0 16px 16px; border-top: 1px solid var(--ss-divider);
+                background: var(--ss-card);
+            }
+            .ss-acc-panel[hidden] { display: none; }
+            .ss-cfg-row {
+                display: grid; grid-template-columns: 150px 1fr 1.3fr auto auto;
+                gap: 10px; align-items: center; padding: 10px 12px;
+                border-radius: 14px; background: var(--ss-ivory); border: 1px solid var(--ss-border);
+            }
+            @media (max-width: 900px) { .ss-cfg-row { grid-template-columns: 1fr; } }
+
+            /* Bottom Sheets & Toast (Rule R03 & G4) */
+            .ss-backdrop {
+                display: none; position: fixed; inset: 0; z-index: 100;
+                background: rgba(31, 26, 23, 0.48); backdrop-filter: blur(4px);
+                align-items: flex-end; justify-content: center; padding: 14px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet {
+                width: 100%; max-width: 520px; background: var(--ss-card);
+                border: 1px solid var(--ss-border); border-radius: 26px; padding: 24px;
+                max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(31, 26, 23, 0.25);
+            }
+            .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
+            .ss-toast {
+                position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px);
+                background: var(--ss-text); color: #FFFFFF; padding: 12px 20px; border-radius: 9999px;
+                font-size: 14px; font-weight: 600; box-shadow: 0 12px 30px rgba(31, 26, 23, 0.28);
+                z-index: 150; opacity: 0; pointer-events: none; transition: all 0.22s ease;
+                max-width: calc(100vw - 24px); text-align: center;
+            }
+            .ss-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+            .ss-hidden { display: none !important; }
+
+            @media (min-width: 768px) { .ss-backdrop { align-items: center; } }
+            @media (max-width: 860px) {
+                .ss-card { padding: 18px 14px; }
+                .ss-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(16px); }
+                .ss-toast.show { transform: translateX(-50%) translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row ss-header-wide-nav">
+            <a href="/sponsorsync/admin" class="ss-brand">
+                <span class="ss-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-amber ss-brand-role-pill" data-adm-i18n="adminBadge">Consolă Admin</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limbă">
+                    <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="setAdminLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="btn-lang-en" class="ss-flag-btn" data-flag="en" onclick="setAdminLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigație Admin">
+                <button type="button" id="adm-tab-agencies" class="ss-tab-btn active" onclick="switchAdminTab('agencies')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
+                <button type="button" id="adm-tab-config" class="ss-tab-btn" onclick="switchAdminTab('config')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
+                <button type="button" id="adm-tab-monitor" class="ss-tab-btn" onclick="switchAdminTab('monitor')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
+                <button type="button" id="adm-tab-reports" class="ss-tab-btn" onclick="switchAdminTab('reports')" data-adm-i18n="tabReports">Rapoarte</button>
+                <button type="button" id="adm-tab-notif" class="ss-tab-btn" onclick="switchAdminTab('notifications')" data-adm-i18n="tabNotif">Reguli Notificări</button>
+                <button type="button" id="adm-tab-audit" class="ss-tab-btn" onclick="switchAdminTab('audit')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-adm-i18n="navAbout">Despre</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="mobile-menu-btn" class="ss-burger-btn" aria-expanded="false" aria-controls="mobile-nav-sheet" aria-label="Meniu Admin" onclick="toggleMobileMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-main">
+        <!-- KPI Summary Bar -->
+        <section class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                <div>
+                    <span class="ss-badge-olive" data-adm-i18n="heroBadge">Guvernanță Platformă (Fără Creare Campanii)</span>
+                    <h1 class="ss-section-title" style="margin-top:6px;" data-adm-i18n="heroTitle">Administrare Agenții, Conturi &amp; Notificări</h1>
+                    <p class="ss-muted" data-adm-i18n="heroSub">Rolul Admin configurează agențiile partenere, conturile de utilizatori și regulile de notificări. Crearea campaniilor aparține exclusiv conturilor de Agenție.</p>
+                </div>
+            </div>
+            <div class="ss-kpi-grid" id="adm-kpi-grid"></div>
+        </section>
+
+        <!-- TAB 1: AGENCIES & USER ACCOUNTS -->
+        <div id="view-adm-agencies" style="display:flex;flex-direction:column;gap:22px;">
+            <!-- Add Agency Card -->
+            <section class="ss-card">
+                <span class="ss-badge-olive">Multi-Agenție</span>
+                <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;">Adaugă Agenție / Studio Partener</h2>
+                <form onsubmit="submitNewAgency(event)" style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="ag-name" class="ss-input" placeholder=" " required>
+                            <label for="ag-name" class="ss-float-lbl">Denumire Agenție / Studio</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-cui" class="ss-input" placeholder=" ">
+                            <label for="ag-cui" class="ss-float-lbl">Cod Fiscal (CUI / CIF)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-reg" class="ss-input" placeholder=" ">
+                            <label for="ag-reg" class="ss-float-lbl">Nr. Reg. Comerțului</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="email" id="ag-email" class="ss-input" placeholder=" ">
+                            <label for="ag-email" class="ss-float-lbl">Email contact agenție</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-web" class="ss-input" placeholder=" ">
+                            <label for="ag-web" class="ss-float-lbl">Website (opțional)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="url" id="ag-logo" class="ss-input" placeholder=" ">
+                            <label for="ag-logo" class="ss-float-lbl">URL Siglă White-Label (opțional)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-accent" class="ss-input" placeholder=" " value="#4F46E5" maxlength="7">
+                            <label for="ag-accent" class="ss-float-lbl">Culoare Accent (#hex)</label>
+                        </div>
+                    </div>
+                    <div class="ss-field">
+                        <input type="text" id="ag-desc" class="ss-input" placeholder=" ">
+                        <label for="ag-desc" class="ss-float-lbl">Descriere scurtă studio (opțional)</label>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;">
+                        <button type="submit" id="btn-add-agency" class="ss-btn ss-btn-primary">Adaugă Agenția</button>
+                    </div>
+                </form>
+
+                <!-- Agencies Table (Rule 5: 10 rows/page default + CSV/PDF export) -->
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;">
+                    <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                        <span>Rânduri / pagină:</span>
+                        <select id="ag-page-size" class="ss-select" style="min-height:38px;padding:4px 10px;width:auto;font-size:13px;" onchange="agPageSize=parseInt(this.value,10)||10;agCurrentPage=1;renderAgenciesTable()">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </label>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="exportAgenciesCSV()">Exportă Agenții CSV</button>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="adm-agencies-table">
+                        <caption>Registrul agențiilor înregistrate în SponsorSync, conturile asociate și campaniile gestionate.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: Agency Name -->
+                                <th scope="col" onclick="sortAgencies('name')" style="cursor:pointer;">Agenție &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Tax ID & Reg Com -->
+                                <th scope="col" onclick="sortAgencies('cui')" style="cursor:pointer;">CUI / Reg. Com. &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: Contact Email -->
+                                <th scope="col" onclick="sortAgencies('contact_email')" style="cursor:pointer;">Contact &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Users Count -->
+                                <th scope="col" onclick="sortAgencies('users_count')" style="cursor:pointer;">Conturi &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Campaigns Count -->
+                                <th scope="col" onclick="sortAgencies('campaigns_count')" style="cursor:pointer;">Campanii &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 6: Status -->
+                                <th scope="col" onclick="sortAgencies('is_active')" style="cursor:pointer;">Stare &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 7: Actions -->
+                                <th scope="col">Acțiuni</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:8px;"><input type="text" id="ag-flt-name" oninput="agCurrentPage=1;renderAgenciesTable()" placeholder="Filtru agenție..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="ag-flt-cui" oninput="agCurrentPage=1;renderAgenciesTable()" placeholder="Filtru CUI..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="ag-flt-email" oninput="agCurrentPage=1;renderAgenciesTable()" placeholder="Filtru email..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td colspan="4" style="padding:8px;"></td>
+                            </tr>
+                        </thead>
+                        <tbody id="ag-tbody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" id="ag-summary">Total pe pagină</td>
+                                <td id="ag-total-users">0</td>
+                                <td id="ag-total-camps">0</td>
+                                <td colspan="2" id="ag-active-cnt">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--ss-muted);">
+                    <span id="ag-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="ag-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="agCurrentPage--;renderAgenciesTable()">Anterior</button>
+                        <button type="button" id="ag-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="agCurrentPage++;renderAgenciesTable()">Următor</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create User Account + Admin Users Table -->
+            <section class="ss-card">
+                <span class="ss-badge-olive">Definire Conturi Agenții &amp; Utilizatori</span>
+                <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;">Creează Cont Utilizator (Agenție / Creator / Brand / Admin)</h2>
+                <form onsubmit="submitNewUser(event)" style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="nu-name" class="ss-input" placeholder=" " required>
+                            <label for="nu-name" class="ss-float-lbl">Nume complet utilizator</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="email" id="nu-email" class="ss-input" placeholder=" " required>
+                            <label for="nu-email" class="ss-float-lbl">Email cont</label>
+                        </div>
+                        <div class="ss-field">
+                            <select id="nu-role" class="ss-select" onchange="toggleNewUserAgencyVisibility()">
+                                <option value="agency" selected>Agenție / Talent Manager</option>
+                                <option value="creator">Creator / Artist</option>
+                                <option value="brand">Brand / Sponsor</option>
+                                <option value="admin">Admin Studio</option>
+                            </select>
+                            <label for="nu-role" class="ss-float-lbl">Rol cont</label>
+                        </div>
+                        <div class="ss-field" id="nu-agency-wrap">
+                            <select id="nu-agency-id" class="ss-select"></select>
+                            <label for="nu-agency-id" class="ss-float-lbl">Agenția asociată</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="tel" id="nu-phone" class="ss-input" placeholder=" ">
+                            <label for="nu-phone" class="ss-float-lbl">Telefon (opțional)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="password" id="nu-pass" class="ss-input" style="padding-right:46px;" placeholder=" " required minlength="6">
+                            <label for="nu-pass" class="ss-float-lbl">Parolă inițială (min. 6 car.)</label>
+                            <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('nu-pass');i.type=(i.type==='password'?'text':'password');">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;">
+                        <button type="submit" id="btn-create-user" class="ss-btn ss-btn-primary">Creează Contul</button>
+                    </div>
+                </form>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <h3 class="ss-serif" style="font-size:19px;">Utilizatori &amp; Resetare Parole</h3>
+                        <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                            <span>Rânduri / pagină:</span>
+                            <select id="usr-page-size" class="ss-select" style="min-height:38px;padding:4px 10px;width:auto;font-size:13px;" onchange="usrPageSize=parseInt(this.value,10)||10;usrCurrentPage=1;renderUsersTable()">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="exportUsersCSV()">Exportă CSV</button>
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="window.print()">Exportă PDF</button>
+                    </div>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="users-admin-table">
+                        <caption>Registrul conturilor SponsorSync, agenția asociată, autentificări și acțiuni parolă.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: User Name & Role -->
+                                <th scope="col" onclick="sortUsers('full_name')" style="cursor:pointer;">Nume / Rol &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Email -->
+                                <th scope="col" onclick="sortUsers('email')" style="cursor:pointer;">Email &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: Associated Agency -->
+                                <th scope="col" onclick="sortUsers('agency_name')" style="cursor:pointer;">Agenție &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Created Date -->
+                                <th scope="col" onclick="sortUsers('created_date')" style="cursor:pointer;">Data Creare &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Numeric Logins -->
+                                <th scope="col" onclick="sortUsers('login_count')" style="cursor:pointer;">Autentificări &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 6: Status -->
+                                <th scope="col" onclick="sortUsers('is_active')" style="cursor:pointer;">Stare &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 7: Password & Status Actions -->
+                                <th scope="col">Acțiuni</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:8px;"><input type="text" id="uflt-name" oninput="usrCurrentPage=1;renderUsersTable()" placeholder="Filtru nume/rol..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="uflt-email" oninput="usrCurrentPage=1;renderUsersTable()" placeholder="Filtru email..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="uflt-ag" oninput="usrCurrentPage=1;renderUsersTable()" placeholder="Filtru agenție..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="date" id="uflt-date" onchange="usrCurrentPage=1;renderUsersTable()" aria-label="Filtru dată creare" style="width:100%;padding:5px 7px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="uflt-logins" oninput="usrCurrentPage=1;renderUsersTable()" placeholder="Min..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td colspan="2" style="padding:8px;"><button type="button" onclick="clearUsersFilters()" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;font-size:12px;cursor:pointer;">Resetează</button></td>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" id="users-summary">Total pe pagină</td>
+                                <td id="users-total-logins">0</td>
+                                <td colspan="2" id="users-active-cnt">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--ss-muted);">
+                    <span id="users-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="users-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="usrCurrentPage--;renderUsersTable()">Anterior</button>
+                        <button type="button" id="users-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="usrCurrentPage++;renderUsersTable()">Următor</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: DYNAMIC FIELDS, CATALOGS & PAGE VISIBILITY CONFIGURATOR (#002) -->
+        <div id="view-adm-config" class="ss-hidden" style="display:flex;flex-direction:column;gap:22px;">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Configurator Cataloage &amp; Rivali</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Industrii &amp; Branduri Concurente Implicite</h2>
+                        <p class="ss-muted">Categoriile și rivalii configurați aici apar automat în formularul de creare campanie al Agențiilor.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="ss-btn ss-btn-secondary" onclick="addIndustryCfgRow()">+ Adaugă Industrie</button>
+                        <button type="button" id="btn-save-ind-cfg" class="ss-btn ss-btn-primary" onclick="saveIndustriesConfig()">Salvează Industrii</button>
+                    </div>
+                </div>
+                <div id="cfg-industries-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Formate Livrabile</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Formate Video &amp; Social Admise</h2>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="ss-btn ss-btn-secondary" onclick="addFormatCfgRow()">+ Adaugă Format</button>
+                        <button type="button" id="btn-save-fmt-cfg" class="ss-btn ss-btn-primary" onclick="saveFormatsConfig()">Salvează Formate</button>
+                    </div>
+                </div>
+                <div id="cfg-formats-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Pagini &amp; Câmpuri Dinamice Formular</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Vizibilitate Module &amp; Câmpuri Suplimentare Brief</h2>
+                    </div>
+                    <button type="button" id="btn-save-fields-cfg" class="ss-btn ss-btn-primary" onclick="saveVisibilityAndFieldsConfig()">Salvează Pagini &amp; Câmpuri</button>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:18px;" id="cfg-visibility-grid"></div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                    <h3 class="ss-serif" style="font-size:18px;">Câmpuri Dinamice pe Formularul "Campanie Nouă"</h3>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:5px 13px;" onclick="addCustomFieldCfgRow()">+ Adaugă Câmp</button>
+                </div>
+                <div id="cfg-custom-fields-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
+        </div>
+
+        <!-- TAB 3: MULTI-AGENCY CAMPAIGNS MONITOR & GROUPED CREATORS (#004, #005) -->
+        <div id="view-adm-monitor" class="ss-hidden" style="display:flex;flex-direction:column;gap:22px;">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Monitor Multi-Agenție</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Toate Campaniile Agențiilor</h2>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <select id="mon-agency-flt" class="ss-select" style="min-height:40px;padding:6px 30px 6px 12px;width:auto;font-size:13.5px;" onchange="monPage=1;renderMonitorCampaignsTable()">
+                            <option value="">Toate Agențiile</option>
+                        </select>
+                        <select id="mon-page-size" class="ss-select" style="min-height:40px;padding:6px 28px 6px 10px;width:auto;font-size:13.5px;" onchange="monPageSize=parseInt(this.value,10)||10;monPage=1;renderMonitorCampaignsTable()">
+                            <option value="10" selected>10 / pag</option>
+                            <option value="25">25 / pag</option>
+                            <option value="50">50 / pag</option>
+                        </select>
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 14px;" onclick="exportMonitorCSV()">Exportă CSV</button>
+                    </div>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="adm-mon-campaigns-table">
+                        <caption>Monitor global al campaniilor create de toate agențiile, cu status aprobare și bugete în EUR.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: Agency Name -->
+                                <th scope="col" onclick="sortMonCamps('agency_name')" style="cursor:pointer;">Agenție &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Campaign & Brand -->
+                                <th scope="col" onclick="sortMonCamps('title')" style="cursor:pointer;">Campanie / Brand &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: Deadline Date -->
+                                <th scope="col" onclick="sortMonCamps('deadline_date')" style="cursor:pointer;">Termen &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Deliverables Progress -->
+                                <th scope="col" onclick="sortMonCamps('approved_count')" style="cursor:pointer;">Livrabile &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Budget EUR -->
+                                <th scope="col" onclick="sortMonCamps('budget_eur')" style="cursor:pointer;">Buget (EUR) &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 6: Allocated EUR -->
+                                <th scope="col" onclick="sortMonCamps('allocated_eur')" style="cursor:pointer;">Alocat (EUR) &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 7: Status -->
+                                <th scope="col" onclick="sortMonCamps('status')" style="cursor:pointer;">Stare &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 8: Read-Only Details -->
+                                <th scope="col">Acțiuni</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:8px;"><input type="text" id="mon-flt-ag" oninput="monPage=1;renderMonitorCampaignsTable()" placeholder="Filtru agenție..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="mon-flt-title" oninput="monPage=1;renderMonitorCampaignsTable()" placeholder="Filtru campanie/brand..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="date" id="mon-flt-date" onchange="monPage=1;renderMonitorCampaignsTable()" aria-label="Filtru termen campanie" style="width:100%;padding:5px 7px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"></td>
+                                <td style="padding:8px;"><input type="text" id="mon-flt-minb" oninput="monPage=1;renderMonitorCampaignsTable()" placeholder="Min EUR..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"></td>
+                                <td style="padding:8px;"><input type="text" id="mon-flt-st" oninput="monPage=1;renderMonitorCampaignsTable()" placeholder="Filtru stare..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                                <td style="padding:8px;"><button type="button" onclick="clearMonFilters()" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;font-size:12px;cursor:pointer;">Resetează</button></td>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-tbody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" id="mon-summary">Total pe pagină</td>
+                                <td id="mon-tot-budget">0 EUR</td>
+                                <td id="mon-tot-alloc">0 EUR</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--ss-muted);">
+                    <span id="mon-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="mon-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="monPage--;renderMonitorCampaignsTable()">Anterior</button>
+                        <button type="button" id="mon-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="monPage++;renderMonitorCampaignsTable()">Următor</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grouped Creators Accordion (#005 & Global Rule 7) -->
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Grupare Ierarhică Creatori</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Creatori per Studio / Agenție &amp; per Campanie</h2>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="grp-btn-agency" class="ss-btn ss-btn-primary" onclick="setCreatorGroupingMode('agency')">După Studio / Agenție</button>
+                        <button type="button" id="grp-btn-campaign" class="ss-btn ss-btn-secondary" onclick="setCreatorGroupingMode('campaign')">După Campanie</button>
+                    </div>
+                </div>
+                <div id="grouped-creators-accordion" class="ss-acc-list"></div>
+            </section>
+        </div>
+
+        <!-- TAB 4: EXECUTIVE REPORTS ACROSS 3 AXES (#006) -->
+        <div id="view-adm-reports" class="ss-hidden" style="display:flex;flex-direction:column;gap:22px;">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                    <div>
+                        <span class="ss-badge-olive">Rapoarte Executive</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Analitică pe Agenții, Creatori &amp; Branduri</h2>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" class="ss-btn ss-btn-secondary" onclick="exportActiveReportCSV()">Exportă CSV</button>
+                        <button type="button" class="ss-btn ss-btn-primary" onclick="downloadActiveReportPDF()">Descarcă PDF A4</button>
+                    </div>
+                </div>
+
+                <!-- Period & Agency Filters -->
+                <div class="ss-form-grid" style="margin-bottom:16px;">
+                    <div class="ss-field">
+                        <input type="date" id="rep-date-from" class="ss-input" placeholder=" ">
+                        <label for="rep-date-from" class="ss-float-lbl" style="top:-8px;font-size:11px;font-weight:700;background:var(--ss-card);">De la data</label>
+                    </div>
+                    <div class="ss-field">
+                        <input type="date" id="rep-date-to" class="ss-input" placeholder=" ">
+                        <label for="rep-date-to" class="ss-float-lbl" style="top:-8px;font-size:11px;font-weight:700;background:var(--ss-card);">Până la data</label>
+                    </div>
+                    <div class="ss-field">
+                        <select id="rep-agency-id" class="ss-select">
+                            <option value="">Toate Agențiile</option>
+                        </select>
+                        <label for="rep-agency-id" class="ss-float-lbl">Filtru Agenție</label>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" class="ss-btn ss-btn-primary" style="flex:1;" onclick="reloadExecutiveReports()">Aplică Filtre</button>
+                        <button type="button" class="ss-btn ss-btn-secondary" onclick="resetReportFilters()">Reset</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="rep-axis-agencies" class="ss-btn ss-btn-primary" onclick="switchReportAxis('agencies')">Raport Agenții</button>
+                        <button type="button" id="rep-axis-creators" class="ss-btn ss-btn-secondary" onclick="switchReportAxis('creators')">Raport Creatori</button>
+                        <button type="button" id="rep-axis-brands" class="ss-btn ss-btn-secondary" onclick="switchReportAxis('brands')">Raport Branduri</button>
+                    </div>
+                    <select id="rep-page-size" class="ss-select" style="min-height:38px;padding:5px 28px 5px 10px;width:auto;font-size:13px;" onchange="repPageSize=parseInt(this.value,10)||10;repPage=1;renderReportTable()">
+                        <option value="10" selected>10 / pag</option>
+                        <option value="25">25 / pag</option>
+                        <option value="50">50 / pag</option>
+                    </select>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="adm-reports-table">
+                        <caption id="rep-caption">Raport executiv consolidat SponsorSync din baza de date.</caption>
+                        <thead id="rep-thead"></thead>
+                        <tbody id="rep-tbody"></tbody>
+                        <tfoot id="rep-tfoot"></tfoot>
+                    </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--ss-muted);">
+                    <span id="rep-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="rep-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="repPage--;renderReportTable()">Anterior</button>
+                        <button type="button" id="rep-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="repPage++;renderReportTable()">Următor</button>
+                    </div>
+                </div>
+
+                <!-- Formula Glossary (Global Rule 5.11) -->
+                <div class="ss-card-ivory" style="margin-top:16px;font-size:13px;color:var(--ss-muted);">
+                    <strong style="color:var(--ss-text);">Glosar indicatori rapoarte:</strong>
+                    <ul style="margin-top:6px;padding-left:18px;">
+                        <li><strong>Rată Aprobare (%):</strong> <code>(Livrabile Aprobate / Total Livrabile) * 100</code> calculat dinamic pe intervalul filtrat.</li>
+                        <li><strong>CPM Estimat Brand (EUR / 1.000 vizualizări):</strong> <code>(Buget Investit EUR / Audiență Estimată Creatori) * 1000</code>.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 5: ADMIN NOTIFICATION PARAMETRISATION (RULE 4.1) -->
+        <div id="view-adm-notifications" class="ss-hidden">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                    <div>
+                        <span class="ss-badge-olive">Configurare Alerte</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Parametrizare Notificări pe Rol &amp; Eveniment</h2>
+                        <p class="ss-muted">Configurează ce alerte se trimit In-App (clopoțel header și pagina Notificări) și prin Email Sandbox.</p>
+                    </div>
+                    <button type="button" id="btn-test-notif" class="ss-btn ss-btn-primary" onclick="sendTestNotification()">Trimite Notificare Test</button>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="adm-notif-settings-table">
+                        <caption>Matrice de configurare notificări automate SponsorSync pe eveniment și rol destinatar.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: Event Label -->
+                                <th scope="col">Eveniment<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Target Role -->
+                                <th scope="col">Rol Destinatar<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: In-App Channel -->
+                                <th scope="col">Canal In-App<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Email Sandbox Channel -->
+                                <th scope="col">Canal Email (Sandbox)<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Last Updated -->
+                                <th scope="col">Actualizat</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:7px;"><input type="text" id="ns-flt-ev" oninput="renderNotifSettingsTable()" placeholder="Filtru eveniment..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;"><input type="text" id="ns-flt-role" oninput="renderNotifSettingsTable()" placeholder="Filtru rol..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td colspan="3" style="padding:7px;"></td>
+                            </tr>
+                        </thead>
+                        <tbody id="notif-settings-tbody"></tbody>
+                        <tfoot>
+                            <tr><td colspan="5" id="notif-settings-summary">-</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 6: SECURITY AUDIT TRAIL & BROKEN OBJECTS SCANNER -->
+        <div id="view-adm-audit" class="ss-hidden" style="display:flex;flex-direction:column;gap:22px;">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                    <div>
+                        <span class="ss-badge-olive">Audit Integritate Link-uri &amp; Șabloane</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Scanare Obiecte Rupte &amp; Link-uri Sociale</h2>
+                        <p class="ss-muted">Verifică integritatea șabloanelor HTML, a etichetelor UTF-8 și a link-urilor sociale declarate, apoi trimite raportul 'Broken objects' în sandbox admin.</p>
+                    </div>
+                    <button type="button" id="btn-run-broken-scan" class="ss-btn ss-btn-primary" onclick="runBrokenObjectsScan()">Rulează Scanare Obiecte Rupte</button>
+                </div>
+                <div id="broken-scan-result" class="ss-hidden" style="margin-top:14px;padding:14px;border-radius:14px;background:var(--ss-ivory);border:1px solid var(--ss-divider);"></div>
+            </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                    <div>
+                        <span class="ss-badge-amber">Conformitate Post-Eveniment &middot; Art. 9.3</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Ștergere Materiale Confidențiale Partener</h2>
+                        <p class="ss-muted">Elimină fizic montajele video și cadrele-martor încărcate pe campanii non-ancoră la finalul evaluării, păstrând intactă structura tabelelor și auditul.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" id="btn-admin-purge-dryrun" class="ss-btn ss-btn-secondary" onclick="runPurgeConfidential(true)">Simulare (Dry-Run)</button>
+                        <button type="button" id="btn-admin-purge-open" class="ss-btn ss-btn-primary" onclick="openSheet('sheet-admin-purge-confidential')">Curăță Materiale Partener</button>
+                    </div>
+                </div>
+                <div id="admin-purge-result" class="ss-hidden" style="margin-top:14px;padding:14px;border-radius:14px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;"></div>
+            </section>
+
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <span class="ss-badge-olive">Securitate &amp; Trasabilitate</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">Jurnal Audit Securitate (GDPR IP Mask)</h2>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                            <span>Rânduri / pagină:</span>
+                            <select id="aud-page-size" class="ss-select" style="min-height:38px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="audPageSize=parseInt(this.value,10)||10;audPage=1;renderAuditLogsTable()">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="refreshAuditLogs()">Sincronizează</button>
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="exportAuditCSV()">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="adm-audit-table">
+                        <caption>Jurnal audit securitate SponsorSync cu acțiuni administrative, autentificări și modificări financiare.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: Timestamp -->
+                                <th scope="col" onclick="sortAuditLogs('created_display')" style="cursor:pointer;">Data / Ora &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Actor Name -->
+                                <th scope="col" onclick="sortAuditLogs('actor_name')" style="cursor:pointer;">Actor &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: Actor Role -->
+                                <th scope="col" onclick="sortAuditLogs('actor_role')" style="cursor:pointer;">Rol &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Action Type -->
+                                <th scope="col" onclick="sortAuditLogs('action_type')" style="cursor:pointer;">Acțiune &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Target Entity -->
+                                <th scope="col" onclick="sortAuditLogs('target_entity')" style="cursor:pointer;">Țintă &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 6: Details -->
+                                <th scope="col">Detalii<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 7: Masked IP -->
+                                <th scope="col">IP (GDPR)</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:7px;"><input type="date" id="aud-flt-date" onchange="audPage=1;renderAuditLogsTable()" aria-label="Filtru dată audit" style="width:100%;padding:5px 7px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;"><input type="text" id="aud-flt-actor" oninput="audPage=1;renderAuditLogsTable()" placeholder="Actor..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;"><input type="text" id="aud-flt-role" oninput="audPage=1;renderAuditLogsTable()" placeholder="Rol..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;"><input type="text" id="aud-flt-action" oninput="audPage=1;renderAuditLogsTable()" placeholder="Acțiune..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;"><input type="text" id="aud-flt-target" oninput="audPage=1;renderAuditLogsTable()" placeholder="Țintă..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:12.5px;"></td>
+                                <td style="padding:7px;" colspan="2"><button type="button" onclick="clearAuditFilters()" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;font-size:12px;cursor:pointer;">Resetează</button></td>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-logs-tbody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="7" id="aud-summary">0 înregistrări afișate</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--ss-muted);">
+                    <span id="aud-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="aud-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:4px 12px;" onclick="if(audPage>1){audPage--;renderAuditLogsTable();}">Anterior</button>
+                        <button type="button" id="aud-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:4px 12px;" onclick="audPage++;renderAuditLogsTable();">Următor</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Mobile Navigation Bottom Sheet -->
+    <div id="mobile-nav-sheet" class="ss-backdrop" onclick="if(event.target===this)closeSheet('mobile-nav-sheet')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 class="ss-serif" style="font-size:20px;margin-bottom:14px;">Meniu Consolă Admin</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" class="ss-btn ss-btn-primary" onclick="switchAdminTab('agencies');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('config');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('monitor');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('reports');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabReports">Rapoarte</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('notifications');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabNotif">Reguli Notificări</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('audit');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
+                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary" data-adm-i18n="navAbout">Despre</a>
+                <a href="/sponsorsync/legal" class="ss-btn ss-btn-secondary" data-ss-hdr-i18n="navLegal">Termeni &amp; GDPR</a>
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="setAdminLang('ro');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="setAdminLang('en');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Reset Password Sheet (Rule 3.3 & 3.5) -->
+    <div id="sheet-admin-reset-pass" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-admin-reset-pass')">
+        <div class="ss-sheet" style="max-width:440px;">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-amber">Administrare Utilizator</span>
+            <h3 class="ss-serif" style="font-size:20px;margin-top:8px;">Resetează parola contului</h3>
+            <p id="admin-reset-user-lbl" class="ss-muted" style="margin:6px 0 16px;">-</p>
+            <form onsubmit="submitAdminPasswordReset(event)" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="ss-field">
+                    <input type="password" id="admin-new-pass-input" class="ss-input" style="padding-right:46px;" placeholder=" " required minlength="6">
+                    <label for="admin-new-pass-input" class="ss-float-lbl">Parolă nouă (min. 6 caractere)</label>
+                    <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('admin-new-pass-input');i.type=(i.type==='password'?'text':'password');">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-admin-reset-pass')">Anulează</button>
+                    <button type="submit" id="btn-save-admin-pass" class="ss-btn ss-btn-primary" style="flex:1;">Salvează Parola</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Purge Confidential Partner Assets Sheet (Art. 9.3, R03 zero native confirm) -->
+    <div id="sheet-admin-purge-confidential" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-admin-purge-confidential')">
+        <div class="ss-sheet" style="max-width:480px;">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-amber">Igienă Date Post-Eveniment (Art. 9.3)</span>
+            <h3 class="ss-serif" style="font-size:20px;margin-top:8px;">Confirmi ștergerea materialelor confidențiale?</h3>
+            <p class="ss-muted" style="margin:8px 0 16px;">Vor fi șterse exclusiv fișierele media ale partenerilor externi (campanii ne-ancoră) și vor fi deconectate căile din DB fără ștergerea tabelelor. Campaniile demo rămân intacte.</p>
+            <div style="display:flex;gap:10px;">
+                <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-admin-purge-confidential')">Anulează</button>
+                <button type="button" id="btn-admin-purge-confirm" class="ss-btn ss-btn-primary" style="flex:1;" onclick="runPurgeConfidential(false)">Execută Curățarea</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Read-Only Campaign Monitor Detail Sheet -->
+    <div id="sheet-adm-camp-detail" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-adm-camp-detail')">
+        <div class="ss-sheet" style="max-width:620px;">
+            <div class="ss-sheet-handle"></div>
+            <span id="adm-cd-badge" class="ss-badge-olive">Campanie</span>
+            <h3 id="adm-cd-title" class="ss-serif" style="font-size:21px;margin-top:8px;">-</h3>
+            <p id="adm-cd-meta" class="ss-muted" style="margin:4px 0 14px;">-</p>
+            <div id="adm-cd-custom" style="margin-bottom:12px;"></div>
+            <div id="adm-cd-deliverables" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="closeSheet('sheet-adm-camp-detail')">Închide</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const BOOTSTRAP = {{ bootstrap_json | tojson }};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+
+        let agenciesList = BOOTSTRAP.agencies || [];
+        let usersList = BOOTSTRAP.users || [];
+        let notifSettings = BOOTSTRAP.notification_settings || [];
+        let sysConfig = BOOTSTRAP.system_config || { industries: [], deliverable_formats: [], page_visibility: {}, form_fields: { custom_brief_fields: [] } };
+        let allCampaigns = BOOTSTRAP.all_campaigns || [];
+        let groupedCreators = BOOTSTRAP.grouped_creators || { by_agency: [], by_campaign: [] };
+        let reportsData = BOOTSTRAP.reports || { agencies_report: [], creators_report: [], brands_report: [], filters: {} };
+        let auditLogsList = BOOTSTRAP.audit_logs || [];
+        let statsObj = BOOTSTRAP.stats || {};
+
+        let agPageSize = 10, agCurrentPage = 1, agSortKey = 'id', agSortAsc = true;
+        let usrPageSize = 10, usrCurrentPage = 1, usrSortKey = 'id', usrSortAsc = true;
+        let monPageSize = 10, monPage = 1, monSortKey = 'id', monSortAsc = false;
+        let audPageSize = 10, audPage = 1, audSortKey = 'id', audSortAsc = false;
+        let grpMode = 'agency';
+        let repAxis = 'agencies', repPageSize = 10, repPage = 1;
+        let targetResetUserId = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('ss-toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._ssToastTimer);
+            window._ssToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+        window.showToast = showToast;
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        const ADMIN_I18N = {
+            ro: {
+                adminBadge: "Consolă Admin",
+                tabAgencies: "Agenții & Conturi",
+                tabConfig: "Câmpuri & Pagini",
+                tabMonitor: "Campanii & Creatori",
+                tabReports: "Rapoarte",
+                tabNotif: "Reguli Notificări",
+                tabAudit: "Audit & Mentenanță",
+                navAbout: "Despre",
+                heroBadge: "Guvernanță Platformă (Fără Creare Campanii)",
+                heroTitle: "Administrare Agenții, Conturi & Notificări",
+                heroSub: "Rolul Admin configurează agențiile partenere, conturile de utilizatori și regulile de notificări. Crearea campaniilor aparține exclusiv conturilor de Agenție."
+            },
+            en: {
+                adminBadge: "Admin Console",
+                tabAgencies: "Agencies & Accounts",
+                tabConfig: "Fields & Pages",
+                tabMonitor: "Campaigns & Creators",
+                tabReports: "Reports",
+                tabNotif: "Notification Rules",
+                tabAudit: "Audit & Maintenance",
+                navAbout: "About",
+                heroBadge: "Platform Governance (No Campaign Creation)",
+                heroTitle: "Manage Agencies, Accounts & Notifications",
+                heroSub: "Admin configures partner agencies, user accounts and alert rules. Campaign creation is reserved exclusively for Agency accounts."
+            }
+        };
+
+        function setAdminLang(lang) {
+            const next = (lang === 'en') ? 'en' : 'ro';
+            localStorage.setItem('ss_lang', next);
+            if (window.SponsorSyncCore) window.SponsorSyncCore.syncHtmlLang(next);
+            document.getElementById('btn-lang-ro').classList.toggle('active', next === 'ro');
+            document.getElementById('btn-lang-en').classList.toggle('active', next === 'en');
+            if (window.SponsorSyncUI && typeof window.SponsorSyncUI.enhanceFlagSwitches === 'function') {
+                window.SponsorSyncUI.enhanceFlagSwitches();
+            }
+            const dict = ADMIN_I18N[next] || ADMIN_I18N.ro;
+            document.querySelectorAll('[data-adm-i18n]').forEach(el => {
+                const k = el.getAttribute('data-adm-i18n');
+                if (dict[k]) el.textContent = dict[k];
+            });
+            renderKpis();
+            if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
+        }
+
+        function switchAdminTab(tab) {
+            const views = {
+                agencies: 'view-adm-agencies',
+                config: 'view-adm-config',
+                monitor: 'view-adm-monitor',
+                reports: 'view-adm-reports',
+                notifications: 'view-adm-notifications',
+                audit: 'view-adm-audit'
+            };
+            const tabs = {
+                agencies: 'adm-tab-agencies',
+                config: 'adm-tab-config',
+                monitor: 'adm-tab-monitor',
+                reports: 'adm-tab-reports',
+                notifications: 'adm-tab-notif',
+                audit: 'adm-tab-audit'
+            };
+            Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('ss-hidden', k !== tab));
+            Object.keys(tabs).forEach(k => document.getElementById(tabs[k]).classList.toggle('active', k === tab));
+            if (tab === 'config') renderAllConfigBuilders();
+            if (tab === 'monitor') { renderMonitorCampaignsTable(); renderCreatorGroupingAccordion(); }
+            if (tab === 'reports') renderReportTable();
+            if (tab === 'audit') renderAuditLogsTable();
+        }
+
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const sh = document.getElementById('mobile-nav-sheet');
+            const open = !sh.classList.contains('open');
+            sh.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function openSheet(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
+        function closeSheet(id) {
+            const el = document.getElementById(id); if (el) el.classList.remove('open');
+            if (id === 'mobile-nav-sheet') document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.ss-backdrop.open').forEach(el => closeSheet(el.id));
+            }
+        });
+
+        function renderKpis() {
+            const isEn = (localStorage.getItem('ss_lang') === 'en');
+            const cards = [
+                { lbl: isEn ? 'Active Agencies' : 'Agenții Active', val: agenciesList.filter(a => a.is_active).length + ' / ' + agenciesList.length },
+                { lbl: isEn ? 'User Accounts' : 'Conturi Utilizatori', val: usersList.length },
+                { lbl: isEn ? 'Platform Campaigns' : 'Campanii în Platformă', val: statsObj.campaigns_count || 0 },
+                { lbl: isEn ? 'Catalog Creators' : 'Creatori în Catalog', val: statsObj.creators_count || 0 },
+            ];
+            document.getElementById('adm-kpi-grid').innerHTML = cards.map(c => `
+                <div class="ss-kpi-box">
+                    <div style="font-size:12px;font-weight:700;color:var(--ss-muted);text-transform:uppercase;">${c.lbl}</div>
+                    <div class="ss-kpi-val">${c.val}</div>
+                </div>
+            `).join('');
+        }
+
+        function populateAgencyDropdown() {
+            const opts = agenciesList.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+            const sel = document.getElementById('nu-agency-id');
+            if (sel) sel.innerHTML = opts || '<option value="">Fără agenție</option>';
+            const mSel = document.getElementById('mon-agency-flt');
+            if (mSel) mSel.innerHTML = '<option value="">Toate Agențiile</option>' + opts;
+            const rSel = document.getElementById('rep-agency-id');
+            if (rSel) rSel.innerHTML = '<option value="">Toate Agențiile</option>' + opts;
+        }
+
+        function toggleNewUserAgencyVisibility() {
+            const r = document.getElementById('nu-role').value;
+            document.getElementById('nu-agency-wrap').classList.toggle('ss-hidden', r !== 'agency');
+        }
+
+        // Agencies Table
+        function sortAgencies(k) {
+            if (agSortKey === k) agSortAsc = !agSortAsc; else { agSortKey = k; agSortAsc = true; }
+            renderAgenciesTable();
+        }
+        function getFilteredSortedAgencies() {
+            const fn = (document.getElementById('ag-flt-name')?.value || '').toLowerCase().trim();
+            const fc = (document.getElementById('ag-flt-cui')?.value || '').toLowerCase().trim();
+            const fe = (document.getElementById('ag-flt-email')?.value || '').toLowerCase().trim();
+            const rows = agenciesList.filter(a => {
+                if (fn && !(a.name || '').toLowerCase().includes(fn)) return false;
+                if (fc && !(`${a.cui} ${a.reg_com}`).toLowerCase().includes(fc)) return false;
+                if (fe && !(a.contact_email || '').toLowerCase().includes(fe)) return false;
+                return true;
+            });
+            rows.sort((a, b) => {
+                let va = a[agSortKey], vb = b[agSortKey];
+                if (typeof va === 'string') va = va.toLowerCase();
+                if (typeof vb === 'string') vb = vb.toLowerCase();
+                if (va < vb) return agSortAsc ? -1 : 1;
+                if (va > vb) return agSortAsc ? 1 : -1;
+                return 0;
+            });
+            return rows;
+        }
+        function renderAgenciesTable() {
+            const all = getFilteredSortedAgencies();
+            const totalP = Math.max(1, Math.ceil(all.length / agPageSize));
+            if (agCurrentPage > totalP) agCurrentPage = totalP;
+            if (agCurrentPage < 1) agCurrentPage = 1;
+            const page = all.slice((agCurrentPage - 1) * agPageSize, agCurrentPage * agPageSize);
+            const tbody = document.getElementById('ag-tbody');
+            tbody.innerHTML = page.length ? page.map(a => `
+                <tr>
+                    <td><strong>${escapeHtml(a.name)}</strong><div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(a.website || a.slug)}</div></td>
+                    <td>${escapeHtml(a.cui || '-')}<div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(a.reg_com || '-')}</div></td>
+                    <td>${escapeHtml(a.contact_email || '-')}</td>
+                    <td><strong>${a.users_count || 0}</strong></td>
+                    <td><strong>${a.campaigns_count || 0}</strong></td>
+                    <td><span class="${a.is_active ? 'ss-badge-olive' : 'ss-badge-crimson'}">${a.is_active ? 'Activă' : 'Suspendată'}</span></td>
+                    <td>
+                        <div style="display:flex;flex-wrap:nowrap;gap:6px;">
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 12px;font-size:12px;" onclick="toggleAgency(${a.id})">
+                                ${a.is_active ? 'Suspendă' : 'Activează'}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ss-muted);padding:18px;">Nicio agenție găsită.</td></tr>';
+
+            document.getElementById('ag-summary').textContent = `Total pe pagină (${page.length} din ${all.length})`;
+            document.getElementById('ag-total-users').textContent = page.reduce((s, r) => s + (r.users_count || 0), 0);
+            document.getElementById('ag-total-camps').textContent = page.reduce((s, r) => s + (r.campaigns_count || 0), 0);
+            document.getElementById('ag-active-cnt').textContent = `${page.filter(r => r.is_active).length} active`;
+            document.getElementById('ag-page-info').textContent = `Pagina ${agCurrentPage} / ${totalP}`;
+            document.getElementById('ag-prev').disabled = agCurrentPage <= 1;
+            document.getElementById('ag-next').disabled = agCurrentPage >= totalP;
+        }
+
+        async function submitNewAgency(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-add-agency');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/agencies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('ag-name').value.trim(),
+                        cui: document.getElementById('ag-cui').value.trim(),
+                        reg_com: document.getElementById('ag-reg').value.trim(),
+                        contact_email: document.getElementById('ag-email').value.trim(),
+                        website: document.getElementById('ag-web').value.trim(),
+                        logo_url: document.getElementById('ag-logo')?.value.trim() || '',
+                        brand_accent_hex: document.getElementById('ag-accent')?.value.trim() || '#4F46E5',
+                        description: document.getElementById('ag-desc').value.trim(),
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    agenciesList = data.agencies || agenciesList;
+                    e.target.reset();
+                    populateAgencyDropdown();
+                    renderAgenciesTable();
+                    renderKpis();
+                    showToast('Agenție adăugată cu succes!');
+                } else {
+                    showToast(data.message || 'Eroare la adăugarea agenției.');
+                }
+            } catch (err) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function toggleAgency(agId) {
+            try {
+                const res = await fetch(`/api/sponsorsync/admin/agencies/${agId}/toggle`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    agenciesList = data.agencies || agenciesList;
+                    populateAgencyDropdown();
+                    renderAgenciesTable();
+                    renderKpis();
+                    showToast('Starea agenției a fost actualizată.');
+                }
+            } catch (e) { showToast('Eroare rețea.'); }
+        }
+
+        async function submitNewUser(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-create-user');
+            btn.disabled = true;
+            try {
+                const roleVal = document.getElementById('nu-role').value;
+                const res = await fetch('/api/sponsorsync/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('nu-name').value.trim(),
+                        email: document.getElementById('nu-email').value.trim(),
+                        role: roleVal,
+                        agency_id: roleVal === 'agency' ? document.getElementById('nu-agency-id').value : null,
+                        phone: document.getElementById('nu-phone').value.trim(),
+                        password: document.getElementById('nu-pass').value.trim(),
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    usersList = data.users || usersList;
+                    agenciesList = data.agencies || agenciesList;
+                    e.target.reset();
+                    toggleNewUserAgencyVisibility();
+                    renderUsersTable();
+                    renderAgenciesTable();
+                    renderKpis();
+                    showToast('Cont creat și activat!');
+                } else {
+                    showToast(data.message || 'Date invalide.');
+                }
+            } catch (err) { showToast('Eroare de conexiune.'); }
+            finally { btn.disabled = false; }
+        }
+
+        // Users Table (Rule 5)
+        function sortUsers(k) {
+            if (usrSortKey === k) usrSortAsc = !usrSortAsc; else { usrSortKey = k; usrSortAsc = true; }
+            renderUsersTable();
+        }
+        function clearUsersFilters() {
+            ['uflt-name', 'uflt-email', 'uflt-ag', 'uflt-date', 'uflt-logins'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            usrCurrentPage = 1; renderUsersTable();
+        }
+        function getFilteredSortedUsers() {
+            const fn = (document.getElementById('uflt-name')?.value || '').toLowerCase().trim();
+            const fe = (document.getElementById('uflt-email')?.value || '').toLowerCase().trim();
+            const fa = (document.getElementById('uflt-ag')?.value || '').toLowerCase().trim();
+            const fd = (document.getElementById('uflt-date')?.value || '').trim();
+            const fl = parseInt(document.getElementById('uflt-logins')?.value || '0', 10) || 0;
+            const rows = usersList.filter(u => {
+                if (fn && !(`${u.full_name} ${u.role_label}`).toLowerCase().includes(fn)) return false;
+                if (fe && !(u.email || '').toLowerCase().includes(fe)) return false;
+                if (fa && !(u.agency_name || '').toLowerCase().includes(fa)) return false;
+                if (fd && u.created_date !== fd) return false;
+                if (fl > 0 && (u.login_count || 0) < fl) return false;
+                return true;
+            });
+            rows.sort((a, b) => {
+                let va = a[usrSortKey] ?? '', vb = b[usrSortKey] ?? '';
+                if (typeof va === 'string') va = va.toLowerCase();
+                if (typeof vb === 'string') vb = vb.toLowerCase();
+                if (va < vb) return usrSortAsc ? -1 : 1;
+                if (va > vb) return usrSortAsc ? 1 : -1;
+                return 0;
+            });
+            return rows;
+        }
+        function renderUsersTable() {
+            const all = getFilteredSortedUsers();
+            const totalP = Math.max(1, Math.ceil(all.length / usrPageSize));
+            if (usrCurrentPage > totalP) usrCurrentPage = totalP;
+            if (usrCurrentPage < 1) usrCurrentPage = 1;
+            const page = all.slice((usrCurrentPage - 1) * usrPageSize, usrCurrentPage * usrPageSize);
+            const tbody = document.getElementById('users-tbody');
+            tbody.innerHTML = page.length ? page.map(u => `
+                <tr>
+                    <td><strong>${escapeHtml(u.full_name)}</strong><div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(u.role_label)}</div></td>
+                    <td style="font-family:monospace;font-size:13px;">${escapeHtml(u.email)}</td>
+                    <td>${escapeHtml(u.agency_name || '-')}</td>
+                    <td>${escapeHtml(u.created_display)}</td>
+                    <td><strong>${u.login_count || 0}</strong></td>
+                    <td><span class="${u.is_active ? 'ss-badge-olive' : 'ss-badge-crimson'}">${u.is_active ? 'Activ' : 'Blocat'}</span></td>
+                    <td>
+                        <div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center;">
+                            <button type="button" class="ss-btn ss-btn-secondary js-adm-pass-btn" style="min-height:34px;padding:4px 11px;font-size:12px;" data-adm-uid="${u.id}" data-adm-email="${escapeHtml(u.email)}">Resetează Parola</button>
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="toggleUserActive(${u.id})">${u.is_active ? 'Blochează' : 'Activează'}</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ss-muted);padding:18px;">Niciun cont găsit.</td></tr>';
+
+            document.getElementById('users-summary').textContent = `Total pe pagină (${page.length} din ${all.length})`;
+            document.getElementById('users-total-logins').textContent = `${page.reduce((s, r) => s + (r.login_count || 0), 0)} autentificări`;
+            document.getElementById('users-active-cnt').textContent = `${page.filter(r => r.is_active).length} active`;
+            document.getElementById('users-page-info').textContent = `Pagina ${usrCurrentPage} / ${totalP}`;
+            document.getElementById('users-prev').disabled = usrCurrentPage <= 1;
+            document.getElementById('users-next').disabled = usrCurrentPage >= totalP;
+        }
+
+        function openAdminPassModal(uid, email) {
+            targetResetUserId = uid;
+            document.getElementById('admin-reset-user-lbl').textContent = `Cont țintă: ${email}`;
+            document.getElementById('admin-new-pass-input').value = '';
+            openSheet('sheet-admin-reset-pass');
+        }
+        async function submitAdminPasswordReset(e) {
+            e.preventDefault();
+            if (!targetResetUserId) return;
+            const btn = document.getElementById('btn-save-admin-pass'); btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/users/${targetResetUserId}/reset-password`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_password: document.getElementById('admin-new-pass-input').value.trim() })
+                });
+                const data = await res.json();
+                if (data.success && data.user) {
+                    usersList = usersList.map(u => u.id === data.user.id ? data.user : u);
+                    closeSheet('sheet-admin-reset-pass');
+                    renderUsersTable();
+                    showToast('Parolă resetată cu succes!');
+                } else showToast(data.message || 'Eroare la resetare.');
+            } catch (err) { showToast('Eroare de conexiune.'); }
+            finally { btn.disabled = false; }
+        }
+        async function toggleUserActive(uid) {
+            try {
+                const res = await fetch(`/api/sponsorsync/users/${uid}/toggle-active`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (data.success && data.user) {
+                    usersList = usersList.map(u => u.id === data.user.id ? data.user : u);
+                    renderUsersTable();
+                    showToast('Starea contului a fost actualizată.');
+                } else showToast(data.message || 'Acțiune refuzată.');
+            } catch (e) { showToast('Eroare rețea.'); }
+        }
+
+        function formatStatusLabel(st) {
+            const map = {
+                waiting_upload: 'Așteaptă clip',
+                draft_checked: 'Draft verificat',
+                manual_review_required: 'Verificare Manuală',
+                submitted_to_agency: 'Pre-aprobare Agenție',
+                submitted_to_brand: 'Trimis la Brand',
+                changes_requested: 'Ajustări cerute',
+                approved: 'Aprobat',
+                active: 'Activă',
+                completed: 'Încheiată'
+            };
+            return map[String(st || '').trim()] || String(st || '').replace(/_/g, ' ');
+        }
+
+        function humanizeAuditSlug(slug) {
+            const clean = String(slug || '').trim();
+            const map = {
+                login_success: 'Autentificare reușită',
+                login_failed: 'Autentificare eșuată',
+                password_reset: 'Resetare parolă',
+                agency_created: 'Agenție creată',
+                agency_toggled: 'Stare agenție actualizată',
+                user_created: 'Cont utilizator creat',
+                campaign_created: 'Campanie lansată',
+                deliverable_uploaded: 'Clip V1/V2 încărcat',
+                deliverable_approved: 'Livrabil aprobat',
+                deliverable_changes_requested: 'Ajustări cerute',
+                broken_objects_scan: 'Scanare obiecte rupte',
+                admin_purge_confidential_dryrun: 'Simulare curățare materiale partener',
+                admin_purge_confidential_assets: 'Ștergere materiale confidențiale partener',
+                social_verified: 'Verificare canale sociale',
+                gdpr_export: 'Export date GDPR',
+                gdpr_anonymized: 'Anonimizare GDPR'
+            };
+            if (map[clean]) return map[clean];
+            return clean.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        // TAB 2: CONFIGURATOR CAMPURI, CATALOAGE & PAGINI (#002)
+        function renderAllConfigBuilders() {
+            const inds = sysConfig.industries || [];
+            document.getElementById('cfg-industries-list').innerHTML = inds.map((ind, idx) => `
+                <div class="ss-cfg-row">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(ind.key)}" placeholder="cheie (ex: auto)" oninput="sysConfig.industries[${idx}].key=this.value">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(ind.label_ro)}" placeholder="Denumire industrie" oninput="sysConfig.industries[${idx}].label_ro=this.value">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml((ind.rivals || []).join(', '))}" placeholder="Rivali separați prin virgulă" oninput="sysConfig.industries[${idx}].rivals=this.value.split(',').map(x=>x.trim()).filter(Boolean)">
+                    <label class="ss-switch"><input type="checkbox" ${ind.active !== false ? 'checked' : ''} onchange="sysConfig.industries[${idx}].active=this.checked"><span>Activă</span></label>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="sysConfig.industries.splice(${idx},1);renderAllConfigBuilders()">Șterge</button>
+                </div>
+            `).join('');
+
+            const fmts = sysConfig.deliverable_formats || [];
+            document.getElementById('cfg-formats-list').innerHTML = fmts.map((f, idx) => `
+                <div class="ss-cfg-row" style="grid-template-columns:180px 1fr auto auto;">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(f.key)}" placeholder="cheie_format" oninput="sysConfig.deliverable_formats[${idx}].key=this.value">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(f.label)}" placeholder="Nume afișat" oninput="sysConfig.deliverable_formats[${idx}].label=this.value">
+                    <label class="ss-switch"><input type="checkbox" ${f.active !== false ? 'checked' : ''} onchange="sysConfig.deliverable_formats[${idx}].active=this.checked"><span>Activ</span></label>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="sysConfig.deliverable_formats.splice(${idx},1);renderAllConfigBuilders()">Șterge</button>
+                </div>
+            `).join('');
+
+            const vis = sysConfig.page_visibility || {};
+            const ff = sysConfig.form_fields || { custom_brief_fields: [] };
+            const toggles = [
+                { grp: 'vis', key: 'demo_presets', lbl: 'Șabloane demo 1-click în Studio' },
+                { grp: 'vis', key: 'brief_pdf_upload', lbl: 'Upload Brief PDF / DOCX în Studio' },
+                { grp: 'vis', key: 'open_casting', lbl: 'Modul Casting Deschis Creatori' },
+                { grp: 'vis', key: 'public_about', lbl: 'Pagină publică "Despre Noi"' },
+                { grp: 'vis', key: 'media_kit', lbl: 'Modul Media Kit Creatori' },
+                { grp: 'ff', key: 'show_promo_code', lbl: 'Câmp "Cod promo" activ pe formular' },
+                { grp: 'ff', key: 'require_ad_default', lbl: 'Bifă #ad ANPC activă implicit' },
+            ];
+            document.getElementById('cfg-visibility-grid').innerHTML = toggles.map(t => {
+                const checked = t.grp === 'vis' ? (vis[t.key] !== false) : (ff[t.key] !== false);
+                return `<label class="ss-card-ivory ss-switch" style="justify-content:space-between;"><span>${t.lbl}</span><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCfgBool('${t.grp}','${t.key}',this.checked)"></label>`;
+            }).join('');
+
+            const cfields = ff.custom_brief_fields || [];
+            document.getElementById('cfg-custom-fields-list').innerHTML = cfields.map((cf, idx) => `
+                <div class="ss-cfg-row" style="grid-template-columns:150px 1fr 120px auto auto auto;">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(cf.key)}" placeholder="cheie_camp" oninput="sysConfig.form_fields.custom_brief_fields[${idx}].key=this.value">
+                    <input type="text" class="ss-input" style="min-height:42px;padding:7px 10px;font-size:14px;" value="${escapeHtml(cf.label_ro)}" placeholder="Etichetă formular" oninput="sysConfig.form_fields.custom_brief_fields[${idx}].label_ro=this.value">
+                    <select class="ss-select" style="min-height:42px;padding:6px 10px;font-size:13.5px;" onchange="sysConfig.form_fields.custom_brief_fields[${idx}].type=this.value">
+                        <option value="text" ${cf.type === 'text' ? 'selected' : ''}>Text</option>
+                        <option value="number" ${cf.type === 'number' ? 'selected' : ''}>Număr</option>
+                        <option value="date" ${cf.type === 'date' ? 'selected' : ''}>Dată</option>
+                    </select>
+                    <label class="ss-switch"><input type="checkbox" ${cf.required ? 'checked' : ''} onchange="sysConfig.form_fields.custom_brief_fields[${idx}].required=this.checked"><span>Oblig.</span></label>
+                    <label class="ss-switch"><input type="checkbox" ${cf.active !== false ? 'checked' : ''} onchange="sysConfig.form_fields.custom_brief_fields[${idx}].active=this.checked"><span>Activ</span></label>
+                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="sysConfig.form_fields.custom_brief_fields.splice(${idx},1);renderAllConfigBuilders()">Șterge</button>
+                </div>
+            `).join('');
+        }
+        function toggleCfgBool(grp, key, val) {
+            if (grp === 'vis') { sysConfig.page_visibility = sysConfig.page_visibility || {}; sysConfig.page_visibility[key] = val; }
+            else { sysConfig.form_fields = sysConfig.form_fields || {}; sysConfig.form_fields[key] = val; }
+        }
+        function addIndustryCfgRow() { sysConfig.industries.push({ key: '', label_ro: '', rivals: [], active: true }); renderAllConfigBuilders(); }
+        function addFormatCfgRow() { sysConfig.deliverable_formats.push({ key: '', label: '', active: true }); renderAllConfigBuilders(); }
+        function addCustomFieldCfgRow() {
+            sysConfig.form_fields.custom_brief_fields = sysConfig.form_fields.custom_brief_fields || [];
+            sysConfig.form_fields.custom_brief_fields.push({ key: '', label_ro: '', type: 'text', required: false, active: true });
+            renderAllConfigBuilders();
+        }
+        async function postConfigSection(cfgKey, payload, btnId) {
+            const btn = document.getElementById(btnId); if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/config', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ config_key: cfgKey, payload: payload })
+                });
+                const data = await res.json();
+                if (data.success && data.system_config) {
+                    sysConfig = data.system_config;
+                    renderAllConfigBuilders();
+                    showToast('Configurare salvată și aplicată live!');
+                } else showToast(data.message || 'Eroare la salvare configurare.');
+            } catch (e) { showToast('Eroare de conexiune.'); }
+            finally { if (btn) btn.disabled = false; }
+        }
+        function saveIndustriesConfig() { postConfigSection('industries', sysConfig.industries, 'btn-save-ind-cfg'); }
+        function saveFormatsConfig() { postConfigSection('deliverable_formats', sysConfig.deliverable_formats, 'btn-save-fmt-cfg'); }
+        async function saveVisibilityAndFieldsConfig() {
+            await postConfigSection('page_visibility', sysConfig.page_visibility, 'btn-save-fields-cfg');
+            await postConfigSection('form_fields', sysConfig.form_fields, 'btn-save-fields-cfg');
+        }
+
+        // TAB 3: MONITOR CAMPANII MULTI-AGENTIE & GRUPARE CREATORI (#004, #005)
+        function sortMonCamps(k) {
+            if (monSortKey === k) monSortAsc = !monSortAsc; else { monSortKey = k; monSortAsc = true; }
+            renderMonitorCampaignsTable();
+        }
+        function clearMonFilters() {
+            ['mon-agency-flt', 'mon-flt-ag', 'mon-flt-title', 'mon-flt-date', 'mon-flt-minb', 'mon-flt-st'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            monPage = 1; renderMonitorCampaignsTable();
+        }
+        function getFilteredSortedMonCamps() {
+            const selAg = (document.getElementById('mon-agency-flt')?.value || '').trim();
+            const fAg = (document.getElementById('mon-flt-ag')?.value || '').toLowerCase().trim();
+            const fTit = (document.getElementById('mon-flt-title')?.value || '').toLowerCase().trim();
+            const fDate = (document.getElementById('mon-flt-date')?.value || '').trim();
+            const fMinB = parseFloat(document.getElementById('mon-flt-minb')?.value || '0') || 0;
+            const fSt = (document.getElementById('mon-flt-st')?.value || '').toLowerCase().trim();
+            const rows = allCampaigns.filter(c => {
+                if (selAg && String(c.agency_id || '') !== selAg) return false;
+                if (fAg && !(c.agency_name || '').toLowerCase().includes(fAg)) return false;
+                if (fTit && !(`${c.title} ${c.brand_name}`).toLowerCase().includes(fTit)) return false;
+                if (fDate && c.deadline_date !== fDate) return false;
+                if (fMinB > 0 && (c.budget_eur || 0) < fMinB) return false;
+                if (fSt && !c.status.toLowerCase().includes(fSt) && !formatStatusLabel(c.status).toLowerCase().includes(fSt)) return false;
+                return true;
+            });
+            rows.sort((a, b) => {
+                let va = a[monSortKey] ?? '', vb = b[monSortKey] ?? '';
+                if (typeof va === 'string') va = va.toLowerCase();
+                if (typeof vb === 'string') vb = vb.toLowerCase();
+                if (va < vb) return monSortAsc ? -1 : 1;
+                if (va > vb) return monSortAsc ? 1 : -1;
+                return 0;
+            });
+            return rows;
+        }
+        function renderMonitorCampaignsTable() {
+            const all = getFilteredSortedMonCamps();
+            const totalP = Math.max(1, Math.ceil(all.length / monPageSize));
+            if (monPage > totalP) monPage = totalP;
+            if (monPage < 1) monPage = 1;
+            const page = all.slice((monPage - 1) * monPageSize, monPage * monPageSize);
+            const tbody = document.getElementById('mon-tbody');
+            tbody.innerHTML = page.length ? page.map(c => `
+                <tr>
+                    <td><strong>${escapeHtml(c.agency_name)}</strong></td>
+                    <td><strong>${escapeHtml(c.title)}</strong><div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(c.brand_name)}</div></td>
+                    <td>${escapeHtml(c.deadline_display)}</td>
+                    <td><strong>${c.approved_count}/${c.deliverables_count}</strong> aprobate</td>
+                    <td>${Math.round(c.budget_eur || 0)} EUR</td>
+                    <td><strong>${Math.round(c.allocated_eur || 0)} EUR</strong></td>
+                    <td><span class="${c.status === 'completed' ? 'ss-badge-olive' : 'ss-badge-amber'}">${escapeHtml(formatStatusLabel(c.status))}</span></td>
+                    <td><button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 12px;font-size:12px;" onclick="openAdminCampDetail(${c.id})">Detalii</button></td>
+                </tr>
+            `).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--ss-muted);padding:18px;">Nicio campanie pentru filtrele curente.</td></tr>';
+
+            document.getElementById('mon-summary').textContent = `Total pe pagină (${page.length} din ${all.length})`;
+            document.getElementById('mon-tot-budget').textContent = `${Math.round(page.reduce((s, r) => s + (r.budget_eur || 0), 0))} EUR`;
+            document.getElementById('mon-tot-alloc').textContent = `${Math.round(page.reduce((s, r) => s + (r.allocated_eur || 0), 0))} EUR`;
+            document.getElementById('mon-page-info').textContent = `Pagina ${monPage} / ${totalP}`;
+            document.getElementById('mon-prev').disabled = monPage <= 1;
+            document.getElementById('mon-next').disabled = monPage >= totalP;
+        }
+        function openAdminCampDetail(cid) {
+            const c = allCampaigns.find(x => x.id === cid); if (!c) return;
+            document.getElementById('adm-cd-badge').textContent = `${c.agency_name} | ${formatStatusLabel(c.status)}`;
+            document.getElementById('adm-cd-title').textContent = c.title;
+            document.getElementById('adm-cd-meta').textContent = `Brand: ${c.brand_name} | Buget: ${Math.round(c.budget_eur)} EUR | Alocat: ${Math.round(c.allocated_eur)} EUR | Termen: ${c.deadline_display}`;
+            const cf = c.custom_fields || {};
+            const cfKeys = Object.keys(cf).filter(k => cf[k]);
+            document.getElementById('adm-cd-custom').innerHTML = cfKeys.length
+                ? `<div class="ss-card-ivory" style="font-size:13px;"><strong>Câmpuri suplimentare:</strong> ${cfKeys.map(k => `${escapeHtml(k)}: <em>${escapeHtml(cf[k])}</em>`).join(' | ')}</div>`
+                : '';
+            document.getElementById('adm-cd-deliverables').innerHTML = (c.deliverables || []).map(d => `
+                <div class="ss-card-ivory" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div><strong>${escapeHtml(d.creator_name)}</strong> <span style="font-size:12px;color:var(--ss-muted);">${escapeHtml(d.creator_handle)}</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="${d.status === 'approved' ? 'ss-badge-olive' : 'ss-badge-amber'}">${escapeHtml(formatStatusLabel(d.status))}</span>
+                        <strong style="font-size:13px;">${Math.round(d.agreed_fee_eur)} EUR</strong>
+                    </div>
+                </div>
+            `).join('') || '<p class="ss-muted">Fără livrabile alocate.</p>';
+            openSheet('sheet-adm-camp-detail');
+        }
+        function exportMonitorCSV() {
+            const rows = getFilteredSortedMonCamps();
+            let csv = 'Agentie,Campanie,Brand,Termen,Aprobate,TotalLivrabile,BugetEUR,AlocatEUR,Stare\n';
+            rows.forEach(c => { csv += [c.agency_name, c.title, c.brand_name, c.deadline_display, c.approved_count, c.deliverables_count, Math.round(c.budget_eur), Math.round(c.allocated_eur), formatStatusLabel(c.status)].map(sanitizeCsvCell).join(',') + '\n'; });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = objUrl;
+            a.download = 'sponsorsync_monitor_campanii.csv'; a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV monitor campanii descărcat.');
+        }
+
+        // Accessible Accordion (#005 & Global Rule 7)
+        function setCreatorGroupingMode(m) {
+            grpMode = m;
+            document.getElementById('grp-btn-agency').className = m === 'agency' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            document.getElementById('grp-btn-campaign').className = m === 'campaign' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            renderCreatorGroupingAccordion();
+        }
+        function renderCreatorGroupingAccordion() {
+            const list = (grpMode === 'campaign' ? groupedCreators.by_campaign : groupedCreators.by_agency) || [];
+            const box = document.getElementById('grouped-creators-accordion');
+            if (!list.length) {
+                box.innerHTML = '<div class="ss-card-ivory ss-muted">Nu există date grupate momentan.</div>';
+                return;
+            }
+            box.innerHTML = list.map((g, idx) => {
+                const pid = `acc-panel-${grpMode}-${idx}`;
+                return `
+                    <div class="ss-acc-item">
+                        <button type="button" class="ss-acc-trigger" aria-expanded="false" aria-controls="${pid}" onclick="toggleAccPanel(this)" onkeydown="handleAccKeydown(event, this)">
+                            <div>
+                                <strong style="font-size:15px;">${escapeHtml(g.group_name)}</strong>
+                                <div style="font-size:12.5px;color:var(--ss-muted);">${escapeHtml(g.subtitle)}</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                                <span class="ss-badge-olive">${g.creators_count} creatori</span>
+                                <span class="ss-badge-amber">${Math.round(g.total_eur || 0)} EUR</span>
+                            </div>
+                        </button>
+                        <div id="${pid}" class="ss-acc-panel" hidden>
+                            <div class="ss-table-scroll" style="margin-top:12px;">
+                                <table class="ss-table" style="min-width:520px;">
+                                    <caption>Creatori din grupul ${escapeHtml(g.group_name)}.</caption>
+                                    <thead><tr><th scope="col">Creator</th><th scope="col">Handle</th><th scope="col">Nișă</th><th scope="col">Onorariu EUR</th><th scope="col">Indicator</th></tr></thead>
+                                    <tbody>
+                                        ${(g.creators || []).map(cr => `
+                                            <tr>
+                                                <td><strong>${escapeHtml(cr.full_name)}</strong></td>
+                                                <td>${escapeHtml(cr.handle)}</td>
+                                                <td>${escapeHtml(cr.niche)}</td>
+                                                <td>${Math.round(cr.fee_eur || 0)} EUR</td>
+                                                <td>${cr.status ? `<span class="${cr.status === 'approved' ? 'ss-badge-olive' : 'ss-badge-amber'}">${escapeHtml(formatStatusLabel(cr.status))}</span>` : `${cr.first_pass_rate}% V1 (${cr.campaigns_cnt || 0} camp.)`}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function toggleAccPanel(btn) {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            const panel = document.getElementById(btn.getAttribute('aria-controls'));
+            btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            if (panel) panel.hidden = expanded;
+        }
+        function handleAccKeydown(e, btn) {
+            const triggers = Array.from(document.querySelectorAll('#grouped-creators-accordion .ss-acc-trigger'));
+            const i = triggers.indexOf(btn);
+            if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); triggers[(i + 1) % triggers.length].focus(); }
+            else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); triggers[(i - 1 + triggers.length) % triggers.length].focus(); }
+            else if (e.key === 'Home' && triggers.length) { e.preventDefault(); triggers[0].focus(); }
+            else if (e.key === 'End' && triggers.length) { e.preventDefault(); triggers[triggers.length - 1].focus(); }
+        }
+
+        // TAB 4: EXECUTIVE REPORTS (#006)
+        function switchReportAxis(ax) {
+            repAxis = ax; repPage = 1;
+            document.getElementById('rep-axis-agencies').className = ax === 'agencies' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            document.getElementById('rep-axis-creators').className = ax === 'creators' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            document.getElementById('rep-axis-brands').className = ax === 'brands' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            renderReportTable();
+        }
+        async function reloadExecutiveReports() {
+            const qs = new URLSearchParams({
+                date_from: document.getElementById('rep-date-from').value || '',
+                date_to: document.getElementById('rep-date-to').value || '',
+                agency_id: document.getElementById('rep-agency-id').value || ''
+            });
+            try {
+                const res = await fetch('/api/sponsorsync/admin/reports?' + qs.toString());
+                const data = await res.json();
+                if (data.success) {
+                    reportsData = data; repPage = 1; renderReportTable();
+                    showToast('Raport actualizat după filtre.');
+                }
+            } catch (e) { showToast('Eroare la actualizarea raportului.'); }
+        }
+        function resetReportFilters() {
+            document.getElementById('rep-date-from').value = '';
+            document.getElementById('rep-date-to').value = '';
+            document.getElementById('rep-agency-id').value = '';
+            reloadExecutiveReports();
+        }
+        function getActiveReportRows() {
+            if (repAxis === 'creators') return reportsData.creators_report || [];
+            if (repAxis === 'brands') return reportsData.brands_report || [];
+            return reportsData.agencies_report || [];
+        }
+        function renderReportTable() {
+            const all = getActiveReportRows();
+            const totalP = Math.max(1, Math.ceil(all.length / repPageSize));
+            if (repPage > totalP) repPage = totalP;
+            if (repPage < 1) repPage = 1;
+            const page = all.slice((repPage - 1) * repPageSize, repPage * repPageSize);
+            const thead = document.getElementById('rep-thead');
+            const tbody = document.getElementById('rep-tbody');
+            const tfoot = document.getElementById('rep-tfoot');
+
+            if (repAxis === 'creators') {
+                document.getElementById('rep-caption').textContent = 'Raport Executiv Creatori: livrabile alocate, aprobate, rată V1, scor mediu și total EUR.';
+                thead.innerHTML = '<tr><th scope="col">Creator<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Handle<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Nișă<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Livrabile<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Aprobate<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Rată V1<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Scor Mediu<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Total EUR</th></tr>';
+                tbody.innerHTML = page.map(r => `<tr><td><strong>${escapeHtml(r.full_name)}</strong></td><td>${escapeHtml(r.handle)}</td><td>${escapeHtml(r.niche)}</td><td>${r.deliverables_count}</td><td>${r.approved_count}</td><td>${r.first_pass_rate}%</td><td>${r.avg_score_pct}%</td><td><strong>${Math.round(r.total_eur)} EUR</strong></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Fără date.</td></tr>';
+                tfoot.innerHTML = `<tr><td colspan="3">Total pagină (${page.length})</td><td>${page.reduce((s, r) => s + r.deliverables_count, 0)}</td><td>${page.reduce((s, r) => s + r.approved_count, 0)}</td><td colspan="2"></td><td>${Math.round(page.reduce((s, r) => s + r.total_eur, 0))} EUR</td></tr>`;
+            } else if (repAxis === 'brands') {
+                document.getElementById('rep-caption').textContent = 'Raport Executiv Branduri: campanii, livrabile aprobate, audiență estimată, CPM și investiție EUR.';
+                thead.innerHTML = '<tr><th scope="col">Brand<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Industrie<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Campanii<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Livrabile<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Aprobate<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Reach Est.<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">CPM Est.<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Investit EUR</th></tr>';
+                tbody.innerHTML = page.map(r => `<tr><td><strong>${escapeHtml(r.brand_name)}</strong></td><td>${escapeHtml(r.industry_category)}</td><td>${r.campaigns_count}</td><td>${r.deliverables_count}</td><td>${r.approved_count}</td><td>${r.est_reach}</td><td>${r.est_cpm.toFixed(2)} EUR</td><td><strong>${Math.round(r.invested_eur)} EUR</strong></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Fără date.</td></tr>';
+                tfoot.innerHTML = `<tr><td colspan="2">Total pagină (${page.length})</td><td>${page.reduce((s, r) => s + r.campaigns_count, 0)}</td><td>${page.reduce((s, r) => s + r.deliverables_count, 0)}</td><td>${page.reduce((s, r) => s + r.approved_count, 0)}</td><td>${page.reduce((s, r) => s + r.est_reach, 0)}</td><td></td><td>${Math.round(page.reduce((s, r) => s + r.invested_eur, 0))} EUR</td></tr>`;
+            } else {
+                document.getElementById('rep-caption').textContent = 'Raport Executiv Agenții: campanii deschise, finalizate, livrabile aprobate și bugete alocate.';
+                thead.innerHTML = '<tr><th scope="col">Agenție<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Campanii<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Încheiate<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Livrabile<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Aprobate<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Rată Aprobare<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th><th scope="col">Buget Alocat EUR</th></tr>';
+                tbody.innerHTML = page.map(r => `<tr><td><strong>${escapeHtml(r.agency_name)}</strong></td><td>${r.campaigns_count}</td><td>${r.completed_campaigns}</td><td>${r.deliverables_count}</td><td>${r.approved_count}</td><td>${r.approval_rate_pct}%</td><td><strong>${Math.round(r.allocated_eur)} EUR</strong></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:18px;">Fără date.</td></tr>';
+                tfoot.innerHTML = `<tr><td>Total pagină (${page.length})</td><td>${page.reduce((s, r) => s + r.campaigns_count, 0)}</td><td>${page.reduce((s, r) => s + r.completed_campaigns, 0)}</td><td>${page.reduce((s, r) => s + r.deliverables_count, 0)}</td><td>${page.reduce((s, r) => s + r.approved_count, 0)}</td><td></td><td>${Math.round(page.reduce((s, r) => s + r.allocated_eur, 0))} EUR</td></tr>`;
+            }
+            document.getElementById('rep-page-info').textContent = `Pagina ${repPage} / ${totalP}`;
+            document.getElementById('rep-prev').disabled = repPage <= 1;
+            document.getElementById('rep-next').disabled = repPage >= totalP;
+        }
+        function exportActiveReportCSV() {
+            const rows = getActiveReportRows();
+            let csv = '';
+            if (repAxis === 'creators') {
+                csv = 'Creator,Handle,Nisa,Livrabile,Aprobate,RataV1,ScorMediu,TotalEUR\n';
+                rows.forEach(r => { csv += [r.full_name, r.handle, r.niche, r.deliverables_count, r.approved_count, r.first_pass_rate, r.avg_score_pct, r.total_eur].map(sanitizeCsvCell).join(',') + '\n'; });
+            } else if (repAxis === 'brands') {
+                csv = 'Brand,Industrie,Campanii,Livrabile,Aprobate,ReachEst,CPMEst,InvestitEUR\n';
+                rows.forEach(r => { csv += [r.brand_name, r.industry_category, r.campaigns_count, r.deliverables_count, r.approved_count, r.est_reach, r.est_cpm, r.invested_eur].map(sanitizeCsvCell).join(',') + '\n'; });
+            } else {
+                csv = 'Agentie,Campanii,Incheiate,Livrabile,Aprobate,RataAprobare,BugetAlocatEUR\n';
+                rows.forEach(r => { csv += [r.agency_name, r.campaigns_count, r.completed_campaigns, r.deliverables_count, r.approved_count, r.approval_rate_pct, r.allocated_eur].map(sanitizeCsvCell).join(',') + '\n'; });
+            }
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = objUrl;
+            a.download = `sponsorsync_raport_${repAxis}.csv`; a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV raport descărcat.');
+        }
+        function downloadActiveReportPDF() {
+            const qs = new URLSearchParams({
+                axis: repAxis,
+                date_from: document.getElementById('rep-date-from').value || '',
+                date_to: document.getElementById('rep-date-to').value || '',
+                agency_id: document.getElementById('rep-agency-id').value || ''
+            });
+            window.location.href = '/api/sponsorsync/admin/reports/pdf?' + qs.toString();
+        }
+
+        // Notification Settings Matrix (Rule 4.1)
+        function renderNotifSettingsTable() {
+            const tbody = document.getElementById('notif-settings-tbody');
+            const roleLabels = { admin: 'Admin', agency: 'Agenție', creator: 'Creator', brand: 'Brand' };
+            const fe = (document.getElementById('ns-flt-ev')?.value || '').toLowerCase().trim();
+            const fr = (document.getElementById('ns-flt-role')?.value || '').toLowerCase().trim();
+            const filtered = (notifSettings || []).filter(s => {
+                const evTxt = `${s.label_ro || ''} ${humanizeAuditSlug(s.event_type)}`.toLowerCase();
+                const rlTxt = (roleLabels[s.target_role] || s.target_role || '').toLowerCase();
+                if (fe && !evTxt.includes(fe)) return false;
+                if (fr && !rlTxt.includes(fr)) return false;
+                return true;
+            });
+            tbody.innerHTML = filtered.length ? filtered.map(s => `
+                <tr>
+                    <td><strong>${escapeHtml(s.label_ro)}</strong><div style="font-size:11.5px;color:var(--ss-muted);">${escapeHtml(humanizeAuditSlug(s.event_type))}</div></td>
+                    <td><span class="ss-badge-olive">${escapeHtml(roleLabels[s.target_role] || s.target_role)}</span></td>
+                    <td>
+                        <label class="ss-switch">
+                            <input type="checkbox" id="ns-inapp-${s.id}" ${s.in_app_enabled ? 'checked' : ''} onchange="saveNotifSetting(${s.id})">
+                            <span>Activ In-App</span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="ss-switch">
+                            <input type="checkbox" id="ns-email-${s.id}" ${s.email_enabled ? 'checked' : ''} onchange="saveNotifSetting(${s.id})">
+                            <span>Activ Email Sandbox</span>
+                        </label>
+                    </td>
+                    <td style="font-size:12.5px;color:var(--ss-muted);">${escapeHtml(s.updated_display)}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--ss-muted);padding:16px;">Nicio regulă găsită.</td></tr>';
+            const sumEl = document.getElementById('notif-settings-summary');
+            if (sumEl) sumEl.textContent = `Total reguli active afișate: ${filtered.length} din ${notifSettings.length}`;
+        }
+        async function saveNotifSetting(sid) {
+            const inApp = document.getElementById(`ns-inapp-${sid}`).checked;
+            const emailOn = document.getElementById(`ns-email-${sid}`).checked;
+            try {
+                const res = await fetch(`/api/sponsorsync/admin/notification-settings/${sid}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ in_app_enabled: inApp, email_enabled: emailOn })
+                });
+                const data = await res.json();
+                if (data.success && data.setting) {
+                    notifSettings = notifSettings.map(x => x.id === data.setting.id ? data.setting : x);
+                    showToast('Regula de notificare a fost salvată!');
+                } else showToast(data.message || 'Eroare salvare regulă.');
+            } catch (e) { showToast('Eroare de conexiune.'); }
+        }
+        async function sendTestNotification() {
+            const btn = document.getElementById('btn-test-notif'); btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/notifications/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Notificare test trimisă! Verifică clopoțelul din header.');
+                    if (window.SponsorSyncUI && window.SponsorSyncUI.refreshNotifications) window.SponsorSyncUI.refreshNotifications();
+                } else showToast(data.message || 'Nu s-a putut trimite testul.');
+            } catch (e) { showToast('Eroare de conexiune.'); }
+            finally { btn.disabled = false; }
+        }
+
+        // Column resize & CSV Export (Formula Injection Safe)
+        let resizingTh = null, resizeStartX = 0, resizeStartW = 0;
+        function startColResize(e, h) {
+            e.stopPropagation(); e.preventDefault();
+            resizingTh = h.parentElement; resizeStartX = e.pageX; resizeStartW = resizingTh.offsetWidth;
+            document.addEventListener('mousemove', onResMove); document.addEventListener('mouseup', onResStop);
+        }
+        function onResMove(e) { if (resizingTh) resizingTh.style.width = Math.max(90, resizeStartW + (e.pageX - resizeStartX)) + 'px'; }
+        function onResStop() { resizingTh = null; document.removeEventListener('mousemove', onResMove); document.removeEventListener('mouseup', onResStop); }
+        function sanitizeCsvCell(val) {
+            let s = String(val === null || val === undefined ? '' : val);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        function exportAgenciesCSV() {
+            const rows = getFilteredSortedAgencies();
+            let csv = 'Agentie,CUI,RegCom,Email,Conturi,Campanii,Stare\n';
+            rows.forEach(a => { csv += [a.name, a.cui, a.reg_com, a.contact_email, a.users_count, a.campaigns_count, a.is_active ? 'Activa' : 'Suspendata'].map(sanitizeCsvCell).join(',') + '\n'; });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = objUrl;
+            a.download = 'sponsorsync_agentii.csv'; a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV agenții descărcat.');
+        }
+        function exportUsersCSV() {
+            const rows = getFilteredSortedUsers();
+            let csv = 'Nume,Rol,Email,Agentie,DataCreare,Autentificari,Stare\n';
+            rows.forEach(u => { csv += [u.full_name, u.role_label, u.email, u.agency_name || '-', u.created_display, u.login_count || 0, u.is_active ? 'Activ' : 'Blocat'].map(sanitizeCsvCell).join(',') + '\n'; });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = objUrl;
+            a.download = 'sponsorsync_utilizatori.csv'; a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV utilizatori descărcat.');
+        }
+
+        function clearAuditFilters() {
+            ['aud-flt-date', 'aud-flt-actor', 'aud-flt-role', 'aud-flt-action', 'aud-flt-target'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            audPage = 1;
+            renderAuditLogsTable();
+        }
+        function sortAuditLogs(k) {
+            if (audSortKey === k) audSortAsc = !audSortAsc; else { audSortKey = k; audSortAsc = true; }
+            renderAuditLogsTable();
+        }
+        function getFilteredSortedAuditLogs() {
+            const fd = (document.getElementById('aud-flt-date')?.value || '').trim();
+            const fa = (document.getElementById('aud-flt-actor')?.value || '').toLowerCase().trim();
+            const fr = (document.getElementById('aud-flt-role')?.value || '').toLowerCase().trim();
+            const fac = (document.getElementById('aud-flt-action')?.value || '').toLowerCase().trim();
+            const ft = (document.getElementById('aud-flt-target')?.value || '').toLowerCase().trim();
+            const rows = (auditLogsList || []).filter(r => {
+                if (fd && String(r.created_date || '') !== fd) return false;
+                if (fa && !String(r.actor_name || '').toLowerCase().includes(fa)) return false;
+                if (fr && !String(r.actor_role || '').toLowerCase().includes(fr)) return false;
+                if (fac && !String(r.action_type || '').toLowerCase().includes(fac)) return false;
+                if (ft && !String(r.target_entity || '').toLowerCase().includes(ft)) return false;
+                return true;
+            });
+            rows.sort((a, b) => {
+                const va = a[audSortKey] ?? '';
+                const vb = b[audSortKey] ?? '';
+                const cmp = (typeof va === 'number' && typeof vb === 'number') ? (va - vb) : String(va).localeCompare(String(vb));
+                return audSortAsc ? cmp : -cmp;
+            });
+            return rows;
+        }
+        function renderAuditLogsTable() {
+            const tbody = document.getElementById('audit-logs-tbody');
+            if (!tbody) return;
+            const all = getFilteredSortedAuditLogs();
+            const totalP = Math.max(1, Math.ceil(all.length / audPageSize));
+            if (audPage > totalP) audPage = totalP;
+            const page = all.slice((audPage - 1) * audPageSize, audPage * audPageSize);
+            const roleMap = { admin: 'Admin', agency: 'Agenție', creator: 'Creator', brand: 'Brand' };
+            tbody.innerHTML = page.length ? page.map(r => `
+                <tr>
+                    <td style="font-size:12.5px;white-space:nowrap;">${escapeHtml(r.created_display)}</td>
+                    <td><strong>${escapeHtml(r.actor_name)}</strong></td>
+                    <td><span class="ss-badge-neutral">${escapeHtml(roleMap[r.actor_role] || r.actor_role)}</span></td>
+                    <td style="font-size:12.5px;font-weight:600;">${escapeHtml(humanizeAuditSlug(r.action_type))}</td>
+                    <td style="font-size:12.5px;">${escapeHtml(r.target_entity)}</td>
+                    <td style="font-size:12.5px;color:var(--ss-muted);">${escapeHtml(r.details_text)}</td>
+                    <td style="font-family:var(--ss-font-mono, monospace);font-size:12px;">${escapeHtml(r.ip_masked)}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ss-muted);padding:18px;">Nicio înregistrare în jurnalul de audit.</td></tr>';
+            const sumEl = document.getElementById('aud-summary');
+            if (sumEl) sumEl.textContent = `Total afișat: ${page.length} din ${all.length} evenimente`;
+            const infoEl = document.getElementById('aud-page-info');
+            if (infoEl) infoEl.textContent = `Pagina ${audPage} / ${totalP}`;
+            const pBtn = document.getElementById('aud-prev');
+            const nBtn = document.getElementById('aud-next');
+            if (pBtn) pBtn.disabled = audPage <= 1;
+            if (nBtn) nBtn.disabled = audPage >= totalP;
+        }
+        function exportAuditCSV() {
+            const rows = getFilteredSortedAuditLogs();
+            let csv = 'DataOra,Actor,Rol,Actiune,Tinta,Detalii,IP_GDPR\n';
+            rows.forEach(r => { csv += [r.created_display, r.actor_name, r.actor_role, r.action_type, r.target_entity, r.details_text, r.ip_masked].map(sanitizeCsvCell).join(',') + '\n'; });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = objUrl;
+            a.download = 'sponsorsync_audit_trail.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV Audit Trail descărcat.');
+        }
+        async function refreshAuditLogs() {
+            try {
+                const res = await fetch('/api/sponsorsync/admin/audit-logs');
+                const data = await res.json();
+                if (data.success && data.audit_logs) {
+                    auditLogsList = data.audit_logs;
+                    renderAuditLogsTable();
+                    showToast('Jurnal audit actualizat.');
+                }
+            } catch (e) { showToast('Eroare la sincronizarea jurnalului.'); }
+        }
+        async function runBrokenObjectsScan() {
+            const btn = document.getElementById('btn-run-broken-scan');
+            const box = document.getElementById('broken-scan-result');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/broken-objects-scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const items = data.broken_items || [];
+                    box.classList.remove('ss-hidden');
+                    box.innerHTML = `
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                            <strong>Scanare completă (${data.scanned_at}): ${data.checked_templates} șabloane HTML + ${data.checked_urls} URL-uri sociale</strong>
+                            <span class="${data.broken_count ? 'ss-badge-crimson' : 'ss-badge-olive'}">${data.broken_count} obiecte rupte</span>
+                        </div>
+                        <div style="font-size:13px;color:var(--ss-muted);margin-bottom:6px;">Raportul 'Broken objects' către sandbox admin: ${data.email_sent ? 'Trimis' : 'Jurnalizat'}.</div>
+                        ${items.length ? `<ol style="padding-left:20px;font-size:13px;">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol>` : '<div style="font-size:13px;color:var(--ss-olive);font-weight:700;">Toate șabloanele și link-urile verificabile sunt integre!</div>'}
+                    `;
+                    await refreshAuditLogs();
+                } else {
+                    showToast(data.message || 'Scanare eșuată.');
+                }
+            } catch (e) { showToast('Eroare de conexiune la scanare.'); }
+            finally { if (btn) btn.disabled = false; }
+        }
+        async function runPurgeConfidential(dryRun) {
+            const btnDry = document.getElementById('btn-admin-purge-dryrun');
+            const btnConf = document.getElementById('btn-admin-purge-confirm');
+            const box = document.getElementById('admin-purge-result');
+            if (btnDry) btnDry.disabled = true;
+            if (btnConf) btnConf.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/admin/purge-confidential-assets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dry_run: !!dryRun })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    closeSheet('sheet-admin-purge-confidential');
+                    if (box) {
+                        box.classList.remove('ss-hidden');
+                        box.innerHTML = `<strong>${escapeHtml(data.message || 'Operațiune finalizată.')}</strong> <span class="ss-badge-olive" style="margin-left:8px;">${data.dry_run ? 'Simulare' : 'Curățat'}</span>`;
+                    }
+                    showToast(data.message || 'Operațiune finalizată.');
+                    await refreshAuditLogs();
+                } else {
+                    showToast(data.message || 'Operațiunea a eșuat.');
+                }
+            } catch (e) {
+                showToast('Eroare de conexiune la curățarea materialelor.');
+            } finally {
+                if (btnDry) btnDry.disabled = false;
+                if (btnConf) btnConf.disabled = false;
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.js-adm-pass-btn');
+            if (btn) {
+                openAdminPassModal(parseInt(btn.dataset.admUid || '0', 10), btn.dataset.admEmail || '');
+            }
+        });
+
+        (function initAdminConsole() {
+            renderKpis();
+            populateAgencyDropdown();
+            toggleNewUserAgencyVisibility();
+            renderAgenciesTable();
+            renderUsersTable();
+            renderNotifSettingsTable();
+            renderReportTable();
+            setAdminLang(localStorage.getItem('ss_lang') || 'ro');
+        })();
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>

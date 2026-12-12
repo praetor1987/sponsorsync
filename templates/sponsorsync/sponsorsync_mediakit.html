@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>{{ kit.full_name }} ({{ kit.handle }}) | SponsorSync Media Kit</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    {% set mk_raw_acc = (kit.agency_accent_hex | default('', true)) | string | trim %}
+    {% set ns_acc = namespace(ok=(mk_raw_acc | length == 7 and mk_raw_acc.startswith('#'))) %}
+    {% if ns_acc.ok %}
+        {% for ch in mk_raw_acc[1:] %}
+            {% if ch not in '0123456789abcdefABCDEF' %}{% set ns_acc.ok = false %}{% endif %}
+        {% endfor %}
+    {% endif %}
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+            html, body { max-width: 100%; overflow-x: hidden; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-surface: #FFFFFF;
+                --ss-surface-soft: #FDFBF7;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-border: #8C7E70;
+                --ss-border-soft: rgba(140, 126, 112, 0.35);
+                --ss-terra: {{ mk_raw_acc if ns_acc.ok else '#D92D20' }};
+                --ss-forest: #047857;
+                --ss-forest-bg: #ECFDF5;
+                --ss-terra-bg: #FEF2F2;
+            }
+            body {
+                background: var(--ss-bg);
+                color: var(--ss-text);
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                line-height: 1.55;
+                min-height: 100vh;
+            }
+            a { color: var(--ss-terra); text-decoration: none; }
+            a:focus-visible, button:focus-visible {
+                outline: 3px solid var(--ss-terra);
+                outline-offset: 2px;
+            }
+        }
+
+        @layer components {
+            .ss-mobile-drawer {
+                display: none;
+            }
+            .ss-mobile-drawer.open {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 12px;
+                padding: 14px;
+                background: var(--ss-surface);
+                border: 1px solid var(--ss-border);
+                border-radius: 18px;
+            }
+            .ss-container {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: 26px 20px 64px;
+                display: grid;
+                gap: 20px;
+            }
+            .ss-card {
+                background: var(--ss-surface);
+                border: 1px solid var(--ss-border);
+                border-radius: 22px;
+                padding: 24px;
+                max-width: 100%;
+            }
+            .ss-hero {
+                display: grid;
+                grid-template-columns: auto 1fr auto;
+                gap: 22px;
+                align-items: center;
+            }
+            .ss-avatar {
+                width: 82px;
+                height: 82px;
+                border-radius: 24px;
+                background: var(--ss-terra);
+                color: #FFFFFF;
+                display: grid;
+                place-items: center;
+                font-family: 'Fraunces', serif;
+                font-size: 28px;
+                font-weight: 700;
+            }
+            .ss-title {
+                font-family: 'Fraunces', serif;
+                font-size: 30px;
+                line-height: 1.2;
+                font-weight: 700;
+            }
+            .ss-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 12px;
+                border-radius: 999px;
+                font-size: 12.5px;
+                font-weight: 700;
+                border: 1px solid var(--ss-border-soft);
+                background: var(--ss-surface-soft);
+                color: var(--ss-text);
+            }
+            .ss-pill-green {
+                background: var(--ss-forest-bg);
+                border-color: var(--ss-forest);
+                color: var(--ss-forest);
+            }
+            .ss-pill-terra {
+                background: var(--ss-terra-bg);
+                border-color: var(--ss-terra);
+                color: var(--ss-terra);
+            }
+            .ss-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-height: 44px;
+                padding: 0 18px;
+                border-radius: 999px;
+                font-family: inherit;
+                font-size: 14px;
+                font-weight: 700;
+                cursor: pointer;
+                border: 1px solid var(--ss-border);
+                background: var(--ss-surface);
+                color: var(--ss-text);
+                white-space: nowrap;
+            }
+            .ss-btn-primary {
+                background: var(--ss-terra);
+                border-color: var(--ss-terra);
+                color: #FFFFFF;
+            }
+            .ss-kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+            }
+            .ss-kpi {
+                background: var(--ss-surface-soft);
+                border: 1px solid var(--ss-border-soft);
+                border-radius: 16px;
+                padding: 16px;
+            }
+            .ss-kpi-lbl {
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--ss-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .ss-kpi-val {
+                font-family: 'Fraunces', serif;
+                font-size: 24px;
+                font-weight: 700;
+                margin-top: 4px;
+            }
+            .ss-grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+            .ss-social-card {
+                border: 1px solid var(--ss-border-soft);
+                border-radius: 16px;
+                padding: 16px;
+                background: var(--ss-surface-soft);
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .ss-toast {
+                position: fixed;
+                right: 20px;
+                bottom: 20px;
+                z-index: 60;
+                background: #1F1A17;
+                color: #FFFFFF;
+                padding: 12px 18px;
+                border-radius: 999px;
+                font-size: 13.5px;
+                font-weight: 600;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(10px);
+                transition: opacity 0.2s ease, transform 0.2s ease;
+            }
+            .ss-toast.show { opacity: 1; transform: translateY(0); }
+
+            @media (max-width: 768px) {
+                .ss-nav-actions { display: none; }
+                .ss-burger { display: inline-flex; align-items: center; justify-content: center; }
+                .ss-hero { grid-template-columns: 1fr; text-align: left; }
+                .ss-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .ss-grid-2 { grid-template-columns: 1fr; }
+                .ss-card { padding: 18px; }
+                .ss-title { font-size: 24px; }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row">
+            <a href="/sponsorsync" class="ss-brand">
+                <span class="ss-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-neutral ss-brand-role-pill" data-ss-hdr-i18n="roleMediakit">Creator Media Kit Oficial</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limba">
+                    <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="btn-lang-en" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigare Media Kit">
+                {% if current_user %}
+                <a href="/sponsorsync" class="ss-tab-btn" data-ss-hdr-i18n="navStudio">Panou Studio</a>
+                {% else %}
+                <a href="/sponsorsync" class="ss-tab-btn" data-ss-hdr-i18n="navLogin">Autentificare</a>
+                {% endif %}
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+                <button type="button" class="ss-btn ss-btn-primary" style="min-height:36px;padding:6px 14px;font-size:13px;" onclick="copyMediaKitUrl()" data-ss-hdr-i18n="copyKit">Copiază Link Media Kit</button>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" class="ss-burger" id="mk-burger" aria-expanded="false" aria-controls="mk-mobile-drawer" aria-label="Meniu" onclick="toggleMobileMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+        <div id="mk-mobile-drawer" class="ss-mobile-drawer">
+            <a href="/sponsorsync" class="ss-btn" data-ss-hdr-i18n="{{ 'navStudio' if current_user else 'navLogin' }}">{{ 'Panou Studio' if current_user else 'Autentificare' }}</a>
+            <a href="/sponsorsync/despre" class="ss-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+            <button type="button" class="ss-btn ss-btn-primary" onclick="copyMediaKitUrl()" data-ss-hdr-i18n="copyKit">Copiaza Link Media Kit</button>
+            <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="ss-mob-lang-row">
+                <button type="button" class="ss-flag-btn" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro');toggleMobileMenu()"><span class="ss-sr-only">RO</span></button>
+                <button type="button" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en');toggleMobileMenu()"><span class="ss-sr-only">EN</span></button>
+            </div>
+        </div>
+    </div>
+
+    <main class="ss-container">
+        <section class="ss-card">
+            <div class="ss-hero">
+                <div class="ss-avatar" aria-hidden="true">{{ kit.avatar_initials }}</div>
+                <div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                        <span class="ss-pill ss-pill-terra">{{ kit.niche }}</span>
+                        {% if kit.agency_name %}
+                        <span class="ss-pill">{{ kit.agency_name }}</span>
+                        {% endif %}
+                        <span class="ss-pill">{{ kit.city }} &middot; {{ kit.language }}</span>
+                        <span class="ss-pill ss-pill-green">Reliability Index {{ kit.reliability_score }}/100</span>
+                    </div>
+                    <h1 class="ss-title">{{ kit.full_name }}</h1>
+                    <p style="font-size:15px;font-weight:700;color:var(--ss-terra);margin-top:2px;">{{ kit.handle }}</p>
+                    {% if kit.bio_short %}
+                    <p style="font-size:14.5px;color:var(--ss-muted);margin-top:10px;max-width:68ch;">{{ kit.bio_short }}</p>
+                    {% endif %}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;">
+                    <div style="font-size:12px;color:var(--ss-muted);font-weight:700;text-transform:uppercase;">Onorariu orientativ</div>
+                    <div style="font-family:var(--ss-font-display);font-size:26px;font-weight:700;">{{ kit.fee_eur|int }} EUR</div>
+                    <a href="/sponsorsync" class="ss-btn ss-btn-primary">Solicită Colaborare</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="ss-kpi-grid" aria-label="Indicatori de performanță creator">
+            <div class="ss-kpi">
+                <div class="ss-kpi-lbl">Audiență Cumulată</div>
+                <div class="ss-kpi-val">{{ "{:,}".format((kit.summary.total_verified_followers or kit.summary.total_declared_followers or 0)|int) }}</div>
+                <div style="font-size:12px;color:var(--ss-muted);margin-top:4px;">{{ kit.summary.channels_count }} canale conectate</div>
+            </div>
+            <div class="ss-kpi">
+                <div class="ss-kpi-lbl">Media Vizualizări / Clip</div>
+                <div class="ss-kpi-val">{{ "{:,}".format((kit.avg_views or 0)|int) }}</div>
+                <div style="font-size:12px;color:var(--ss-muted);margin-top:4px;">Format video scurt 9:16</div>
+            </div>
+            <div class="ss-kpi">
+                <div class="ss-kpi-lbl">Rată Aprobare V1</div>
+                <div class="ss-kpi-val">{{ kit.first_pass_rate }}%</div>
+                <div style="font-size:12px;color:var(--ss-muted);margin-top:4px;">Livrare conform briefului</div>
+            </div>
+            <div class="ss-kpi">
+                <div class="ss-kpi-lbl">Reliability Index</div>
+                <div class="ss-kpi-val" style="color:var(--ss-forest);">{{ kit.reliability_score }}/100</div>
+                <div style="font-size:12px;color:var(--ss-muted);margin-top:4px;">Scor de fiabilitate verificat</div>
+            </div>
+        </section>
+
+        <!-- Valul 2 (012): Audience & Brand Readiness Insights -->
+        <section id="mk-growth-insights" class="ss-card" style="max-width:100%;box-sizing:border-box;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                <div>
+                    <span class="ss-badge-olive">Audience &amp; Talent Growth Insights</span>
+                    <h2 style="font-size:18px;font-weight:700;color:var(--ss-text);margin-top:6px;">Indicatori de Brand Safety &amp; Randament Comercial</h2>
+                </div>
+                <span class="ss-badge-amber">Spark Ads &amp; ANPC Ready</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;max-width:100%;">
+                <div class="ss-spark-card">
+                    <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">FIRST-PASS APPROVAL</div>
+                    <div style="font-size:23px;font-weight:800;color:var(--ss-olive);margin:4px 0;font-variant-numeric:tabular-nums;">{{ kit.first_pass_rate }}%</div>
+                    <div style="font-size:12px;color:var(--ss-muted);">Aprobare rapidă din prima iterație</div>
+                </div>
+                <div class="ss-spark-card">
+                    <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">ENGAGEMENT &amp; TIMING</div>
+                    <div style="font-size:23px;font-weight:800;color:var(--ss-terra);margin:4px 0;font-variant-numeric:tabular-nums;">{{ kit.reliability_score }}/100</div>
+                    <div style="font-size:12px;color:var(--ss-muted);">Scor verificat pe livrabile anterioare</div>
+                </div>
+                <div class="ss-spark-card">
+                    <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">BRAND PROTECTION</div>
+                    <div style="font-size:23px;font-weight:800;color:var(--ss-text);margin:4px 0;">100% Audit</div>
+                    <div style="font-size:12px;color:var(--ss-muted);">Pre-check AI rivali &amp; safe-zone 9:16</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ss-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                <div>
+                    <h2 style="font-size:22px;font-weight:700;">Canale Social Media &amp; Verificare</h2>
+                    <p style="font-size:13.5px;color:var(--ss-muted);">Audiență declarată versus verificare live din platformă.</p>
+                </div>
+            </div>
+            {% if kit.socials %}
+            <div class="ss-grid-2">
+                {% for s in kit.socials %}
+                <article class="ss-social-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        <strong style="font-size:16px;">{{ s.platform }} &middot; {{ s.handle }}</strong>
+                        {% if s.verification_status == 'verified' %}
+                        <span class="ss-pill ss-pill-green">Verificat SponsorSync</span>
+                        {% else %}
+                        <span class="ss-pill">Profil Declarat</span>
+                        {% endif %}
+                    </div>
+                    <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ss-muted);">
+                        <span>Declarat: <strong style="color:var(--ss-text);">{{ "{:,}".format((s.declared_followers or 0)|int) }}</strong></span>
+                        {% if s.verified_followers is not none %}
+                        <span>Verificat live: <strong style="color:var(--ss-forest);">{{ "{:,}".format((s.verified_followers or 0)|int) }}</strong></span>
+                        {% endif %}
+                    </div>
+                    {% if s.profile_url and (s.profile_url.startswith('https://') or s.profile_url.startswith('http://')) %}
+                    <div>
+                        <a href="{{ s.profile_url }}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;">Deschide profilul oficial &rarr;</a>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size:14px;color:var(--ss-muted);">Creatorul nu a conectat încă canale publice.</p>
+            {% endif %}
+        </section>
+
+        <section class="ss-card">
+            <h2 style="font-size:22px;font-weight:700;margin-bottom:14px;">Portofoliu Campanii &amp; Branduri</h2>
+            {% if kit.recent_brands %}
+            {% if kit.recent_brands | length > 4 %}
+            <div id="mk-recent-brands-dd" style="margin-bottom:16px;"></div>
+            {% else %}
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+                {% for b in kit.recent_brands %}
+                <span class="ss-pill">{{ b }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endif %}
+            {% if kit.portfolio %}
+            <div class="ss-grid-2">
+                {% for p in kit.portfolio %}
+                <div class="ss-social-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="ss-pill ss-pill-terra">{{ p.brand_name }}</span>
+                        {% if p.approved %}
+                        <span class="ss-pill ss-pill-green">Livrat &amp; Aprobat</span>
+                        {% else %}
+                        <span class="ss-pill">În Derulare</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-weight:700;font-size:15px;">{{ p.title }}</div>
+                    <div style="font-size:12.5px;color:var(--ss-muted);">Industrie: {{ p.industry_category }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size:14px;color:var(--ss-muted);">Portofoliul de livrabile va apărea după finalizarea primei campanii.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <div id="mk-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        function showToast(msg) {
+            const t = document.getElementById('mk-toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(window.__mkToastTimer);
+            window.__mkToastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+        }
+        window.showToast = showToast;
+
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mk-burger');
+            const drw = document.getElementById('mk-mobile-drawer');
+            if (!btn || !drw) return;
+            const open = drw.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function copyMediaKitUrl() {
+            const u = window.location.href;
+            if (window.SponsorSyncCore && window.SponsorSyncCore.copyTextSafe) {
+                window.SponsorSyncCore.copyTextSafe(
+                    u,
+                    () => showToast('Link-ul Media Kit a fost copiat!'),
+                    () => showToast(u)
+                );
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(u)
+                    .then(() => showToast('Link-ul Media Kit a fost copiat!'))
+                    .catch(() => showToast(u));
+            } else {
+                showToast(u);
+            }
+        }
+    </script>
+    <script>
+        window.SS_CURRENT_USER = {% if current_user %}{{ {'role': current_user.get('role', ''), 'full_name': current_user.get('full_name', '')} | tojson }}{% else %}null{% endif %};
+        window.MK_RECENT_BRANDS = {{ kit.recent_brands | default([], true) | tojson }};
+        window.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('mk-recent-brands-dd');
+            if (box && window.SponsorSyncUI && typeof window.SponsorSyncUI.mountSearchDropdown === 'function') {
+                window.SponsorSyncUI.mountSearchDropdown(box, {
+                    label: 'Colaborări recente:',
+                    placeholder: 'Vezi brandurile partenere...',
+                    searchPlaceholder: 'Caută brand partener...',
+                    emptyText: 'Niciun brand găsit.',
+                    readOnlyList: true,
+                    items: (window.MK_RECENT_BRANDS || []).map(b => ({ value: b, title: b }))
+                });
+            }
+        });
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>

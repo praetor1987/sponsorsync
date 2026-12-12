@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Livrabil Campanie</title>
+    <meta property="og:site_name" content="SponsorSync Studio">
+    <meta property="og:title" content="SponsorSync Studio - Campaign Deliverable">
+    <meta property="og:description" content="Ghid cerințe și verificare livrabil campanie.">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+        @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
+        @layer base {
+            body {
+                background: var(--ss-bg, #06070D);
+                color: var(--ss-text, #F4F6FC);
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+                padding: 18px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+                line-height: 1.55;
+            }
+        }
+        @layer components {
+            .ss-shell { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+            .ss-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 12px;
+                border-bottom: 1px solid var(--ss-divider, rgba(148, 163, 184, 0.16));
+            }
+            .ss-logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ss-text, #F4F6FC); }
+            .ss-mark {
+                width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, #6E62FF 0%, #4F46E5 58%, #10B981 100%); color: #FFFFFF;
+                font-weight: 800; display: flex; align-items: center; justify-content: center;
+                box-shadow: 0 6px 18px rgba(79, 70, 229, 0.32);
+            }
+            .ss-card {
+                background: var(--ss-card, #0E111E);
+                border: 1px solid var(--ss-divider, rgba(148, 163, 184, 0.14));
+                border-radius: 22px;
+                padding: 22px 20px;
+                box-shadow: var(--ss-shadow, 0 12px 32px rgba(0, 0, 0, 0.35));
+            }
+            .ss-pill-terra { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: var(--ss-terra-soft, rgba(99, 102, 241, 0.14)); color: var(--ss-terra, #818CF8); border: 1px solid rgba(129, 140, 248, 0.35); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+            .ss-pill-olive { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: var(--ss-olive-soft, rgba(52, 211, 153, 0.14)); color: var(--ss-olive, #34D399); border: 1px solid rgba(52, 211, 153, 0.35); font-size: 11px; font-weight: 700; }
+            .ss-pill-amber { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: var(--ss-amber-soft, rgba(251, 191, 36, 0.14)); color: var(--ss-amber, #FBBF24); border: 1px solid rgba(251, 191, 36, 0.35); font-size: 11px; font-weight: 700; }
+            h1 { font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); font-size: 23px; line-height: 1.25; margin: 10px 0 6px; letter-spacing: -0.02em; }
+            h2 { font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); font-size: 17px; margin-bottom: 10px; letter-spacing: -0.015em; }
+            .ss-meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+            .ss-check-item {
+                display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+                border-radius: 14px; background: var(--ss-ivory, #141829); border: 1px solid var(--ss-divider, rgba(148, 163, 184, 0.16)); margin-bottom: 8px;
+                font-size: 14px; cursor: pointer; min-height: 48px; color: var(--ss-text);
+            }
+            .ss-check-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ss-olive, #34D399); flex-shrink: 0; }
+            .ss-deliv-link {
+                display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                padding: 14px 16px; border-radius: 16px; background: var(--ss-ivory, #141829); border: 1px solid var(--ss-divider, rgba(148, 163, 184, 0.16));
+                text-decoration: none; color: var(--ss-text, #F4F6FC); margin-bottom: 10px; min-height: 54px;
+            }
+            .ss-deliv-link:hover { background: var(--ss-sand, #1B2138); }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-shell">
+        <header class="ss-top">
+            <div class="ss-logo">
+                <span class="ss-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <strong style="font-family:var(--ss-font-display);font-size:18px;letter-spacing:-0.02em;">SponsorSync</strong>
+            </div>
+            <a href="/sponsorsync/despre" style="color:var(--ss-muted);font-size:13px;font-weight:600;text-decoration:none;">Despre Studio</a>
+        </header>
+
+        {% if view_mode == 'brand_campaign' and campaign %}
+        <section class="ss-card">
+            <span class="ss-pill-terra">Panou Brand &middot; {{ campaign.brand_name }}</span>
+            <h1>{{ campaign.title }}</h1>
+            <p style="color:var(--ss-muted);font-size:14px;">Termen limită: <strong>{{ campaign.deadline_display }}</strong> {% if campaign.promo_code %}&middot; Cod promo: <strong>{{ campaign.promo_code }}</strong>{% endif %}</p>
+        </section>
+
+        <section class="ss-card">
+            <h2>Creatori alocați pe campanie ({{ campaign.deliverables|length }})</h2>
+            {% for d in campaign.deliverables %}
+            <a href="{{ d.brand_review_url }}" class="ss-deliv-link">
+                <div>
+                    <div style="font-weight:700;font-size:15px;">{{ d.creator_name }} <span style="color:var(--ss-muted);font-weight:500;">({{ d.creator_handle }})</span></div>
+                    <div style="font-size:12px;color:var(--ss-muted);">{{ d.creator_niche }} &middot; Onorariu: {{ "%.0f"|format(d.agreed_fee_eur) }} EUR</div>
+                </div>
+                {% if d.status == 'approved' %}
+                <span class="ss-pill-olive">Aprobat ({{ d.check_score }}/{{ d.check_total }})</span>
+                {% elif d.status == 'submitted_to_brand' %}
+                <span class="ss-pill-terra">Trimis la Brand</span>
+                {% elif d.status == 'waiting_upload' %}
+                <span class="ss-pill-amber">Așteaptă clip</span>
+                {% elif d.status == 'draft_checked' %}
+                <span class="ss-pill-amber">Draft verificat</span>
+                {% elif d.status == 'changes_requested' %}
+                <span class="ss-pill-amber">Ajustări cerute</span>
+                {% else %}
+                <span class="ss-pill-amber">{{ d.status|replace('_', ' ') }}</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </section>
+
+        {% elif deliverable %}
+        <section class="ss-card">
+            {% if view_mode == 'creator' %}
+            <span class="ss-pill-terra">Brief Creator &middot; {{ deliverable.creator_handle }}</span>
+            {% else %}
+            <span class="ss-pill-olive">Vizionare Brand &middot; {{ deliverable.brand_name }}</span>
+            {% endif %}
+            <h1>{{ deliverable.campaign_title }}</h1>
+            <p style="color:var(--ss-muted);font-size:14px;">
+                Brand: <strong>{{ deliverable.brand_name }}</strong> &middot;
+                Creator: <strong>{{ deliverable.creator_name }}</strong>
+            </p>
+            <div class="ss-meta-row">
+                <span class="ss-pill-olive">Onorariu: {{ "%.0f"|format(deliverable.agreed_fee_eur) }} EUR</span>
+                <span class="ss-pill-amber">Termen: {{ deliverable.deadline_display }}</span>
+                {% if deliverable.promo_code %}
+                <span class="ss-pill-terra">Cod: {{ deliverable.promo_code }}</span>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="ss-card">
+            <h2>1. De arătat clar în cadru (Vizual)</h2>
+            {% for r in deliverable.rules_visual %}
+            <label class="ss-check-item">
+                <input type="checkbox" {% if deliverable.status == 'approved' %}checked disabled{% endif %}>
+                <span>{{ r }}</span>
+            </label>
+            {% endfor %}
+
+            <h2 style="margin-top:16px;">2. De rostit natural în audio</h2>
+            {% for r in deliverable.rules_audio %}
+            <label class="ss-check-item">
+                <input type="checkbox" {% if deliverable.status == 'approved' %}checked disabled{% endif %}>
+                <span>{{ r }}</span>
+            </label>
+            {% endfor %}
+
+            {% if deliverable.rules_forbidden %}
+            <h2 style="margin-top:16px;color:var(--ss-err, #FB7185);">3. Branduri / elemente de evitat în cadru</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                {% for f in deliverable.rules_forbidden %}
+                <span style="padding:6px 12px;border-radius:9999px;background:rgba(251,113,133,0.14);color:var(--ss-err, #FB7185);border:1px solid var(--ss-err, #FB7185);font-size:13px;font-weight:700;">Fără {{ f }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="ss-card ss-card-ivory">
+            <h2>Stare curentă livrabil</h2>
+            {% if deliverable.status == 'approved' %}
+            <p style="color:var(--ss-olive);font-weight:700;font-size:15px;">
+                Aprobat de {{ deliverable.approved_by_name }} ({{ deliverable.approved_by_role }}) &middot; Scor {{ deliverable.check_score }}/{{ deliverable.check_total }}
+            </p>
+            {% if deliverable.caption_text %}
+            <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--ss-card);border:1px solid var(--ss-divider);font-size:14px;">
+                {{ deliverable.caption_text }}
+            </div>
+            {% endif %}
+            {% else %}
+            <p style="color:var(--ss-muted);font-size:14px;">
+                Link activ și pregătit pentru încărcarea videoclipului vertical (.mp4 / .mov &le; 25 MB) și verificarea automată.
+            </p>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+</body>
+</html>

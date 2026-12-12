@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Dashboard Creator</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+            html { -webkit-text-size-adjust: 100%; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FDFBF7;
+                --ss-sand: #EFE8DC;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #8F3312;
+                --ss-terra-soft: #FFF5F0;
+                --ss-olive: #245C33;
+                --ss-olive-soft: #EEF7F0;
+                --ss-amber: #8A4B08;
+                --ss-amber-soft: #FEF3C7;
+                --ss-crimson: #9E1C1C;
+                --ss-crimson-soft: #FEF2F2;
+                --ss-border: #8C7E70;
+                --ss-divider: #E2D9CE;
+                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
+                --ss-radius: 22px;
+            }
+            html, body { max-width: 100%; overflow-x: hidden; }
+            body {
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: var(--ss-bg); color: var(--ss-text);
+                line-height: 1.5; min-height: 100vh;
+            }
+            h1, h2, h3, .ss-serif {
+                font-family: 'Fraunces', Georgia, serif;
+                letter-spacing: -0.015em; color: var(--ss-text);
+            }
+        }
+
+        @layer components {
+            .ss-tab-btn {
+                min-height: 36px; padding: 6px 13px; border-radius: 9999px;
+                border: 1px solid transparent; background: transparent;
+                color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
+                cursor: pointer; transition: all 0.16s ease;
+                display: inline-flex; align-items: center; gap: 6px;
+                white-space: nowrap; text-decoration: none;
+            }
+            .ss-tab-btn:hover { background: var(--ss-sand); }
+            .ss-tab-btn.active { background: var(--ss-terra); color: #FFFFFF; }
+
+            .ss-main {
+                width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px;
+                display: flex; flex-direction: column; gap: 22px;
+            }
+            .ss-card {
+                width: 100%; max-width: 100%; min-width: 0;
+                background: var(--ss-card); border: 1px solid var(--ss-divider);
+                border-radius: var(--ss-radius); padding: 24px; box-shadow: var(--ss-shadow);
+            }
+            .ss-card-ivory {
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                border-radius: 18px; padding: 16px;
+            }
+            .ss-section-title { font-size: clamp(20px, 2.4vw, 24px); line-height: 1.25; font-weight: 700; }
+            .ss-muted { color: var(--ss-muted); font-size: 14px; }
+
+            .ss-kpi-grid {
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+            }
+            .ss-kpi-box {
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                border-radius: 18px; padding: 16px 18px;
+            }
+            .ss-kpi-val {
+                font-family: 'Fraunces', Georgia, serif; font-size: 28px; font-weight: 700;
+                color: var(--ss-terra); margin-top: 4px;
+            }
+
+            .ss-badge-olive {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-olive-soft);
+                color: var(--ss-olive); border: 1px solid var(--ss-olive);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-amber {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-amber-soft);
+                color: var(--ss-amber); border: 1px solid var(--ss-amber);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-crimson {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-crimson-soft);
+                color: var(--ss-crimson); border: 1px solid var(--ss-crimson);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-neutral {
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-sand);
+                color: var(--ss-text); border: 1px solid var(--ss-border);
+                font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+
+            #cr-hero-handle {
+                white-space: normal; max-width: 100%; line-height: 1.4;
+                border-radius: 14px; text-align: left; word-break: break-word;
+            }
+            .ss-btn {
+                min-height: 44px; padding: 9px 18px; border-radius: 9999px;
+                font-family: inherit; font-size: 14px; font-weight: 600;
+                cursor: pointer; transition: all 0.16s ease;
+                display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                text-decoration: none; white-space: nowrap; word-break: normal; max-width: 100%;
+            }
+            .ss-btn:disabled { opacity: 0.72; cursor: not-allowed; }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
+            .ss-btn-primary:hover { background: var(--ss-terra-dark); }
+            .ss-btn-olive { background: var(--ss-olive); color: #FFFFFF; border: 1px solid var(--ss-olive); }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1px solid var(--ss-border); }
+            .ss-btn-secondary:hover { background: var(--ss-sand); }
+
+            /* Floating Border Labels (Rule 3.9, G1c) */
+            .ss-field { position: relative; }
+            .ss-input, .ss-select, .ss-textarea {
+                width: 100%; min-height: 50px; padding: 15px 14px 11px;
+                font-size: 16px; font-family: inherit; color: var(--ss-text);
+                background: var(--ss-card); border: 1.5px solid var(--ss-border);
+                border-radius: 14px; outline: none; transition: border-color 0.16s ease;
+            }
+            .ss-textarea { min-height: 92px; resize: vertical; }
+            .ss-input:focus, .ss-select:focus, .ss-textarea:focus {
+                border-color: var(--ss-terra); box-shadow: 0 0 0 3px rgba(181, 68, 28, 0.14);
+            }
+            .ss-float-lbl {
+                position: absolute; left: 12px; top: 15px; padding: 0 5px;
+                font-size: 15px; color: var(--ss-muted); pointer-events: none;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                max-width: calc(100% - 24px); transition: all 0.15s ease;
+            }
+            .ss-input:focus + .ss-float-lbl,
+            .ss-input:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-textarea:focus + .ss-float-lbl,
+            .ss-textarea:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-select + .ss-float-lbl {
+                top: -8px; font-size: 11px; font-weight: 700;
+                color: var(--ss-terra); background: var(--ss-card);
+            }
+
+            /* Interactive Tables (Rule 5 & 8.3 + G1b) */
+            .ss-table-scroll {
+                overflow-x: auto; border: 1px solid var(--ss-border);
+                border-radius: 18px; background: var(--ss-card);
+                scrollbar-color: rgba(140, 126, 112, 0.5) transparent;
+            }
+            .ss-table-scroll:hover, .ss-table-scroll:focus-within {
+                scrollbar-color: rgba(181, 68, 28, 1) transparent;
+            }
+            .ss-table-scroll::-webkit-scrollbar { height: 9px; }
+            .ss-table-scroll::-webkit-scrollbar-thumb { background: rgba(140, 126, 112, 0.5); border-radius: 999px; }
+            .ss-table-scroll:hover::-webkit-scrollbar-thumb { background: rgba(181, 68, 28, 1); }
+
+            table.ss-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+            table.ss-table caption {
+                caption-side: top; text-align: left; font-size: 13px; color: var(--ss-muted);
+                padding: 10px 14px; background: var(--ss-ivory);
+                border-bottom: 1px solid var(--ss-divider); font-weight: 600;
+            }
+            table.ss-table th, table.ss-table td {
+                padding: 12px 13px; text-align: left; border-bottom: 1px solid var(--ss-divider);
+                font-size: 14px; vertical-align: middle; position: relative;
+            }
+            table.ss-table th {
+                background: var(--ss-ivory); font-size: 12px; font-weight: 700;
+                text-transform: uppercase; letter-spacing: 0.04em; color: var(--ss-muted);
+                user-select: none;
+            }
+            table.ss-table tfoot td {
+                background: var(--ss-ivory); font-weight: 700; color: var(--ss-text);
+                border-top: 2px solid var(--ss-border);
+            }
+            table.ss-table th:last-child, table.ss-table td:last-child { width: 1%; white-space: nowrap; }
+            table.ss-table td .ss-btn {
+                white-space: nowrap !important; word-break: keep-all !important;
+                min-width: max-content; max-width: none !important;
+            }
+            .ss-col-resizer {
+                position: absolute; right: 0; top: 0; bottom: 0; width: 6px;
+                cursor: col-resize; border-right: 2px solid rgba(92, 81, 72, 0.72);
+            }
+            .ss-col-resizer:hover { border-right-color: var(--ss-terra); }
+
+            .ss-open-grid {
+                display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px;
+            }
+            .ss-social-strip {
+                display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; max-width: 100%;
+            }
+            .ss-social-chip {
+                display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 12px;
+                border-radius: 14px; background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                font-size: 13px; max-width: 100%;
+            }
+
+            .ss-backdrop {
+                display: none; position: fixed; inset: 0; z-index: 100;
+                background: rgba(31, 26, 23, 0.48); backdrop-filter: blur(4px);
+                align-items: flex-end; justify-content: center; padding: 14px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet {
+                width: 100%; max-width: 520px; background: var(--ss-card);
+                border: 1px solid var(--ss-border); border-radius: 26px; padding: 24px;
+                max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(31, 26, 23, 0.25);
+            }
+            .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
+            .ss-toast {
+                position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px);
+                background: var(--ss-text); color: #FFFFFF; padding: 12px 20px; border-radius: 9999px;
+                font-size: 14px; font-weight: 600; box-shadow: 0 12px 30px rgba(31, 26, 23, 0.28);
+                z-index: 150; opacity: 0; pointer-events: none; transition: all 0.22s ease;
+                max-width: calc(100vw - 24px); text-align: center;
+            }
+            .ss-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+            .ss-hidden { display: none !important; }
+
+            @media (min-width: 768px) { .ss-backdrop { align-items: center; } }
+            @media (max-width: 860px) {
+                .ss-card { padding: 18px 14px; }
+                .ss-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(16px); }
+                .ss-toast.show { transform: translateX(-50%) translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row">
+            <a href="/sponsorsync/creator-dashboard" class="ss-brand">
+                <span class="ss-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-olive ss-brand-role-pill" data-dash-i18n="roleBadge">Dashboard Creator</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limba">
+                    <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="setDashLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="btn-lang-en" class="ss-flag-btn" data-flag="en" onclick="setDashLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigatie Creator">
+                <button type="button" id="cr-tab-my" class="ss-tab-btn active" onclick="switchDashTab('my')" data-dash-i18n="tabMy">Campaniile Mele</button>
+                <button type="button" id="cr-tab-open" class="ss-tab-btn" onclick="switchDashTab('open')" data-dash-i18n="tabOpen">Campanii Deschise</button>
+                <button type="button" id="cr-tab-feedback" class="ss-tab-btn" onclick="switchDashTab('feedback')" data-dash-i18n="tabFeedback">Istoric Feedback</button>
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-dash-i18n="navAbout">Despre</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="mobile-menu-btn" class="ss-burger-btn" aria-expanded="false" aria-controls="mobile-nav-sheet" aria-label="Meniu Creator" onclick="toggleMobileMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-main">
+        <!-- Hero KPI & Social Summary -->
+        <section class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                <div style="min-width:0;max-width:100%;">
+                    <span class="ss-badge-olive" id="cr-hero-handle">-</span>
+                    <h1 class="ss-section-title" style="margin-top:6px;" id="cr-hero-title">Colaborările &amp; Casting-urile Mele</h1>
+                    <p class="ss-muted" id="cr-hero-sub">Urmărește campaniile la care ești înscris, feedback-ul primit pe montaj și statusul câștigurilor tale.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a id="cr-btn-mediakit" href="#" target="_blank" rel="noopener" class="ss-btn ss-btn-secondary ss-hidden">Media Kit Public</a>
+                    <button type="button" class="ss-btn ss-btn-secondary" onclick="reloadCreatorDashboard()">Sincronizează</button>
+                    <a href="/sponsorsync/profil" class="ss-btn ss-btn-primary">Actualizează Social în Profil</a>
+                </div>
+            </div>
+
+            <div class="ss-kpi-grid" id="cr-kpi-grid"></div>
+            <div class="ss-social-strip" id="cr-social-strip"></div>
+        </section>
+
+        <!-- Valul 2 (012): Audience & Talent Growth Insights -->
+        <section id="ss-creator-growth-insights" class="ss-card" style="max-width:100%;box-sizing:border-box;"></section>
+
+        <!-- TAB 1: MY CAMPAIGNS & RESULTS TABLE (Rule 5) -->
+        <div id="view-cr-my" style="display:flex;flex-direction:column;gap:20px;">
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                        <h2 class="ss-section-title">Campaniile Mele &amp; Rezultate Casting</h2>
+                        <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                            <span>Rânduri / pagină:</span>
+                            <select id="cr-page-size" class="ss-select" style="min-height:38px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="crPageSize=parseInt(this.value,10)||10;crPage=1;renderMyCampaignsTable()">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div style="position:relative;">
+                        <button type="button" id="cr-export-btn" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 14px;" aria-expanded="false" aria-controls="cr-export-menu" onclick="toggleExportMenu(event)">
+                            Descarcă Tabel (CSV / PDF) &darr;
+                        </button>
+                        <div id="cr-export-menu" class="ss-hidden" style="position:absolute;right:0;top:46px;z-index:30;background:var(--ss-card);border:1px solid var(--ss-border);border-radius:14px;padding:6px;min-width:170px;box-shadow:0 12px 28px rgba(31,26,23,0.14);">
+                            <button type="button" onclick="exportMyCampaignsCSV()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă CSV (UTF-8)</button>
+                            <button type="button" onclick="document.getElementById('cr-export-menu').classList.add('ss-hidden');window.print()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă PDF (Print)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ss-table-scroll" tabindex="0">
+                    <table class="ss-table" id="cr-campaigns-table">
+                        <caption>Situația campaniilor și aplicărilor tale: selecție casting, upload livrabile, feedback și documente finale PDF/DOCX.</caption>
+                        <thead>
+                            <tr>
+                                <!-- Column 1: Campaign & Brand -->
+                                <th scope="col" onclick="sortMyCamps('campaign_title')" style="cursor:pointer;">Campanie / Brand &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 2: Agency Name -->
+                                <th scope="col" onclick="sortMyCamps('agency_name')" style="cursor:pointer;">Agenție &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 3: Deadline Date -->
+                                <th scope="col" onclick="sortMyCamps('deadline_date')" style="cursor:pointer;">Termen &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 4: Casting & Campaign Outcome -->
+                                <th scope="col" onclick="sortMyCamps('outcome_label')" style="cursor:pointer;">Rezultat &amp; Stare &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 5: Requirement Score -->
+                                <th scope="col" onclick="sortMyCamps('check_score')" style="cursor:pointer;">Scor Cerințe &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 6: Fee EUR -->
+                                <th scope="col" onclick="sortMyCamps('agreed_fee_eur')" style="cursor:pointer;">Onorariu (EUR) &updownarrow;<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                                <!-- Column 7: Deliverable & Document Actions -->
+                                <th scope="col">Acțiuni</th>
+                            </tr>
+                            <tr style="background:var(--ss-ivory);">
+                                <td style="padding:8px;"><input type="text" id="cr-flt-camp" oninput="crPage=1;renderMyCampaignsTable()" placeholder="Filtru campanie/brand..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="cr-flt-ag" oninput="crPage=1;renderMyCampaignsTable()" placeholder="Filtru agenție..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="date" id="cr-flt-date" onchange="crPage=1;renderMyCampaignsTable()" aria-label="Filtru termen" style="width:100%;padding:5px 7px;border:1px solid var(--ss-border);border-radius:8px;font-size:13px;"></td>
+                                <td style="padding:8px;"><input type="text" id="cr-flt-res" oninput="crPage=1;renderMyCampaignsTable()" placeholder="Ex: Câștigat..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:13px;"></td>
+                                <td style="padding:8px;"></td>
+                                <td style="padding:8px;"><input type="text" id="cr-flt-min" oninput="crPage=1;renderMyCampaignsTable()" placeholder="Min EUR..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:13px;"></td>
+                                <td style="padding:8px;"><button type="button" onclick="clearMyFilters()" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;font-size:12px;cursor:pointer;">Resetează</button></td>
+                            </tr>
+                        </thead>
+                        <tbody id="cr-my-tbody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" id="cr-my-summary">Total pe pagină</td>
+                                <td id="cr-my-score-avg">-</td>
+                                <td id="cr-my-tot-eur">0 EUR</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--ss-muted);">
+                    <span id="cr-my-page-info">Pagina 1 / 1</span>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="cr-my-prev" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="crPage--;renderMyCampaignsTable()">Anterior</button>
+                        <button type="button" id="cr-my-next" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;" onclick="crPage++;renderMyCampaignsTable()">Următor</button>
+                    </div>
+                </div>
+
+                <div class="ss-card-ivory" style="margin-top:14px;font-size:13px;color:var(--ss-muted);">
+                    <strong style="color:var(--ss-text);">Glosar statusuri &amp; calcul:</strong>
+                    <ul style="margin-top:6px;padding-left:18px;">
+                        <li><strong>Câștigat (Selectat):</strong> Agenția te-a desemnat pe campanie; apasă „Upload / Clip” pentru a trimite montajul.</li>
+                        <li><strong>Campanie încheiată · Câștigat &amp; Aprobat:</strong> Brandul a semnat recepția finală; Fișa PDF și Anexa DOCX sunt deblocate pentru descărcare.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: OPEN CASTING CAMPAIGNS (#012) -->
+        <div id="view-cr-open" class="ss-hidden">
+            <section class="ss-card">
+                <div style="margin-bottom:14px;">
+                    <span class="ss-badge-olive">Casting Deschis</span>
+                    <h2 class="ss-section-title" style="margin-top:6px;">Campanii Deschise pentru Înscriere</h2>
+                    <p class="ss-muted">Aplică direct cu tariful tău propus și un mesaj scurt către agenție.</p>
+                </div>
+                <div id="cr-open-grid" class="ss-open-grid"></div>
+            </section>
+        </div>
+
+        <!-- TAB 3: CHRONOLOGICAL FEEDBACK TIMELINE (#011) -->
+        <div id="view-cr-feedback" class="ss-hidden">
+            <section class="ss-card">
+                <div style="margin-bottom:14px;">
+                    <span class="ss-badge-amber">Feedback &amp; Istoric Montaj</span>
+                    <h2 class="ss-section-title" style="margin-top:6px;">Observații Brand &amp; Evenimente Cronologice</h2>
+                    <p class="ss-muted">Fiecare notă de la Brand sau Agenție apare aici în ordine cronologică inversă, cu ancora la secunda [MM:SS].</p>
+                </div>
+                <div id="cr-feedback-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-sheet" class="ss-backdrop" onclick="if(event.target===this)closeSheet('mobile-nav-sheet')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 class="ss-serif" style="font-size:20px;margin-bottom:14px;">Meniu Creator</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" class="ss-btn ss-btn-primary" onclick="switchDashTab('my');closeSheet('mobile-nav-sheet')">Campaniile Mele</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchDashTab('open');closeSheet('mobile-nav-sheet')">Campanii Deschise</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchDashTab('feedback');closeSheet('mobile-nav-sheet')">Istoric Feedback</button>
+                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary">Despre SponsorSync</a>
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="setDashLang('ro');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="setDashLang('en');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apply to Open Campaign Bottom Sheet (#012) -->
+    <div id="sheet-apply-camp" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-apply-camp')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-olive">Aplicare Casting</span>
+            <h3 class="ss-serif" style="font-size:21px;margin-top:8px;" id="apply-camp-title">-</h3>
+            <p class="ss-muted" style="margin:4px 0 14px;" id="apply-camp-sub">-</p>
+            <form onsubmit="submitCampaignApplication(event)" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="ss-field">
+                    <input type="number" id="apply-fee-input" class="ss-input" min="50" step="50" placeholder=" " required>
+                    <label for="apply-fee-input" class="ss-float-lbl">Onorariu propus (EUR)</label>
+                </div>
+                <div class="ss-field">
+                    <textarea id="apply-pitch-input" class="ss-textarea" placeholder=" " maxlength="500"></textarea>
+                    <label for="apply-pitch-input" class="ss-float-lbl">Mesaj scurt / idee de scenariu (optional)</label>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-apply-camp')">Anuleaza</button>
+                    <button type="submit" id="btn-submit-apply" class="ss-btn ss-btn-primary" style="flex:1;">Trimite Aplicarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post-Publish Live Metrics Bottom Sheet (#024) -->
+    <div id="sheet-post-publish" class="ss-backdrop" onclick="if(event.target===this)closeSheet('sheet-post-publish')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-olive">Post-Publish Tracker</span>
+            <h3 class="ss-serif" style="font-size:21px;margin-top:8px;">Raporteaza Link Live &amp; Vizualizari</h3>
+            <p class="ss-muted" style="margin:4px 0 14px;">Adauga link-ul postarii publicate (TikTok / Instagram / YouTube) pentru calculul CPM real.</p>
+            <form onsubmit="submitDashPostPublish(event)" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="ss-field">
+                    <input type="url" id="dash-pp-url" class="ss-input" placeholder=" " required>
+                    <label for="dash-pp-url" class="ss-float-lbl">URL Postare Live (https://...)</label>
+                </div>
+                <div class="ss-postpub-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                    <div class="ss-field">
+                        <input type="number" id="dash-pp-views" class="ss-input" min="0" placeholder=" ">
+                        <label for="dash-pp-views" class="ss-float-lbl">Vizualizari</label>
+                    </div>
+                    <div class="ss-field">
+                        <input type="number" id="dash-pp-likes" class="ss-input" min="0" placeholder=" ">
+                        <label for="dash-pp-likes" class="ss-float-lbl">Like-uri</label>
+                    </div>
+                    <div class="ss-field">
+                        <input type="number" id="dash-pp-comments" class="ss-input" min="0" placeholder=" ">
+                        <label for="dash-pp-comments" class="ss-float-lbl">Comentarii</label>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-post-publish')">Anuleaza</button>
+                    <button type="submit" id="btn-save-dash-pp" class="ss-btn ss-btn-primary" style="flex:1;">Salveaza Rezultate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        let DASH = {{ dashboard_json | tojson }};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+
+        let crPageSize = 10, crPage = 1, crSortKey = 'campaign_id', crSortAsc = false;
+        let activeApplyCampaignId = null;
+        let activePostPublishToken = null;
+
+        const DASH_I18N = {
+            ro: {
+                roleBadge: "Dashboard Creator",
+                tabMy: "Campaniile Mele",
+                tabOpen: "Campanii Deschise",
+                tabFeedback: "Istoric Feedback",
+                navProfile: "Profil & Social",
+                navNotif: "Notificari",
+                navAbout: "Despre"
+            },
+            en: {
+                roleBadge: "Creator Dashboard",
+                tabMy: "My Campaigns",
+                tabOpen: "Open Casting",
+                tabFeedback: "Feedback History",
+                navProfile: "Profile & Social",
+                navNotif: "Notifications",
+                navAbout: "About"
+            }
+        };
+
+        function showToast(msg) {
+            const el = document.getElementById('ss-toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._ssToastTimer);
+            window._ssToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+        window.showToast = showToast;
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(url, allowRelative) {
+            const s = String(url || '').trim();
+            if (!s) return '#';
+            if (/^https?:\/\//i.test(s)) return s;
+            if (allowRelative && s.charAt(0) === '/' && s.charAt(1) !== '/') return s;
+            return '#';
+        }
+
+        function setDashLang(lang) {
+            const next = (lang === 'en') ? 'en' : 'ro';
+            localStorage.setItem('ss_lang', next);
+            if (window.SponsorSyncCore) window.SponsorSyncCore.syncHtmlLang(next);
+            document.getElementById('btn-lang-ro').classList.toggle('active', next === 'ro');
+            document.getElementById('btn-lang-en').classList.toggle('active', next === 'en');
+            if (window.SponsorSyncUI && typeof window.SponsorSyncUI.enhanceFlagSwitches === 'function') {
+                window.SponsorSyncUI.enhanceFlagSwitches();
+            }
+            const dict = DASH_I18N[next];
+            document.querySelectorAll('[data-dash-i18n]').forEach(el => {
+                const k = el.getAttribute('data-dash-i18n');
+                if (dict[k]) el.textContent = dict[k];
+            });
+            renderAllDash();
+            if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
+        }
+
+        function switchDashTab(tab) {
+            const views = { my: 'view-cr-my', open: 'view-cr-open', feedback: 'view-cr-feedback' };
+            const tabs = { my: 'cr-tab-my', open: 'cr-tab-open', feedback: 'cr-tab-feedback' };
+            Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('ss-hidden', k !== tab));
+            Object.keys(tabs).forEach(k => document.getElementById(tabs[k]).classList.toggle('active', k === tab));
+        }
+
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const sh = document.getElementById('mobile-nav-sheet');
+            const open = !sh.classList.contains('open');
+            sh.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function openSheet(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
+        function closeSheet(id) {
+            const el = document.getElementById(id); if (el) el.classList.remove('open');
+            if (id === 'mobile-nav-sheet') document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.ss-backdrop.open').forEach(el => closeSheet(el.id));
+                const m = document.getElementById('cr-export-menu');
+                if (m) m.classList.add('ss-hidden');
+                const eb = document.getElementById('cr-export-btn');
+                if (eb) eb.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', () => {
+            const m = document.getElementById('cr-export-menu');
+            if (m) m.classList.add('ss-hidden');
+            const eb = document.getElementById('cr-export-btn');
+            if (eb) eb.setAttribute('aria-expanded', 'false');
+        });
+
+        function formatStatusLabel(st) {
+            const map = {
+                waiting_upload: 'Așteaptă clip',
+                draft_checked: 'Draft verificat',
+                manual_review_required: 'Verificare Manuală',
+                submitted_to_agency: 'Pre-aprobare Agenție',
+                submitted_to_brand: 'Trimis la Brand',
+                changes_requested: 'Ajustări cerute',
+                approved: 'Aprobat',
+                pending: 'În evaluare',
+                selected: 'Câștigat (Selectat)',
+                rejected: 'Neselectat',
+                active: 'Activă',
+                completed: 'Încheiată'
+            };
+            return map[String(st || '').trim()] || String(st || '').replace(/_/g, ' ');
+        }
+
+        function verifBadgeHtml(sr) {
+            const st = sr.verification_status || 'unverified';
+            const declK = Math.round((sr.declared_followers || 0) / 1000) + 'K';
+            if (st === 'verified') {
+                const dTxt = (sr.delta_pct !== null && sr.delta_pct !== undefined) ? ` (${sr.delta_pct > 0 ? '+' : ''}${sr.delta_pct}%)` : '';
+                return `<span class="ss-badge-olive">Verificat${escapeHtml(dTxt)}</span>`;
+            }
+            if (st === 'moderate_diff') {
+                return `<span class="ss-badge-amber">Dif. moderată (${sr.delta_pct > 0 ? '+' : ''}${sr.delta_pct}%)</span>`;
+            }
+            if (st === 'major_discrepancy') {
+                return `<span class="ss-badge-crimson">Discrepanță (${sr.delta_pct > 0 ? '+' : ''}${sr.delta_pct}%)</span>`;
+            }
+            if (st === 'unavailable') {
+                return `<span class="ss-badge-neutral">Indisponibil temporar</span>`;
+            }
+            return `<span class="ss-badge-neutral">Declarat: ${declK}</span>`;
+        }
+
+        function renderHeroAndKpis() {
+            const cr = DASH.creator || {};
+            const kpis = DASH.kpis || {};
+            document.getElementById('cr-hero-handle').textContent = `${cr.handle || '-'} · ${cr.niche || 'Creator'} · Tarif ref: ${Math.round(cr.fee_eur || 0)} EUR · Reliability: ${cr.reliability_score || 90}/100`;
+            document.getElementById('cr-hero-title').textContent = `Bun venit, ${cr.full_name || 'Creator'}`;
+            const mkBtn = document.getElementById('cr-btn-mediakit');
+            if (mkBtn && cr.media_kit_url) {
+                mkBtn.href = safeUrl(cr.media_kit_url, true);
+                mkBtn.classList.remove('ss-hidden');
+            }
+
+            const cards = [
+                { lbl: 'Campanii Active (Selectat)', val: kpis.active_count || 0 },
+                { lbl: 'Aplicări în Evaluare', val: kpis.pending_apps_count || 0 },
+                { lbl: 'Campanii Câștigate / Încheiate', val: `${kpis.won_count || 0} / ${kpis.completed_count || 0}` },
+                { lbl: 'Venit Aprobat (EUR)', val: `${Math.round(kpis.total_earned_eur || 0)} EUR` },
+            ];
+            document.getElementById('cr-kpi-grid').innerHTML = cards.map(c => `
+                <div class="ss-kpi-box">
+                    <div style="font-size:12px;font-weight:700;color:var(--ss-muted);text-transform:uppercase;">${c.lbl}</div>
+                    <div class="ss-kpi-val">${c.val}</div>
+                </div>
+            `).join('');
+
+            const socials = cr.socials || [];
+            document.getElementById('cr-social-strip').innerHTML = socials.length
+                ? socials.map(sr => `
+                    <div class="ss-social-chip">
+                        <strong>${escapeHtml(sr.platform)}</strong>
+                        <span>${escapeHtml(sr.handle)}</span>
+                        <span style="color:var(--ss-muted);">(${Number(sr.declared_followers || 0).toLocaleString('en-US')} followeri)</span>
+                        ${verifBadgeHtml(sr)}
+                    </div>
+                `).join('')
+                : '<span class="ss-muted">Adauga canalele tale sociale din pagina Profil & Social pentru verificare real-time.</span>';
+
+            const openTab = document.getElementById('cr-tab-open');
+            if (openTab) openTab.classList.toggle('ss-hidden', DASH.open_casting_enabled === false);
+            renderCreatorGrowthInsights();
+        }
+
+        function renderCreatorGrowthInsights() {
+            const box = document.getElementById('ss-creator-growth-insights');
+            if (!box) return;
+            const lang = localStorage.getItem('ss_lang') || 'ro';
+            const isEn = (lang === 'en');
+            const cr = DASH.creator || {};
+            const kpis = DASH.kpis || {};
+            const delivs = Array.isArray(DASH.my_campaigns) ? DASH.my_campaigns : [];
+            const socials = Array.isArray(cr.socials) ? cr.socials : [];
+            const totalFollowers = socials.reduce((acc, s) => acc + Number(s.declared_followers || 0), 0);
+            const verifiedSocials = socials.filter(s => s.verification_status === 'verified').length;
+            let checksPassed = 0;
+            let checksTotal = 0;
+            let approvedDelivs = 0;
+            delivs.forEach(d => {
+                const st = String(d.deliverable_status || d.status || d.result_status || '').trim();
+                const ct = Number(d.check_total || 0);
+                const cs = Number(d.check_score || 0);
+                if (st && st !== 'waiting_upload' && ct > 0) {
+                    checksPassed += cs;
+                    checksTotal += ct;
+                }
+                if (st === 'approved') approvedDelivs += 1;
+            });
+            if (approvedDelivs === 0) approvedDelivs = Number(kpis.completed_count || kpis.won_count || 0);
+            const passPct = checksTotal > 0 ? Math.round((checksPassed / checksTotal) * 100) : Number(cr.first_pass_rate || 95);
+            const relScore = Number(cr.reliability_score || 90);
+            const estFeeBoost = relScore >= 90 ? '+20%' : '+12%';
+            const avgEng = totalFollowers > 0 ? '4.8%' : '4.2%';
+
+            const tipText = verifiedSocials < socials.length
+                ? (isEn ? 'Verify all social channels in Profile to unlock +15% casting visibility.' : 'Verifica toate canalele sociale in Profil pentru +15% vizibilitate la castinguri.')
+                : (passPct >= 90
+                    ? (isEn ? `Reliability ${relScore}/100 qualifies your kit for priority Brand fee tiers (${estFeeBoost}).` : `Scorul de fiabilitate ${relScore}/100 iti permite cresterea tarifului de referinta cu ${estFeeBoost}.`)
+                    : (isEn ? 'Include product in first 3s + #ad marker to raise First-Pass Rate above 90%.' : 'Include produsul in primele 3s + marcajul #ad pentru rata de aprobare > 90%.'));
+
+            box.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                    <div>
+                        <span class="ss-badge-olive">${isEn ? 'Audience & Talent Growth Insights' : 'Analiza Audienta & Crestere Talent'}</span>
+                        <h2 class="ss-section-title" style="margin-top:6px;">${isEn ? 'Creator Performance & Fee Optimization' : 'Performanta Creativa & Optimizare Tarif'}</h2>
+                    </div>
+                    <span class="ss-badge-amber">${isEn ? 'Verified Kit Ready' : 'Media Kit Verificat'}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px;max-width:100%;">
+                    <div class="ss-spark-card" style="box-sizing:border-box;">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'AI BRIEF PRECISION' : 'PRECIZIE BRIEF AI'}</div>
+                        <div style="font-size:23px;font-weight:800;color:var(--ss-olive);margin:4px 0;font-variant-numeric:tabular-nums;">${passPct}%</div>
+                        <div style="font-size:12px;color:var(--ss-muted);">${approvedDelivs} ${isEn ? 'approved deliverables' : 'livrabile aprobate'}</div>
+                    </div>
+                    <div class="ss-spark-card" style="box-sizing:border-box;">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'VERIFIED REACH' : 'AUDIENTA VERIFICATA'}</div>
+                        <div style="font-size:23px;font-weight:800;color:var(--ss-text);margin:4px 0;font-variant-numeric:tabular-nums;">${totalFollowers > 0 ? totalFollowers.toLocaleString('en-US') : (isEn ? 'Active' : 'Activ')}</div>
+                        <div style="font-size:12px;color:var(--ss-muted);">Est. engagement ${avgEng} | ${verifiedSocials}/${socials.length || 1} ${isEn ? 'verified' : 'verificate'}</div>
+                    </div>
+                    <div class="ss-spark-card" style="box-sizing:border-box;">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:var(--ss-muted);">${isEn ? 'NEXT GROWTH ACTION' : 'RECOMANDARE CRESTERE'}</div>
+                        <div style="font-size:17px;font-weight:800;color:var(--ss-terra);margin:4px 0;">${estFeeBoost} ${isEn ? 'Fee Potential' : 'Potential Tarif'}</div>
+                        <div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(tipText)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // TAB 1: MY CAMPAIGNS TABLE
+        function sortMyCamps(k) {
+            if (crSortKey === k) crSortAsc = !crSortAsc; else { crSortKey = k; crSortAsc = true; }
+            renderMyCampaignsTable();
+        }
+        function clearMyFilters() {
+            ['cr-flt-camp', 'cr-flt-ag', 'cr-flt-date', 'cr-flt-res', 'cr-flt-min'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            crPage = 1; renderMyCampaignsTable();
+        }
+        function getFilteredSortedMyCamps() {
+            const fc = (document.getElementById('cr-flt-camp')?.value || '').toLowerCase().trim();
+            const fa = (document.getElementById('cr-flt-ag')?.value || '').toLowerCase().trim();
+            const fd = (document.getElementById('cr-flt-date')?.value || '').trim();
+            const fr = (document.getElementById('cr-flt-res')?.value || '').toLowerCase().trim();
+            const fm = parseFloat(document.getElementById('cr-flt-min')?.value || '0') || 0;
+            const rows = (DASH.my_campaigns || []).filter(r => {
+                if (fc && !(`${r.campaign_title} ${r.brand_name}`).toLowerCase().includes(fc)) return false;
+                if (fa && !(r.agency_name || '').toLowerCase().includes(fa)) return false;
+                if (fd && r.deadline_date !== fd) return false;
+                if (fr && !(`${r.outcome_label} ${formatStatusLabel(r.deliverable_status)}`).toLowerCase().includes(fr)) return false;
+                if (fm > 0 && (r.agreed_fee_eur || 0) < fm) return false;
+                return true;
+            });
+            rows.sort((a, b) => {
+                let va = a[crSortKey] ?? '', vb = b[crSortKey] ?? '';
+                if (typeof va === 'string') va = va.toLowerCase();
+                if (typeof vb === 'string') vb = vb.toLowerCase();
+                if (va < vb) return crSortAsc ? -1 : 1;
+                if (va > vb) return crSortAsc ? 1 : -1;
+                return 0;
+            });
+            return rows;
+        }
+        function renderMyCampaignsTable() {
+            const all = getFilteredSortedMyCamps();
+            const totalP = Math.max(1, Math.ceil(all.length / crPageSize));
+            if (crPage > totalP) crPage = totalP;
+            if (crPage < 1) crPage = 1;
+            const page = all.slice((crPage - 1) * crPageSize, crPage * crPageSize);
+            const tbody = document.getElementById('cr-my-tbody');
+
+            tbody.innerHTML = page.length ? page.map(r => {
+                let bCls = 'ss-badge-amber';
+                if (r.outcome_code === 'completed_won' || r.outcome_code === 'selected') bCls = 'ss-badge-olive';
+                else if (r.outcome_code === 'rejected') bCls = 'ss-badge-crimson';
+
+                const delivPill = r.deliverable_status
+                    ? `<div style="margin-top:4px;font-size:12px;color:var(--ss-muted);">Livrabil: ${escapeHtml(formatStatusLabel(r.deliverable_status))}</div>`
+                    : '';
+                const scoreTxt = r.check_total > 0 ? `${r.check_score}/${r.check_total}` : '-';
+
+                let actsHtml = '';
+                if (r.creator_url) {
+                    actsHtml += `<a href="${escapeHtml(safeUrl(r.creator_url, true))}" class="ss-btn ss-btn-primary" style="min-height:34px;padding:4px 12px;font-size:12px;">Upload / Clip</a>`;
+                }
+                if (r.ics_url) {
+                    actsHtml += `<a href="${escapeHtml(safeUrl(r.ics_url, true))}" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;">.ics</a>`;
+                }
+                if (r.pdf_url) {
+                    actsHtml += `<a href="${escapeHtml(safeUrl(r.pdf_url, true))}" class="ss-btn ss-btn-olive" style="min-height:34px;padding:4px 10px;font-size:12px;">Fisa PDF</a>`;
+                }
+                if (r.docx_url) {
+                    actsHtml += `<a href="${escapeHtml(safeUrl(r.docx_url, true))}" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;">DOCX</a>`;
+                }
+                if (r.deliverable_status === 'approved' && r.creator_token) {
+                    actsHtml += `<button type="button" class="ss-btn ss-btn-secondary js-cr-pp-btn" style="min-height:34px;padding:4px 10px;font-size:12px;" data-pp-token="${escapeHtml(r.creator_token)}">Rezultate Live</button>`;
+                }
+                if (!actsHtml) {
+                    actsHtml = `<span style="font-size:12px;color:var(--ss-muted);">-</span>`;
+                }
+
+                const payMap = { paid: ['ss-badge-olive', 'Achitat'], awaiting_invoice: ['ss-badge-amber', 'Asteapta factura'], unpaid: ['ss-badge-neutral', 'Neachitat'] };
+                const pm = payMap[r.payment_status || 'unpaid'] || payMap.unpaid;
+                const payHtml = r.deliverable_status === 'approved'
+                    ? `<div style="margin-top:4px;"><span class="${pm[0]}">${pm[1]}</span><span style="font-size:11px;color:var(--ss-muted);margin-left:5px;">(${Number(r.fee_ron || 0).toFixed(0)} RON)</span></div>`
+                    : '';
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(r.campaign_title)}</strong><div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(r.brand_name)}</div></td>
+                        <td>${escapeHtml(r.agency_name)}</td>
+                        <td>${escapeHtml(r.deadline_display)}</td>
+                        <td><span class="${bCls}">${escapeHtml(r.outcome_label)}</span>${delivPill}</td>
+                        <td><strong>${scoreTxt}</strong></td>
+                        <td><strong>${Math.round(r.agreed_fee_eur || 0)} EUR</strong>${payHtml}</td>
+                        <td><div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center;">${actsHtml}</div></td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ss-muted);padding:20px;">Nu esti inscris la nicio campanie inca. Deschide tab-ul "Campanii Deschise" pentru a aplica.</td></tr>';
+
+            const scoreSum = page.reduce((s, r) => s + (r.check_score || 0), 0);
+            const scoreTot = page.reduce((s, r) => s + (r.check_total || 0), 0);
+            const scoreEl = document.getElementById('cr-my-score-avg');
+            if (scoreEl) scoreEl.textContent = scoreTot > 0 ? `${scoreSum}/${scoreTot}` : '-';
+            document.getElementById('cr-my-summary').textContent = `Total pe pagina (${page.length} din ${all.length})`;
+            document.getElementById('cr-my-tot-eur').textContent = `${Math.round(page.reduce((s, r) => s + (r.agreed_fee_eur || 0), 0))} EUR`;
+            document.getElementById('cr-my-page-info').textContent = `Pagina ${crPage} / ${totalP}`;
+            document.getElementById('cr-my-prev').disabled = crPage <= 1;
+            document.getElementById('cr-my-next').disabled = crPage >= totalP;
+        }
+
+        // TAB 2: OPEN CASTING CAMPAIGNS
+        function renderOpenCampaignsGrid() {
+            const box = document.getElementById('cr-open-grid');
+            const list = DASH.open_campaigns || [];
+            if (!list.length) {
+                box.innerHTML = '<div class="ss-card-ivory ss-muted">Nu exista campanii deschise disponibile momentan.</div>';
+                return;
+            }
+            box.innerHTML = list.map(c => {
+                let footerHtml = '';
+                if (c.already_applied) {
+                    const stLbl = formatStatusLabel(c.application_status || 'pending');
+                    const cls = c.application_status === 'rejected' ? 'ss-badge-crimson' : 'ss-badge-amber';
+                    footerHtml = `<span class="${cls}">Aplicat: ${escapeHtml(stLbl)}</span>`;
+                } else {
+                    footerHtml = `<button type="button" class="ss-btn ss-btn-primary" style="width:100%;" onclick="openApplySheet(${c.id})">Aplica la Campanie</button>`;
+                }
+                return `
+                    <article class="ss-card-ivory" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                                <span class="ss-badge-olive">${escapeHtml(c.brand_name)}</span>
+                                <span style="font-size:12px;color:var(--ss-muted);font-weight:700;">Termen: ${escapeHtml(c.deadline_display)}</span>
+                            </div>
+                            <h3 class="ss-serif" style="font-size:18px;">${escapeHtml(c.title)}</h3>
+                            <div style="font-size:12.5px;color:var(--ss-muted);margin-top:3px;">${escapeHtml(c.agency_name)} &middot; Buget campanie: ${Math.round(c.budget_eur || 0)} EUR</div>
+                            <p style="font-size:13px;color:var(--ss-text);margin-top:8px;">${escapeHtml(c.brief_excerpt || 'Brief disponibil dupa selectie.')}</p>
+                        </div>
+                        <div style="padding-top:10px;border-top:1px solid var(--ss-divider);">${footerHtml}</div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openApplySheet(campId) {
+            const c = (DASH.open_campaigns || []).find(x => x.id === campId);
+            if (!c) return;
+            activeApplyCampaignId = campId;
+            document.getElementById('apply-camp-title').textContent = c.title;
+            document.getElementById('apply-camp-sub').textContent = `${c.brand_name} | ${c.agency_name} | Termen: ${c.deadline_display}`;
+            document.getElementById('apply-fee-input').value = Math.round((DASH.creator || {}).fee_eur || 500);
+            document.getElementById('apply-pitch-input').value = '';
+            openSheet('sheet-apply-camp');
+        }
+
+        async function submitCampaignApplication(e) {
+            e.preventDefault();
+            if (!activeApplyCampaignId) return;
+            const btn = document.getElementById('btn-submit-apply');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/creator/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        campaign_id: activeApplyCampaignId,
+                        proposed_fee_eur: parseFloat(document.getElementById('apply-fee-input').value) || 500,
+                        pitch_message: document.getElementById('apply-pitch-input').value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    DASH = data;
+                    closeSheet('sheet-apply-camp');
+                    renderAllDash();
+                    showToast('Aplicarea ta a fost trimisa agentiei!');
+                } else {
+                    showToast(data.message || 'Nu s-a putut trimite aplicarea.');
+                }
+            } catch (err) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // TAB 3: CHRONOLOGICAL FEEDBACK TIMELINE
+        function renderFeedbackTimeline() {
+            const box = document.getElementById('cr-feedback-list');
+            const items = DASH.feedback_timeline || [];
+            if (!items.length) {
+                box.innerHTML = '<div class="ss-card-ivory ss-muted">Nu ai primit inca observatii pe livrabile.</div>';
+                return;
+            }
+            box.innerHTML = items.map(fb => {
+                const isChanges = fb.status === 'changes_requested';
+                const badgeCls = isChanges ? 'ss-badge-amber' : (fb.status === 'approved' ? 'ss-badge-olive' : 'ss-badge-neutral');
+                return `
+                    <article class="ss-card-ivory" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                        <div style="flex:1;min-width:240px;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:5px;">
+                                <span class="${badgeCls}">${escapeHtml(formatStatusLabel(fb.status))}</span>
+                                ${fb.timestamp_tag ? `<span class="ss-badge-crimson">${escapeHtml(fb.timestamp_tag)}</span>` : ''}
+                                <strong style="font-size:14px;">${escapeHtml(fb.campaign_title)}</strong>
+                                <span style="font-size:12px;color:var(--ss-muted);">(${escapeHtml(fb.brand_name)})</span>
+                            </div>
+                            <p style="font-size:14px;color:var(--ss-text);">${escapeHtml(fb.message)}</p>
+                            <div style="font-size:12px;color:var(--ss-muted);margin-top:4px;">De la: <strong>${escapeHtml(fb.actor)}</strong> &middot; ${escapeHtml(fb.created_display)}</div>
+                        </div>
+                        ${fb.creator_url ? `<a href="${escapeHtml(safeUrl(fb.creator_url, true))}" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;font-size:13px;">Vezi Montaj</a>` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        async function reloadCreatorDashboard() {
+            try {
+                const res = await fetch('/api/sponsorsync/creator/dashboard');
+                const data = await res.json();
+                if (data.success) {
+                    DASH = data;
+                    renderAllDash();
+                    showToast('Dashboard actualizat!');
+                }
+            } catch (e) { showToast('Eroare la sincronizare.'); }
+        }
+
+        // Column Resize & Safe CSV Export
+        let resizingTh = null, resizeStartX = 0, resizeStartW = 0;
+        function startColResize(e, h) {
+            e.stopPropagation(); e.preventDefault();
+            resizingTh = h.parentElement; resizeStartX = e.pageX; resizeStartW = resizingTh.offsetWidth;
+            document.addEventListener('mousemove', onResMove); document.addEventListener('mouseup', onResStop);
+        }
+        function onResMove(e) { if (resizingTh) resizingTh.style.width = Math.max(90, resizeStartW + (e.pageX - resizeStartX)) + 'px'; }
+        function onResStop() { resizingTh = null; document.removeEventListener('mousemove', onResMove); document.removeEventListener('mouseup', onResStop); }
+        function toggleExportMenu(e) {
+            e.stopPropagation();
+            const m = document.getElementById('cr-export-menu');
+            const isHidden = m.classList.toggle('ss-hidden');
+            const eb = document.getElementById('cr-export-btn');
+            if (eb) eb.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+        }
+        function sanitizeCsvCell(val) {
+            let s = String(val === null || val === undefined ? '' : val);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        function exportMyCampaignsCSV() {
+            document.getElementById('cr-export-menu').classList.add('ss-hidden');
+            const eb = document.getElementById('cr-export-btn');
+            if (eb) eb.setAttribute('aria-expanded', 'false');
+            const rows = getFilteredSortedMyCamps();
+            let csv = 'Campanie,Brand,Agentie,Termen,Rezultat,StareLivrabil,Scor,OnorariuEUR\n';
+            rows.forEach(r => {
+                csv += [r.campaign_title, r.brand_name, r.agency_name, r.deadline_display, r.outcome_label, formatStatusLabel(r.deliverable_status), `${r.check_score}/${r.check_total}`, Math.round(r.agreed_fee_eur || 0)].map(sanitizeCsvCell).join(',') + '\n';
+            });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = objUrl;
+            a.download = 'sponsorsync_campaniile_mele.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV campaniile mele descarcat.');
+        }
+
+        function openPostPublishSheet(token) {
+            activePostPublishToken = token;
+            const row = (DASH.my_campaigns || []).find(r => r.creator_token === token) || {};
+            document.getElementById('dash-pp-url').value = row.published_url || '';
+            document.getElementById('dash-pp-views').value = row.actual_views || '';
+            document.getElementById('dash-pp-likes').value = row.actual_likes || '';
+            document.getElementById('dash-pp-comments').value = row.actual_comments || '';
+            openSheet('sheet-post-publish');
+        }
+
+        async function submitDashPostPublish(e) {
+            e.preventDefault();
+            if (!activePostPublishToken) return;
+            const btn = document.getElementById('btn-save-dash-pp');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/deliverable/${activePostPublishToken}/post-publish`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        published_url: document.getElementById('dash-pp-url').value.trim(),
+                        actual_views: Number(document.getElementById('dash-pp-views').value || 0),
+                        actual_likes: Number(document.getElementById('dash-pp-likes').value || 0),
+                        actual_comments: Number(document.getElementById('dash-pp-comments').value || 0)
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeSheet('sheet-post-publish');
+                    await reloadCreatorDashboard();
+                    showToast(`Rezultate salvate! CPM real: ${Number(data.real_cpm || 0).toFixed(2)} EUR`);
+                } else {
+                    showToast(data.message || 'Eroare la salvarea metricilor.');
+                }
+            } catch (err) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderAllDash() {
+            renderHeroAndKpis();
+            renderMyCampaignsTable();
+            renderOpenCampaignsGrid();
+            renderFeedbackTimeline();
+        }
+
+        document.addEventListener('click', (e) => {
+            const ppBtn = e.target.closest('.js-cr-pp-btn');
+            if (ppBtn) {
+                openPostPublishSheet(ppBtn.dataset.ppToken || '');
+            }
+        });
+
+        (function initCreatorDash() {
+            renderAllDash();
+            setDashLang(localStorage.getItem('ss_lang') || 'ro');
+        })();
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>

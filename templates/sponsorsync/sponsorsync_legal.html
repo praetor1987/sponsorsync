@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <title>SponsorSync Studio - Legal, Confidențialitate &amp; GDPR</title>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+        @layer reset { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-border: #8C7E70;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-terra: #B5441C;
+            }
+            body {
+                background: var(--ss-bg);
+                color: var(--ss-text);
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                line-height: 1.65;
+            }
+        }
+        @layer components {
+            .ss-wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 64px; }
+            .ss-card { background: var(--ss-card); border: 1.5px solid var(--ss-border); border-radius: 22px; padding: 24px; margin-bottom: 18px; }
+            .ss-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 9999px; border: 1.5px solid var(--ss-border); background: #FFFFFF; color: var(--ss-text); text-decoration: none; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+            .ss-btn-primary { background: var(--ss-terra); border-color: var(--ss-terra); color: #FFFFFF; }
+            .ss-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(31, 26, 23, 0.52); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
+            .ss-backdrop.open { display: flex; }
+            @media (min-width: 768px) { .ss-backdrop { align-items: center; padding: 20px; } }
+            .ss-sheet { width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(31, 26, 23, 0.2); }
+            @media (min-width: 768px) { .ss-sheet { border-radius: 24px; } }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row" style="max-width:860px;">
+            <a href="/sponsorsync" class="ss-brand">
+                <span class="ss-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-neutral ss-brand-role-pill" data-ss-hdr-i18n="roleLegal">Legal &amp; GDPR</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limba">
+                    <button type="button" id="lg-ro" class="ss-flag-btn active" data-flag="ro" onclick="setLegalLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="lg-en" class="ss-flag-btn" data-flag="en" onclick="setLegalLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigare Legal">
+                <a href="/sponsorsync" class="ss-tab-btn" data-ss-hdr-i18n="navStudio">Panou Studio</a>
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="legal-burger-btn" class="ss-burger-btn" aria-expanded="false" aria-controls="sheet-legal-menu" aria-label="Deschide meniul" onclick="toggleLegalMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-wrap">
+
+        <section class="ss-card">
+            <h1 data-lg="title" style="font-size:28px;margin-bottom:10px;">Termeni Comerciali, Confidențialitate &amp; DPA (GDPR)</h1>
+            <p data-lg="subtitle" style="color:var(--ss-muted);font-size:14.5px;">Cadru operațional pentru procesarea livrabilelor media, a datelor creatorilor și a aprobărilor digitale de brand.</p>
+        </section>
+
+        <section class="ss-card">
+            <h2 data-lg="h1" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">1. Operator &amp; Date Legale</h2>
+            <p><strong>SponsorSync Studio S.R.L.</strong> &middot; CUI: <strong>RO49821034</strong> &middot; Nr. Reg. Com.: <strong>J40/10420/2026</strong> <em data-lg="demoTag" style="color:var(--ss-amber);font-style:normal;font-weight:700;">(Date Demo Fictive)</em><br><span data-lg="p1Addr">Sediu: București, Sector 1, România &middot; Email conformitate: studio@sponsorsync.ro &middot; Tel: +40 720 000 303</span></p>
+        </section>
+
+        <section class="ss-card">
+            <h2 data-lg="h2" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">2. Prelucrarea Datelor &amp; Drepturile GDPR (Art. 15, 17, 20)</h2>
+            <p data-lg="p2">Utilizatorii autentificați pot descărca oricând arhivele complete ale datelor personale în format JSON structurat sau pot solicita anonimizarea contului direct din pagina Profil &amp; Securitate, păstrând intacte exclusiv înregistrările contabile și anexele aprobate legal.</p>
+        </section>
+
+        <section class="ss-card">
+            <h2 data-lg="h3" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">3. Retenție Media &amp; Izolare Tenant</h2>
+            <p data-lg="p3">Montajele video draft sunt protejate criptografic cu amprentă SHA-256 și șterse automat după expirarea ferestrei de retenție de 72h, păstrând dovezile de audit și cadrele martor în izolare strictă pe fiecare agenție.</p>
+        </section>
+
+        <section class="ss-card">
+            <h2 data-lg="h4" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">4. Ediție Hackstage 2026, EU AI Act (Reg. UE 2024/1689) &amp; Date Fictive</h2>
+            <p data-lg="p4">Ediția oficială Hackstage 2026 are loc în perioada 12-13 Decembrie 2026, București. Pre-verificarea automată a livrabilelor este asistată AI (Google Gemini / Fallback Local) cu etichetare transparentă conform Regulamentului (UE) 2024/1689 (EU AI Act), fără deepfake și utilizând exclusiv date demo fictive (Art. 9.5 GDPR).</p>
+        </section>
+
+        <section class="ss-card" id="legal-ai-oss-section">
+            <h2 data-lg="h5" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">5. Transparență AI &amp; Librării Open-Source (Art. 5.5)</h2>
+            <p data-lg="p5">Platforma utilizează exclusiv stiva Open-Source declarată: Flask (BSD-3-Clause), psycopg2 (LGPL), ReportLab (BSD), python-docx (MIT), qrcode (BSD), Pillow (HPND), Playwright (Apache-2.0) și openpyxl (MIT), plus tipografie zero-CDN găzduită local (Space Grotesk, Inter, JetBrains Mono — SIL OFL) și DejaVu Sans local pentru rapoarte PDF. Analiza AI multimodal este realizată prin Google Gemini cu motor Fallback Local deterministic, asistent coding AI folosit exclusiv ca unealtă suport sub supervizarea echipei și seturi de date demo 100% fictive.</p>
+        </section>
+
+        <section class="ss-card" id="legal-ip-buyout-section">
+            <h2 data-lg="h6" style="font-size:18px;margin-bottom:8px;color:var(--ss-terra);">6. Delimitare IP &amp; Opțiune Buy-Out 12 Luni (Art. 8.4)</h2>
+            <p data-lg="p6">Codul original dezvoltat în cadrul hackathonului pentru SponsorSync Studio (eligibil pentru opțiunea exclusivă a organizatorului pe 12 luni de preluare IP la 1.000 EUR brut/proiect, conform Art. 8.4) este delimitat strict de librăriile open-source terțe, fonturile SIL OFL, SDK-urile publice și uneltele pre-existente declarate separat în THIRD_PARTY_NOTICES.md și AI_AND_OSS_DISCLOSURE.md.</p>
+        </section>
+        <footer style="margin-top:14px;text-align:center;font-size:12.5px;color:var(--ss-muted);">
+            <span>&copy; 2026 SponsorSync Studio</span> &middot;
+            <a href="/sponsorsync" style="color:var(--ss-text);font-weight:700;text-decoration:none;" data-ss-hdr-i18n="navStudio">Panou Studio</a> &middot;
+            <a href="/sponsorsync/despre" style="color:var(--ss-text);font-weight:700;text-decoration:none;" data-ss-hdr-i18n="navAbout">Despre</a>
+        </footer>
+    </main>
+
+    <div id="sheet-legal-menu" class="ss-backdrop" onclick="if(event.target===this)toggleLegalMenu(false)">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">SponsorSync</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="/sponsorsync" class="ss-btn ss-btn-primary" data-ss-hdr-i18n="navStudio">Panou Studio</a>
+                <a href="/sponsorsync/despre" class="ss-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="setLegalLang('ro');toggleLegalMenu(false)"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="setLegalLang('en');toggleLegalMenu(false)"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+    <script>
+        const LEGAL_DICT = {
+            ro: {
+                title: "Termeni Comerciali, Confidențialitate & DPA (GDPR)",
+                subtitle: "Cadru operațional pentru procesarea livrabilelor media, a datelor creatorilor și a aprobărilor digitale de brand.",
+                h1: "1. Operator & Date Legale",
+                demoTag: "(Date Demo Fictive)",
+                p1Addr: "Sediu: București, Sector 1, România · Email conformitate: studio@sponsorsync.ro · Tel: +40 720 000 303",
+                h2: "2. Prelucrarea Datelor & Drepturile GDPR (Art. 15, 17, 20)",
+                p2: "Utilizatorii autentificați pot descărca oricând arhivele complete ale datelor personale în format JSON structurat sau pot solicita anonimizarea contului direct din pagina Profil & Securitate, păstrând intacte exclusiv înregistrările contabile și anexele aprobate legal.",
+                h3: "3. Retenție Media & Izolare Tenant",
+                p3: "Montajele video draft sunt protejate criptografic cu amprentă SHA-256 și șterse automat după expirarea ferestrei de retenție de 72h, păstrând dovezile de audit și cadrele martor în izolare strictă pe fiecare agenție.",
+                h4: "4. Ediție Hackstage 2026, EU AI Act (Reg. UE 2024/1689) & Date Fictive",
+                p4: "Ediția oficială Hackstage 2026 are loc în perioada 12-13 Decembrie 2026, București. Pre-verificarea automată a livrabilelor este asistată AI (Google Gemini / Fallback Local) cu etichetare transparentă conform Regulamentului (UE) 2024/1689 (EU AI Act), fără deepfake și utilizând exclusiv date demo fictive (Art. 9.5 GDPR).",
+                h5: "5. Transparență AI & Librării Open-Source (Art. 5.5)",
+                p5: "Platforma utilizează exclusiv stiva Open-Source declarată: Flask (BSD-3-Clause), psycopg2 (LGPL), ReportLab (BSD), python-docx (MIT), qrcode (BSD), Pillow (HPND), Playwright (Apache-2.0) și openpyxl (MIT), plus tipografie zero-CDN găzduită local (Space Grotesk, Inter, JetBrains Mono — SIL OFL) și DejaVu Sans local pentru rapoarte PDF. Analiza AI multimodal este realizată prin Google Gemini cu motor Fallback Local deterministic, asistent coding AI folosit exclusiv ca unealtă suport sub supervizarea echipei și seturi de date demo 100% fictive.",
+                h6: "6. Delimitare IP & Opțiune Buy-Out 12 Luni (Art. 8.4)",
+                p6: "Codul original dezvoltat în cadrul hackathonului pentru SponsorSync Studio (eligibil pentru opțiunea exclusivă a organizatorului pe 12 luni de preluare IP la 1.000 EUR brut/proiect, conform Art. 8.4) este delimitat strict de librăriile open-source terțe, fonturile SIL OFL, SDK-urile publice și uneltele pre-existente declarate separat în THIRD_PARTY_NOTICES.md și AI_AND_OSS_DISCLOSURE.md."
+            },
+            en: {
+                title: "Terms of Service, Privacy Policy & GDPR DPA",
+                subtitle: "Operational governance for creator deliverable verification, brand sign-off records, and multi-tenant isolation.",
+                h1: "1. Data Controller & Legal Entity",
+                demoTag: "(Fictional Demo Data)",
+                p1Addr: "Headquarters: Bucharest, Sector 1, Romania | Compliance email: studio@sponsorsync.ro | Phone: +40 720 000 303",
+                h2: "2. Data Processing & GDPR Rights (Art. 15, 17, 20)",
+                p2: "Authenticated users can export a structured JSON archive of their personal data at any time or trigger account anonymization directly from Profile & Security, while preserving statutory financial audit records.",
+                h3: "3. Media Retention & Tenant Isolation",
+                p3: "Draft video deliverables receive a SHA-256 integrity fingerprint and expire automatically after 72 hours, retaining compliance proofs and keyframes in strict single-tenant agency isolation.",
+                h4: "4. Hackstage 2026 Edition, EU AI Act (Reg. EU 2024/1689) & Fictional Data",
+                p4: "The official Hackstage 2026 event takes place on 12-13 December 2026, Bucharest. Automated deliverable pre-checks use AI assistance (Google Gemini / Local Fallback) transparently labeled under Regulation (EU) 2024/1689 (EU AI Act), with zero deepfakes and strictly fictional demo data (Art. 9.5 GDPR).",
+                h5: "5. AI Transparency & Open-Source Libraries (Art. 5.5)",
+                p5: "This platform runs strictly on a declared Open-Source stack: Flask (BSD-3-Clause), psycopg2 (LGPL), ReportLab (BSD), python-docx (MIT), qrcode (BSD), Pillow (HPND), Playwright (Apache-2.0), and openpyxl (MIT), alongside a zero-CDN system UI font stack and local DejaVu Sans for PDF reports. Multimodal AI compliance checks use Google Gemini with a deterministic Local Fallback Engine, AI coding assistance under human supervision, and 100% fictional demo datasets.",
+                h6: "6. IP Delimitation & 12-Month Buy-Out Option (Art. 8.4)",
+                p6: "Original hackathon source code written for SponsorSync Studio (subject to the organizer 12-month exclusive IP buy-out option at 1.000 EUR gross/project per Art. 8.4) is strictly separated from third-party open-source packages, SIL OFL fonts, public SDKs, and separately declared pre-existing tooling in THIRD_PARTY_NOTICES.md and AI_AND_OSS_DISCLOSURE.md."
+            }
+        };
+        function toggleLegalMenu(force) {
+            const bd = document.getElementById('sheet-legal-menu');
+            const btn = document.getElementById('legal-burger-btn');
+            if (!bd) return;
+            const next = (typeof force === 'boolean') ? force : !bd.classList.contains('open');
+            bd.classList.toggle('open', next);
+            if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        }
+        function setLegalLang(lang) {
+            const l = (lang === 'en') ? 'en' : 'ro';
+            localStorage.setItem('ss_lang', l);
+            document.getElementById('lg-ro').classList.toggle('active', l === 'ro');
+            document.getElementById('lg-en').classList.toggle('active', l === 'en');
+            const dict = LEGAL_DICT[l];
+            document.querySelectorAll('[data-lg]').forEach(el => {
+                const k = el.getAttribute('data-lg');
+                if (dict[k]) el.textContent = dict[k];
+            });
+            if (window.SponsorSyncCore) window.SponsorSyncCore.syncHtmlLang(l);
+            if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
+        }
+        setLegalLang(localStorage.getItem('ss_lang') || 'ro');
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "SponsorSync Studio",
+  "short_name": "SponsorSync",
+  "description": "Brand Partnerships & Deliverable Compliance Studio",
+  "start_url": "/sponsorsync",
+  "scope": "/sponsorsync",
+  "display": "standalone",
+  "background_color": "#06070D",
+  "theme_color": "#06070D",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/images/sponsorsync_favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

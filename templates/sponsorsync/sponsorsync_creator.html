@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Creator Deliverable</title>
+    <meta property="og:site_name" content="SponsorSync Studio">
+    <meta property="og:title" content="SponsorSync Studio - Creator Deliverable">
+    <meta property="og:description" content="Încarcă și verifică videoclipul campaniei înainte de trimiterea la brand.">
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    {% set raw_accent = (deliverable.agency_accent_hex if deliverable else '') | string | trim %}
+    {% set ns_acc = namespace(ok=(raw_accent | length == 7 and raw_accent.startswith('#'))) %}
+    {% if ns_acc.ok %}
+        {% for ch in raw_accent[1:] %}
+            {% if ch not in '0123456789abcdefABCDEF' %}{% set ns_acc.ok = false %}{% endif %}
+        {% endfor %}
+    {% endif %}
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        }
+
+        @layer base {
+            :root {
+                /* WCAG 2.1 AA / AAA Verified Warm Editorial Palette */
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FDFBF7;
+                --ss-sand: #EFE8DC;
+                --ss-divider: #DED4C6;
+                --ss-border: #8C7E70;       /* 3.85:1 vs #FAF6F0 - SC 1.4.11 AA */
+                --ss-text: #1F1A17;         /* 15.6:1 AAA */
+                --ss-muted: #5C5148;        /* 7.10:1 AAA */
+                --ss-terra: {{ raw_accent if ns_acc.ok else '#B5441C' }};
+                --ss-terra-dark: #963614;
+                --ss-terra-soft: #FFF5F0;
+                --ss-olive: #245C33;        /* 7.80:1 with #FFFFFF AAA */
+                --ss-olive-soft: #EEF7F0;
+                --ss-amber: #8A4B08;        /* 6.22:1 on #FEF3C7 AA */
+                --ss-amber-soft: #FEF3C7;
+                --ss-crimson: #9E1C1C;      /* 7.40:1 with #FFFFFF AAA */
+                --ss-crimson-soft: #FEF2F2;
+            }
+            html { scroll-behavior: smooth; }
+            body {
+                background: var(--ss-bg);
+                color: var(--ss-text);
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-size: 15px;
+                line-height: 1.55;
+                min-height: 100vh;
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        @layer components {
+            /* Top Header & Mobile Floating Sandwich Bar (Rule 8.1) */
+            /* Unified 2-row header rules live in sponsorsync_core.css */
+
+            /* Main Shell & Desktop Split-View (Cap. 1.4) */
+            .ss-shell {
+                max-width: 1120px;
+                margin: 18px auto 0;
+                padding: 0 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+            .ss-split {
+                display: grid;
+                grid-template-columns: 360px 1fr;
+                gap: 20px;
+                align-items: start;
+            }
+            @media (max-width: 880px) {
+                .ss-split { grid-template-columns: 1fr; }
+            }
+
+            .ss-card {
+                background: var(--ss-card);
+                border: 1px solid var(--ss-border);
+                border-radius: 22px;
+                padding: 22px 20px;
+                box-shadow: 0 10px 28px rgba(31, 26, 23, 0.04);
+            }
+            .ss-card-ivory {
+                background: var(--ss-ivory);
+                border: 1px solid var(--ss-border);
+                border-radius: 18px;
+                padding: 16px;
+            }
+            .ss-title {
+                font-family: 'Fraunces', Georgia, serif;
+                font-size: 22px;
+                font-weight: 700;
+                line-height: 1.25;
+            }
+            .ss-h2 {
+                font-family: 'Fraunces', Georgia, serif;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            .ss-muted { color: var(--ss-muted); font-size: 14px; }
+
+            /* Calm Top State Banner (#044) */
+            .ss-state-banner {
+                border-radius: 18px;
+                padding: 14px 18px;
+                border: 1.5px solid var(--ss-border);
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .ss-state-waiting { background: var(--ss-ivory); border-color: var(--ss-border); }
+            .ss-state-draft { background: var(--ss-terra-soft); border-color: var(--ss-terra); }
+            .ss-state-submitted { background: var(--ss-amber-soft); border-color: var(--ss-amber); }
+            .ss-state-changes { background: var(--ss-crimson-soft); border-color: var(--ss-crimson); }
+            .ss-state-approved { background: var(--ss-olive-soft); border-color: var(--ss-olive); }
+
+            /* Tactile Pills & 48px Touch Targets (#002) */
+            .ss-pill-olive {
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 4px 11px; border-radius: 9999px;
+                background: var(--ss-olive-soft); color: var(--ss-olive);
+                border: 1px solid var(--ss-olive); font-size: 12px; font-weight: 700;
+            }
+            .ss-pill-amber {
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 4px 11px; border-radius: 9999px;
+                background: var(--ss-amber-soft); color: var(--ss-amber);
+                border: 1px solid var(--ss-amber); font-size: 12px; font-weight: 700;
+            }
+            .ss-pill-terra {
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 4px 11px; border-radius: 9999px;
+                background: var(--ss-terra-soft); color: var(--ss-terra);
+                border: 1px solid var(--ss-terra); font-size: 12px; font-weight: 700;
+            }
+            .ss-pill-crimson {
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 4px 11px; border-radius: 9999px;
+                background: var(--ss-crimson-soft); color: var(--ss-crimson);
+                border: 1px solid var(--ss-crimson); font-size: 12px; font-weight: 700;
+            }
+
+            .ss-btn {
+                min-height: 48px;
+                padding: 12px 20px;
+                border-radius: 9999px;
+                font-size: 15px;
+                font-weight: 700;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                text-decoration: none;
+                transition: transform 0.12s ease, background 0.16s ease;
+            }
+            .ss-btn:active { transform: scale(0.97); }
+            .ss-btn:disabled { opacity: 0.72; cursor: not-allowed; }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
+            .ss-btn-primary:hover { background: var(--ss-terra-dark); }
+            .ss-btn-olive { background: var(--ss-olive); color: #FFFFFF; border: 1px solid var(--ss-olive); }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1.5px solid var(--ss-border); }
+            .ss-btn-secondary:hover { background: var(--ss-sand); }
+
+            /* Floating Hint Inputs (Rule 3.9 & #007 16px iOS no-zoom) */
+            .ss-field { position: relative; }
+            .ss-input, .ss-textarea {
+                width: 100%;
+                min-height: 52px;
+                padding: 16px 14px 12px;
+                font-size: 16px;
+                font-family: inherit;
+                color: var(--ss-text);
+                background: var(--ss-card);
+                border: 1.5px solid var(--ss-border);
+                border-radius: 15px;
+                outline: none;
+            }
+            .ss-textarea { min-height: 98px; resize: vertical; line-height: 1.5; }
+            .ss-input:focus, .ss-textarea:focus {
+                border-color: var(--ss-terra);
+                box-shadow: 0 0 0 3px rgba(181, 68, 28, 0.14);
+            }
+            .ss-float-lbl {
+                position: absolute;
+                left: 12px;
+                top: 16px;
+                padding: 0 5px;
+                font-size: 15px;
+                color: var(--ss-muted);
+                pointer-events: none;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: calc(100% - 24px);
+                transition: all 0.15s ease;
+            }
+            .ss-input:focus + .ss-float-lbl,
+            .ss-input:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-textarea:focus + .ss-float-lbl,
+            .ss-textarea:not(:placeholder-shown) + .ss-float-lbl {
+                top: -8px;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--ss-terra);
+                background: var(--ss-card);
+            }
+
+            /* 9:16 Vertical Player + TikTok / Reels Safe-Zone Overlay (#011) */
+            .ss-player-frame {
+                position: relative;
+                width: 100%;
+                max-width: 340px;
+                margin: 0 auto;
+                aspect-ratio: 9 / 16;
+                background: #14110F;
+                border-radius: 22px;
+                overflow: hidden;
+                border: 2px solid var(--ss-border);
+                box-shadow: 0 16px 36px rgba(31, 26, 23, 0.16);
+            }
+            .ss-player-frame video {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+                background: #14110F;
+            }
+            .ss-safezone-overlay {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 8;
+            }
+            .ss-sz-top {
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 11%;
+                background: rgba(31, 26, 23, 0.72);
+                border-bottom: 1.5px dashed rgba(255, 255, 255, 0.90);
+                color: #FFFFFF;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+                font-size: 10px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                letter-spacing: 0.04em;
+            }
+            .ss-sz-right {
+                position: absolute;
+                top: 24%;
+                right: 0;
+                bottom: 22%;
+                width: 18%;
+                background: rgba(31, 26, 23, 0.72);
+                border-left: 1.5px dashed rgba(255, 255, 255, 0.90);
+                color: #FFFFFF;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+                font-size: 10px;
+                font-weight: 700;
+                writing-mode: vertical-rl;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .ss-sz-bottom {
+                position: absolute;
+                left: 0; right: 0; bottom: 0;
+                height: 22%;
+                background: rgba(31, 26, 23, 0.72);
+                border-top: 1.5px dashed rgba(255, 255, 255, 0.90);
+                color: #FFFFFF;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+                font-size: 11px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 6px;
+            }
+
+            /* Pre-Filming Manual Checklist (#047) & Verification Result Cards */
+            .ss-guide-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 11px;
+                padding: 12px 14px;
+                border-radius: 15px;
+                background: var(--ss-ivory);
+                border: 1px solid var(--ss-divider);
+                min-height: 48px;
+                cursor: pointer;
+                margin-bottom: 8px;
+            }
+            .ss-guide-item input[type="checkbox"] {
+                width: 22px;
+                height: 22px;
+                margin-top: 2px;
+                accent-color: var(--ss-olive);
+                flex-shrink: 0;
+            }
+
+            .ss-check-row {
+                padding: 14px 16px;
+                border-radius: 16px;
+                border: 1px solid var(--ss-border);
+                background: var(--ss-card);
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+            .ss-check-row.failed {
+                background: var(--ss-amber-soft);
+                border-color: var(--ss-amber);
+            }
+            .ss-ts-btn {
+                min-height: 48px;
+                min-width: 68px;
+                padding: 6px 14px;
+                border-radius: 9999px;
+                border: 1.5px solid var(--ss-terra);
+                background: var(--ss-terra-soft);
+                color: var(--ss-terra);
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* XHR Upload Progress & Warm Sand Skeleton (#022, #006) */
+            .ss-progress-track {
+                width: 100%;
+                height: 12px;
+                border-radius: 9999px;
+                background: var(--ss-sand);
+                overflow: hidden;
+                border: 1px solid var(--ss-border);
+            }
+            .ss-progress-fill {
+                height: 100%;
+                width: 0%;
+                background: var(--ss-terra);
+                transition: width 0.18s ease;
+            }
+            .ss-skeleton {
+                height: 58px;
+                border-radius: 15px;
+                background: linear-gradient(90deg, #EFE8DC 25%, #FAF6F0 50%, #EFE8DC 75%);
+                background-size: 200% 100%;
+                animation: ssSandPulse 1.4s infinite linear;
+                border: 1px solid var(--ss-divider);
+                margin-top: 8px;
+            }
+            @keyframes ssSandPulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+            /* Glassmorphism Tooltip (Rule 6) */
+            .ss-tip-wrap { position: relative; display: inline-flex; align-items: center; }
+            .ss-tip-btn {
+                width: 24px; height: 24px; border-radius: 9999px;
+                border: 1px solid var(--ss-border); background: var(--ss-ivory);
+                color: var(--ss-muted); font-size: 12px; font-weight: 700;
+                cursor: pointer; margin-left: 6px;
+            }
+            .ss-tooltip {
+                display: none;
+                position: absolute;
+                bottom: calc(100% + 8px);
+                right: 0;
+                width: 240px;
+                padding: 10px 12px;
+                border-radius: 14px;
+                border: 1.5px solid #FFFFFF;
+                background: radial-gradient(circle at center, rgba(255,255,255,0.94) 0%, rgba(250,246,240,0.98) 100%);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                box-shadow: 0 12px 26px rgba(31, 26, 23, 0.16);
+                color: var(--ss-text);
+                font-size: 12px;
+                z-index: 60;
+            }
+            .ss-tip-wrap:hover .ss-tooltip,
+            .ss-tip-wrap:focus-within .ss-tooltip { display: block; }
+
+            /* Sticky Mobile Bottom Action Bar (#001 Safe-Area) */
+            .ss-bottom-bar {
+                position: fixed;
+                left: 0; right: 0; bottom: 0;
+                z-index: 35;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-top: 1.5px solid var(--ss-border);
+                padding: 11px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -10px 28px rgba(31, 26, 23, 0.08);
+            }
+            .ss-bottom-inner {
+                max-width: 1120px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            /* Bottom Sheet & Toast (#005) */
+            .ss-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 80;
+                background: rgba(31, 26, 23, 0.50);
+                backdrop-filter: blur(5px);
+                align-items: flex-end;
+                justify-content: center;
+                padding: 14px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet {
+                width: 100%;
+                max-width: 460px;
+                background: var(--ss-card);
+                border: 1.5px solid var(--ss-border);
+                border-radius: 24px;
+                padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+            }
+            .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
+
+            .ss-toast {
+                position: fixed;
+                top: 76px; right: 20px; left: auto;
+                max-width: 420px;
+                margin: 0;
+                z-index: 100;
+                padding: 13px 18px;
+                border-radius: 16px;
+                background: var(--ss-text);
+                color: #FFFFFF;
+                font-size: 14px;
+                font-weight: 600;
+                text-align: center;
+                opacity: 0;
+                transform: translateY(-10px);
+                pointer-events: none;
+                transition: all 0.2s ease;
+            }
+            .ss-toast.show { opacity: 1; transform: translateY(0); }
+            @media (max-width: 760px) {
+                .ss-toast {
+                    top: auto;
+                    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+                    left: 14px;
+                    right: 14px;
+                    margin: 0 auto;
+                }
+            }
+        }
+
+        @layer utilities {
+            .ss-hidden { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header & Mobile Hamburger Menu -->
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row" style="max-width:1120px;">
+            <div class="ss-brand">
+                <span class="ss-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 36 36" fill="none"><path d="M13.5 11.2L24.2 18L13.5 24.8V11.2Z" fill="currentColor"/><path d="M25.8 11.2C27.8 13.1 29 15.4 29 18C29 23.1 24.9 27.2 19.6 27.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10.2 24.8C8.2 22.9 7 20.6 7 18C7 12.9 11.1 8.8 16.4 8.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync{% if deliverable.agency_name %} <span class="ss-brand-agency-sub">&middot; {{ deliverable.agency_name }}</span>{% endif %}</span>
+                    <span class="ss-badge-neutral ss-brand-role-pill" id="hdr-creator-handle">{{ deliverable.creator_handle }}</span>
+                </span>
+            </div>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limba">
+                    <button type="button" id="lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="setCreatorLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="lang-en" class="ss-flag-btn" data-flag="en" onclick="setCreatorLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Optiuni pagina creator">
+                {% if current_user and current_user.role == 'creator' %}
+                <a href="/sponsorsync/creator-dashboard" class="ss-tab-btn">&larr; Dashboard Creator</a>
+                {% endif %}
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-i18n="aboutLink">Despre Studio</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button"
+                        id="burger-btn"
+                        class="ss-burger-btn"
+                        aria-expanded="false"
+                        aria-controls="sheet-mobile-menu"
+                        aria-label="Deschide meniul"
+                        onclick="toggleCreatorMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-shell">
+        <!-- Hidden File Input (.mp4 / .mov <= 25 MB) -->
+        <input type="file" id="creator-video-input" accept="video/mp4,video/quicktime,.mp4,.mov" class="ss-hidden" onchange="onCreatorVideoSelected(this)">
+
+        <!-- Visual 4-Step Consecutive Progress Stepper -->
+        <div class="ss-stepper-bar" id="creator-stepper-bar" style="margin-bottom:0;">
+            <div class="ss-step-node is-active" id="cr-node-1" onclick="nudgeCreatorToCurrentStep(1)">
+                <span class="ss-step-node-num" id="cr-node-1-num">1</span>
+                <div class="ss-step-node-meta">
+                    <span class="ss-step-node-kicker" id="cr-node-1-kicker">Activ acum</span>
+                    <span class="ss-step-node-title" data-i18n="crStep1">Pasul 1: Upload Clip</span>
+                </div>
+            </div>
+            <div class="ss-step-node is-locked" id="cr-node-2" onclick="nudgeCreatorToCurrentStep(2)">
+                <span class="ss-step-node-num" id="cr-node-2-num">2</span>
+                <div class="ss-step-node-meta">
+                    <span class="ss-step-node-kicker" id="cr-node-2-kicker">Blocat</span>
+                    <span class="ss-step-node-title" data-i18n="crStep2">Pasul 2: Verificare &amp; Safe-Zone</span>
+                </div>
+            </div>
+            <div class="ss-step-node is-locked" id="cr-node-3" onclick="nudgeCreatorToCurrentStep(3)">
+                <span class="ss-step-node-num" id="cr-node-3-num">3</span>
+                <div class="ss-step-node-meta">
+                    <span class="ss-step-node-kicker" id="cr-node-3-kicker">Blocat</span>
+                    <span class="ss-step-node-title" data-i18n="crStep3">Pasul 3: Trimite la Brand</span>
+                </div>
+            </div>
+            <div class="ss-step-node is-locked" id="cr-node-4" onclick="nudgeCreatorToCurrentStep(4)">
+                <span class="ss-step-node-num" id="cr-node-4-num">4</span>
+                <div class="ss-step-node-meta">
+                    <span class="ss-step-node-kicker" id="cr-node-4-kicker">Blocat</span>
+                    <span class="ss-step-node-title" data-i18n="crStep4">Pasul 4: Aprobare &amp; PDF</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calm Progressive Status Banner (#044) & Deadline Countdown (#045) -->
+        <section id="state-banner" class="ss-state-banner ss-state-waiting">
+            <div>
+                <div id="state-banner-badge" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ss-muted);">PASUL 1 DIN 4</div>
+                <strong id="state-banner-title" style="font-size:16px;display:block;margin-top:2px;">Pregătit pentru încărcarea clipului draft</strong>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <span class="ss-pill-olive">{{ "%.0f"|format(deliverable.agreed_fee_eur) }} EUR</span>
+                <span id="countdown-pill" class="ss-pill-amber">Termen: {{ deliverable.deadline_display }}</span>
+                <a href="/api/sponsorsync/deliverable/{{ deliverable.creator_token }}/calendar.ics" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:4px 12px;font-size:12px;">+ Calendar (.ics)</a>
+            </div>
+        </section>
+
+        <!-- Campaign Context Header Card -->
+        <section class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                {% set fmt_labels = {'tiktok_9_16': 'TikTok / Reels 9:16', 'ig_reel': 'Instagram Reel 9:16', 'yt_short': 'YouTube Short 9:16', 'ig_story': 'Instagram Story 9:16'} %}
+                <span class="ss-pill-terra">{{ deliverable.brand_name }} &middot; {{ fmt_labels.get(deliverable.deliverable_format, deliverable.deliverable_format|replace('_', ' ')|title) }}</span>
+                <span id="version-progress-pill" class="ss-pill-olive ss-hidden"></span>
+            </div>
+            <h1 class="ss-title" style="margin-top:8px;">{{ deliverable.campaign_title }}</h1>
+            {% if deliverable.brief_raw_text %}
+            <p class="ss-muted" style="margin-top:6px;">{{ deliverable.brief_raw_text }}</p>
+            {% endif %}
+        </section>
+
+        <!-- Brand Adjustment Feedback Alert (Visible in State 3 changes_requested - #051) -->
+        <section id="brand-feedback-card" class="ss-card ss-hidden" style="background:var(--ss-crimson-soft);border-color:var(--ss-crimson);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="ss-pill-crimson" data-i18n="fbBadge">Notă de ajustare de la Brand</span>
+                <button type="button" id="fb-jump-btn" class="ss-ts-btn ss-hidden" onclick="jumpToFeedbackTimestamp()"></button>
+            </div>
+            <p id="brand-feedback-text" style="font-weight:700;font-size:15px;margin-top:10px;color:var(--ss-text);"></p>
+            <p class="ss-muted" style="margin-top:6px;" data-i18n="fbHint">Încarcă mai jos versiunea revizuită · cerințele vor fi reverificate pe loc.</p>
+        </section>
+
+        <!-- Upload Progress & Warm Sand Skeleton Card (#022, #006) -->
+        <section id="upload-progress-card" class="ss-card ss-hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <strong id="upload-stage-lbl">Se încarcă videoclipul...</strong>
+                <span id="upload-pct-lbl" style="font-weight:700;color:var(--ss-terra);">0%</span>
+            </div>
+            <div class="ss-progress-track">
+                <div id="upload-progress-bar" class="ss-progress-fill"></div>
+            </div>
+            <p id="upload-meta-lbl" class="ss-muted" style="margin-top:8px;font-size:13px;">Pregătire conexiune...</p>
+            <div class="ss-skeleton"></div>
+            <div class="ss-skeleton"></div>
+        </section>
+
+        <!-- Client Pre-Flight Orientation Warning (#016) -->
+        <div id="orientation-warning" class="ss-card-ivory ss-hidden" style="background:var(--ss-amber-soft);border-color:var(--ss-amber);color:var(--ss-amber);font-weight:600;font-size:14px;"></div>
+
+        <!-- ================================================================= -->
+        <!-- STATE 1: WAITING UPLOAD - PRE-FILMING CHECKLIST (#047)            -->
+        <!-- ================================================================= -->
+        <section id="panel-state-1" class="ss-card">
+            <h2 class="ss-h2" data-i18n="s1ChecklistTitle">Ghid rapid înainte de filmare (bifabil)</h2>
+            <p class="ss-muted" style="margin:4px 0 14px;" data-i18n="s1ChecklistSub">Bifează punctele pe măsură ce pregătești cadrul, apoi încarcă draftul (.mp4 sau .mov, max 25 MB).</p>
+
+            <div style="margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:700;color:var(--ss-olive);text-transform:uppercase;margin-bottom:6px;" data-i18n="visHdr">1. De arătat clar în cadru</div>
+                {% for r in deliverable.rules_visual %}
+                <label class="ss-guide-item">
+                    <input type="checkbox">
+                    <span>{{ r }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:700;color:var(--ss-terra);text-transform:uppercase;margin-bottom:6px;" data-i18n="audHdr">2. De rostit natural în audio</div>
+                {% for r in deliverable.rules_audio %}
+                <label class="ss-guide-item">
+                    <input type="checkbox">
+                    <span>{{ r }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            {% if deliverable.rules_forbidden %}
+            <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ss-crimson);text-transform:uppercase;margin-bottom:8px;" data-i18n="forbHdr">3. Branduri concurente de evitat în cadru</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    {% for f in deliverable.rules_forbidden %}
+                    <span class="ss-pill-crimson">Fără {{ f }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- STATES 2, 3: SPLIT-VIEW PLAYER + VERIFICATION (GATED BY STEP 1)   -->
+        <!-- ================================================================= -->
+        <section id="creator-step2-gate" class="ss-card ss-step-gate-wrap is-locked" style="padding:18px;" onclick="if(this.classList.contains('is-locked')) nudgeCreatorToCurrentStep(2)">
+            <div class="ss-step-lock-banner">
+                <div>
+                    <span class="ss-step-lock-pill">Pasul 2 Blocat</span>
+                    <span id="cr-step2-warn-txt">Parcurge mai întâi Pasul 1 (încarcă videoclipul draft .mp4 sau .mov) pentru a debloca playerul 9:16, Safe-Zone TikTok și lista de verificare.</span>
+                </div>
+                <button type="button" class="ss-step-lock-jump" onclick="event.stopPropagation();triggerCreatorFilePicker()">Încarcă clipul (Pasul 1)</button>
+            </div>
+
+            <div id="panel-player-split" class="ss-split ss-step-gate-body">
+                <!-- Left: Midnight Prism Cinema 9:16 Player + Safe-Zone + Interactive Scrubber -->
+                <div class="ss-cinema-stage" style="padding:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;gap:7px;">
+                            <span style="width:8px;height:8px;border-radius:9999px;background:#818CF8;box-shadow:0 0 8px rgba(129,140,248,0.85);flex-shrink:0;"></span>
+                            <strong class="ss-cinema-title" style="font-size:13.5px;" data-i18n="playerTitle">Previzualizare 9:16</strong>
+                        </div>
+                        <div style="display:inline-flex;align-items:center;">
+                            <button type="button" id="btn-safezone" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="toggleSafeZone()">
+                                Safe-Zone TikTok: OFF
+                            </button>
+                            <span class="ss-tip-wrap">
+                                <button type="button" class="ss-tip-btn" aria-label="Explicație Safe-Zone">?</button>
+                                <span class="ss-tooltip" role="tooltip">Afișează zonele acoperite de butoanele și descrierea din TikTok / Reels pentru a păstra produsul vizibil. Apasă Escape pentru închidere.</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="ss-player-frame">
+                        <video id="creator-video-player" controls playsinline preload="metadata"></video>
+                        <div id="safezone-layer" class="ss-safezone-overlay ss-hidden">
+                            <div class="ss-sz-top">INTERFAȚĂ SUPERIOARĂ</div>
+                            <div class="ss-sz-right">BUTOANE SOCIAL</div>
+                            <div class="ss-sz-bottom">ZONĂ TEXT &amp; DESCRIERE TIKTOK / REELS</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Cinema Timeline Scrubber -->
+                    <div id="creator-cinema-scrubber" class="ss-scrubber-box ss-hidden">
+                        <div class="ss-scrubber-hdr">
+                            <span id="creator-scrub-time">00:00 / 00:00</span>
+                            <span style="color:#A5B4FC;font-weight:700;letter-spacing:0.06em;">AI TIMELINE</span>
+                        </div>
+                        <div class="ss-scrubber-track" id="creator-scrub-track" onclick="scrubCreatorVideoByClick(event)">
+                            <div class="ss-scrubber-fill" id="creator-scrub-fill"></div>
+                            <div id="creator-scrub-pins"></div>
+                        </div>
+                        <div class="ss-scrubber-chips" id="creator-scrub-chips"></div>
+                    </div>
+
+                    <div id="replace-video-wrap" style="margin-top:12px;text-align:center;">
+                        <button type="button" class="ss-btn ss-btn-secondary" style="width:100%;" onclick="triggerCreatorFilePicker()">
+                            <span data-i18n="btnReplaceClip">Înlocuiește clipul cu o versiune nouă</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Checklist Results & State 3 Waiting Card -->
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                    <!-- State 3 Waiting on Brand Card -->
+                    <section id="panel-state-3-wait" class="ss-card ss-hidden" style="background:var(--ss-ivory);">
+                        <span class="ss-pill-amber" data-i18n="s3Badge">Trimis spre vizionare</span>
+                        <h2 class="ss-h2" style="margin-top:8px;" data-i18n="s3Title">Livrabilul este la Brand pentru aprobare</h2>
+                        <p class="ss-muted" style="margin-top:4px;" data-i18n="s3Sub">Pagina se actualizează automat imediat ce sponsorul semnează recepția sau lasă o notă.</p>
+                    </section>
+
+                    <!-- Verification Checklist Card -->
+                    <section class="ss-card-ivory">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+                            <h2 class="ss-h2" data-i18n="resultsTitle">Verificare imagine, sunet și descriere</h2>
+                            <span id="score-summary-badge" class="ss-pill-olive">0/0</span>
+                        </div>
+                        <div id="check-results-list"></div>
+                        <div id="creator-eu-ai-act-notice" data-i18n="euAiActNotice" style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:12px;color:var(--ss-muted);">Verificare asistată AI (Gemini / Motor Fallback Local) · Conținut analizat automat conform Regulamentului (UE) 2024/1689 (EU AI Act). Decizia finală aparține operatorului uman.</div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <!-- Caption & Optional Creator Note Card (Active in States 1, 2, changes_requested) -->
+        <section id="caption-editor-card" class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+                <div>
+                    <h2 class="ss-h2" data-i18n="capTitle">Descrierea postării &amp; marcaj publicitar</h2>
+                    <p class="ss-muted" style="font-size:13px;">
+                        {% if deliverable.require_ad_disclosure %}Include #ad / #publicitate{% endif %}
+                        {% if deliverable.promo_code %} &middot; Cod obligatoriu: <strong>{{ deliverable.promo_code }}</strong>{% endif %}
+                    </p>
+                </div>
+                <button type="button" id="btn-recheck-caption" class="ss-btn ss-btn-secondary" style="min-height:42px;padding:8px 15px;font-size:13px;" onclick="recheckCaptionOnly()">
+                    <span data-i18n="btnRecheckCap">Reverifică doar descrierea (0.2s)</span>
+                </button>
+            </div>
+
+            <div class="ss-card-ivory" style="margin-bottom:14px;padding:12px 14px;">
+                <label for="creator-rights-antideepfake" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ss-text);font-weight:600;line-height:1.45;">
+                    <input type="checkbox" id="creator-rights-antideepfake" name="accept_rights_antideepfake" value="1" required style="width:20px;height:20px;min-width:20px;margin-top:2px;accent-color:var(--ss-terra);">
+                    <span data-i18n="lblRightsConsent">Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).</span>
+                </label>
+                <p id="creator-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin:8px 0 0 30px;font-size:12px;color:var(--ss-muted);">Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5).</p>
+            </div>
+
+            <div class="ss-field">
+                <textarea id="creator-caption-input" class="ss-textarea" placeholder=" ">{{ deliverable.caption_text }}</textarea>
+                <label for="creator-caption-input" class="ss-float-lbl" data-i18n="lblCaption">Text descriere TikTok / Instagram + hashtag-uri</label>
+            </div>
+
+            <div id="creator-note-wrap" class="ss-field ss-hidden" style="margin-top:14px;">
+                <input type="text" id="creator-note-input" class="ss-input" placeholder=" " value="{{ deliverable.creator_note }}">
+                <label for="creator-note-input" class="ss-float-lbl" data-i18n="lblCreatorNote">Notă opțională pentru Brand (ex: Am filmat în lumină naturală la scenă)</label>
+            </div>
+        </section>
+
+        <!-- Timestamped Deliverable Chat (#017) -->
+        <section id="creator-chat-card" class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <h2 class="ss-h2">Conversație cu Agenția &amp; Brandul [MM:SS]</h2>
+                <span id="creator-chat-ts-pill" class="ss-pill-terra ss-hidden"></span>
+            </div>
+            <div id="creator-chat-list" style="display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;margin-bottom:12px;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 12px;font-size:12px;" onclick="attachCreatorChatTs()">+ Secunda curentă</button>
+                <input type="text" id="creator-chat-input" class="ss-input" style="flex:1;min-width:180px;min-height:40px;padding:8px 12px;" placeholder="Răspunde cu un mesaj sau reper video..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendCreatorChatMessage();}">
+                <button type="button" id="btn-send-creator-chat" class="ss-btn ss-btn-primary" style="min-height:40px;padding:8px 16px;" onclick="sendCreatorChatMessage()">Trimite</button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- STEP 4: APPROVED CELEBRATION & DOCUMENTS (VISIBLE GREYED-OUT)     -->
+        <!-- ================================================================= -->
+        <section id="panel-state-4" class="ss-card ss-step-gate-wrap is-locked" onclick="if(this.classList.contains('is-locked')) nudgeCreatorToCurrentStep(4)">
+            <div class="ss-step-lock-banner">
+                <div>
+                    <span class="ss-step-lock-pill">Pasul 4 Blocat</span>
+                    <span id="cr-step4-warn-txt">Parcurge mai întâi Pașii 1-3 (încarcă clipul, verifică cerințele și trimite la Brand), apoi așteaptă semnarea aprobării de către Sponsor pentru a debloca Fișa PDF și Anexa DOCX.</span>
+                </div>
+            </div>
+
+            <div class="ss-step-gate-body">
+                <span class="ss-pill-olive" data-i18n="s4Badge">Recepție Aprobată &amp; Înghețată</span>
+                <h2 class="ss-h2" style="margin-top:8px;color:var(--ss-olive);" data-i18n="s4Title">Clipul tău a fost aprobat de Brand!</h2>
+                <p id="s4-signed-meta" class="ss-muted" style="margin-top:4px;">Disponibil imediat după aprobarea digitală 1-click a Sponsorului.</p>
+
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+                    <button type="button" class="ss-btn ss-btn-olive" style="flex:1;" onclick="copyApprovedCaption()">
+                        <span data-i18n="btnCopyApproved">Copiază descrierea + hashtag-urile</span>
+                    </button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+                    <a id="s4-pdf-link" href="#" class="ss-btn ss-btn-secondary" style="flex:1;">Fișa PDF (SHA-256)</a>
+                    <a id="s4-docx-link" href="#" class="ss-btn ss-btn-secondary" style="flex:1;">Anexa Campanie (DOCX)</a>
+                </div>
+
+                <!-- Post-Publish Live Tracker (#024) -->
+                <div id="creator-postpublish-box" style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(52,211,153,0.28);">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <strong style="font-size:15px;">Post-Publish Tracker (Link Live &amp; Metrici)</strong>
+                        <span id="pp-cpm-pill" class="ss-pill-olive">CPM real: 0 EUR</span>
+                    </div>
+                    <div class="ss-postpub-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+                        <input type="url" id="pp-url" class="ss-input" placeholder="https://www.tiktok.com/@.../video/..." style="grid-column:1 / -1;">
+                        <input type="number" id="pp-views" class="ss-input" min="0" placeholder="Vizualizări">
+                        <input type="number" id="pp-likes" class="ss-input" min="0" placeholder="Like-uri">
+                        <input type="number" id="pp-comments" class="ss-input" min="0" placeholder="Comentarii">
+                    </div>
+                    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+                        <button type="button" id="btn-save-pp" class="ss-btn ss-btn-primary" onclick="saveCreatorPostPublish()">Salvează Link &amp; Rezultate Live</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Thumb Bar (#001 Safe-Area, #002 48px) -->
+    <div id="creator-bottom-bar" class="ss-bottom-bar">
+        <div class="ss-bottom-inner">
+            <div style="font-size:13px;color:var(--ss-muted);font-weight:600;" id="bottom-hint-text">
+                MP4 / MOV &middot; max 25 MB
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end;">
+                <button type="button" id="btn-primary-upload" class="ss-btn ss-btn-primary" style="min-width:190px;" onclick="triggerCreatorFilePicker()">
+                    <span data-i18n="btnUploadDraft">Încarcă clipul draft</span>
+                </button>
+                <button type="button" id="btn-primary-submit" class="ss-btn ss-btn-olive ss-btn-locked" style="min-width:190px;" onclick="guardCreatorSubmitClick()">
+                    <span data-i18n="btnSendToBrand">Trimite la Brand</span> &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation Bottom Sheet -->
+    <div id="sheet-mobile-menu" class="ss-backdrop" onclick="if(event.target===this)closeCreatorMenu()">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 class="ss-h2" style="margin-bottom:12px;">SponsorSync</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                {% if current_user and current_user.role == 'creator' %}
+                <a href="/sponsorsync/creator-dashboard" class="ss-btn ss-btn-primary">&larr; Dashboard Creator</a>
+                {% endif %}
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary">Despre SponsorSync Studio</a>
+                <a href="/sponsorsync/legal" class="ss-btn ss-btn-secondary">Termeni &amp; GDPR</a>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="setCreatorLang('ro');closeCreatorMenu()"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="setCreatorLang('en');closeCreatorMenu()"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        let DELIV = {{ deliverable | tojson }};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+        const CREATOR_TOKEN = DELIV.creator_token;
+        let currentLang = localStorage.getItem('ss_lang') || 'ro';
+        let safeZoneOn = false;
+        let localObjectUrl = null;
+        let wakeLockSentinel = null;
+        let feedbackJumpSec = null;
+
+        const CREATOR_I18N = {
+            ro: {
+                aboutLink: "Despre Studio",
+                s1ChecklistTitle: "Ghid rapid înainte de filmare (bifabil)",
+                s1ChecklistSub: "Bifează punctele pe măsură ce pregătești cadrul, apoi încarcă draftul (.mp4 sau .mov, max 25 MB).",
+                visHdr: "1. De arătat clar în cadru",
+                audHdr: "2. De rostit natural în audio",
+                forbHdr: "3. Branduri concurente de evitat în cadru",
+                playerTitle: "Previzualizare 9:16",
+                btnReplaceClip: "Înlocuiește clipul cu o versiune nouă",
+                resultsTitle: "Verificare imagine, sunet și descriere",
+                capTitle: "Descrierea postării & marcaj publicitar",
+                btnRecheckCap: "Reverifică doar descrierea (0.2s)",
+                lblCaption: "Text descriere TikTok / Instagram + hashtag-uri",
+                lblCreatorNote: "Notă opțională pentru Brand (ex: Filmat la apus lângă scenă)",
+                btnUploadDraft: "Încarcă clipul draft",
+                btnSendToBrand: "Trimite la Brand",
+                fbBadge: "Notă de ajustare de la Brand",
+                fbHint: "Încarcă versiunea revizuită · cerințele vor fi reverificate pe loc.",
+                s3Badge: "Trimis spre vizionare",
+                s3Title: "Livrabilul este la Brand pentru aprobare",
+                s3Sub: "Pagina se actualizează automat imediat ce sponsorul semnează recepția.",
+                s4Badge: "Recepție Aprobată & Înghețată",
+                s4Title: "Clipul tău a fost aprobat de Brand!",
+                btnCopyApproved: "Copiază descrierea + hashtag-urile",
+                crStep1: "Pasul 1: Upload Clip",
+                crStep2: "Pasul 2: Verificare & Safe-Zone",
+                crStep3: "Pasul 3: Trimite la Brand",
+                crStep4: "Pasul 4: Aprobare & PDF",
+                euAiActNotice: "Verificare asistată AI (Gemini / Motor Fallback Local) · Conținut analizat automat conform Regulamentului (UE) 2024/1689 (EU AI Act). Decizia finală aparține operatorului uman.",
+                lblRightsConsent: "Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).",
+                gdprFictionalNotice: "Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5)."
+            },
+            en: {
+                aboutLink: "About Studio",
+                s1ChecklistTitle: "Quick pre-filming checklist",
+                s1ChecklistSub: "Tick items as you set up your shot, then upload your draft (.mp4 or .mov, max 25 MB).",
+                visHdr: "1. Show clearly on camera",
+                audHdr: "2. Mention naturally in audio",
+                forbHdr: "3. Rival brands to keep out of frame",
+                playerTitle: "9:16 Vertical Preview",
+                btnReplaceClip: "Replace video with a new cut",
+                resultsTitle: "Visual, audio & caption check",
+                capTitle: "Post caption & ad disclosure",
+                btnRecheckCap: "Recheck caption only (0.2s)",
+                lblCaption: "TikTok / Instagram caption + hashtags",
+                lblCreatorNote: "Optional note for Brand (e.g. Shot in warm sunset light)",
+                btnUploadDraft: "Upload draft video",
+                btnSendToBrand: "Send to Brand",
+                fbBadge: "Adjustment requested by Brand",
+                fbHint: "Upload your revised cut below for instant re-verification.",
+                s3Badge: "Submitted for review",
+                s3Title: "Your deliverable is with the Brand",
+                s3Sub: "This screen updates automatically as soon as the sponsor signs off.",
+                s4Badge: "Approved & Locked",
+                s4Title: "Your deliverable was approved!",
+                btnCopyApproved: "Copy approved caption + hashtags",
+                crStep1: "Step 1: Upload Video",
+                crStep2: "Step 2: Check & Safe-Zone",
+                crStep3: "Step 3: Send to Brand",
+                crStep4: "Step 4: Approval & PDF",
+                euAiActNotice: "AI-assisted pre-check (Gemini / Local Fallback Engine) - Content analyzed per Regulation (EU) 2024/1689 (EU AI Act). Final sign-off belongs to a human reviewer.",
+                lblRightsConsent: "I confirm this video is original / I hold full rights and it contains NO unauthorized AI voice or face deepfakes of real individuals (Art. 9.1-9.2).",
+                gdprFictionalNotice: "Demo data is strictly fictional. Do not submit real personal data (PII) into AI analysis (GDPR Art. 9.5)."
+            }
+        };
+
+        function vibrateTap() {
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('ss-toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            vibrateTap();
+            clearTimeout(window._crToast);
+            window._crToast = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        window.showToast = showToast;
+
+        function escapeHtml(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatSec(sec) {
+            const n = Math.max(0, parseInt(sec || 0, 10));
+            const mm = String(Math.floor(n / 60)).padStart(2, '0');
+            const ss = String(n % 60).padStart(2, '0');
+            return `${mm}:${ss}`;
+        }
+
+        function setCreatorLang(lang) {
+            currentLang = (lang === 'en') ? 'en' : 'ro';
+            localStorage.setItem('ss_lang', currentLang);
+            if (window.SponsorSyncCore) window.SponsorSyncCore.syncHtmlLang(currentLang);
+            document.getElementById('lang-ro').classList.toggle('active', currentLang === 'ro');
+            document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+            if (window.SponsorSyncUI && typeof window.SponsorSyncUI.enhanceFlagSwitches === 'function') {
+                window.SponsorSyncUI.enhanceFlagSwitches();
+            }
+            const d = CREATOR_I18N[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (d[k]) el.textContent = d[k];
+            });
+            renderCreatorState();
+            if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
+        }
+
+        function toggleCreatorMenu() {
+            const sheet = document.getElementById('sheet-mobile-menu');
+            const btn = document.getElementById('burger-btn');
+            const open = !sheet.classList.contains('open');
+            sheet.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function closeCreatorMenu() {
+            document.getElementById('sheet-mobile-menu').classList.remove('open');
+            document.getElementById('burger-btn').setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.ss-backdrop.open').forEach(el => {
+                    if (el.id === 'sheet-mobile-menu') closeCreatorMenu();
+                    else el.classList.remove('open');
+                });
+                if (document.activeElement && document.activeElement.closest('.ss-tip-wrap')) {
+                    document.activeElement.blur();
+                }
+            }
+        });
+
+        function renderCountdownPill() {
+            const pill = document.getElementById('countdown-pill');
+            const dl = DELIV.days_left;
+            if (dl === null || dl === undefined) {
+                pill.textContent = (currentLang === 'en' ? 'Deadline: ' : 'Termen: ') + DELIV.deadline_display;
+                return;
+            }
+            if (dl < 0) {
+                pill.className = 'ss-pill-crimson';
+                pill.textContent = currentLang === 'en' ? `Overdue (${Math.abs(dl)}d)` : `Termen depășit (${Math.abs(dl)}z)`;
+            } else if (dl === 0) {
+                pill.className = 'ss-pill-amber';
+                pill.textContent = currentLang === 'en' ? 'Due today!' : 'Termen azi!';
+            } else {
+                pill.className = 'ss-pill-amber';
+                pill.textContent = currentLang === 'en' ? `${dl} days left (${DELIV.deadline_display})` : `Mai sunt ${dl} zile (${DELIV.deadline_display})`;
+            }
+        }
+
+        function renderCreatorState() {
+            renderCountdownPill();
+            const st = DELIV.status || 'waiting_upload';
+            const banner = document.getElementById('state-banner');
+            const bBadge = document.getElementById('state-banner-badge');
+            const bTitle = document.getElementById('state-banner-title');
+
+            const pState1 = document.getElementById('panel-state-1');
+            const pSplit = document.getElementById('panel-player-split');
+            const pState3 = document.getElementById('panel-state-3-wait');
+            const pState4 = document.getElementById('panel-state-4');
+            const capCard = document.getElementById('caption-editor-card');
+            const noteWrap = document.getElementById('creator-note-wrap');
+            const fbCard = document.getElementById('brand-feedback-card');
+            const bottomBar = document.getElementById('creator-bottom-bar');
+            const btnUp = document.getElementById('btn-primary-upload');
+            const btnSub = document.getElementById('btn-primary-submit');
+            const repWrap = document.getElementById('replace-video-wrap');
+
+            // Version Progression Badge (#041: V1: 3/5 -> V2: 5/5)
+            const verPill = document.getElementById('version-progress-pill');
+            if (DELIV.version_number >= 2 && DELIV.previous_score) {
+                verPill.textContent = `V${DELIV.version_number - 1}: ${DELIV.previous_score} -> V${DELIV.version_number}: ${DELIV.check_score}/${DELIV.check_total}`;
+                verPill.classList.remove('ss-hidden');
+            } else if (DELIV.version_number === 1) {
+                verPill.textContent = `Versiunea V1 (${DELIV.check_score}/${DELIV.check_total})`;
+                verPill.classList.remove('ss-hidden');
+            } else {
+                verPill.classList.add('ss-hidden');
+            }
+
+            // Brand Feedback Banner (#051)
+            if (st === 'changes_requested' && DELIV.brand_feedback) {
+                fbCard.classList.remove('ss-hidden');
+                document.getElementById('brand-feedback-text').textContent = DELIV.brand_feedback;
+                const m = DELIV.brand_feedback.match(/\[(?:La|At)\s+(\d{1,2}):(\d{2})\]/i);
+                const jumpBtn = document.getElementById('fb-jump-btn');
+                if (m) {
+                    feedbackJumpSec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+                    jumpBtn.textContent = `Sari la ${m[1].padStart(2,'0')}:${m[2]}`;
+                    jumpBtn.classList.remove('ss-hidden');
+                } else {
+                    jumpBtn.classList.add('ss-hidden');
+                }
+            } else {
+                fbCard.classList.add('ss-hidden');
+            }
+
+            banner.className = 'ss-state-banner';
+            const step2Gate = document.getElementById('creator-step2-gate');
+            const isEn = (currentLang === 'en');
+
+            function setCrNode(num, state, kickerTxt) {
+                const nd = document.getElementById(`cr-node-${num}`);
+                const nm = document.getElementById(`cr-node-${num}-num`);
+                const kk = document.getElementById(`cr-node-${num}-kicker`);
+                nd.className = `ss-step-node is-${state}`;
+                nm.innerHTML = (state === 'done') ? '&#10003;' : String(num);
+                kk.textContent = kickerTxt;
+            }
+
+            if (st === 'waiting_upload') {
+                banner.classList.add('ss-state-waiting');
+                bBadge.textContent = isEn ? 'STEP 1 OF 4 - BRIEF & UPLOAD' : 'PASUL 1 DIN 4 - PREGĂTIRE & UPLOAD';
+                bTitle.textContent = isEn ? 'Ready to upload your vertical draft clip' : 'Pregătit pentru încărcarea clipului draft';
+
+                setCrNode(1, 'active', isEn ? 'Active now' : 'Activ acum');
+                setCrNode(2, 'locked', isEn ? 'Locked (do Step 1)' : 'Blocat (fă Pasul 1)');
+                setCrNode(3, 'locked', isEn ? 'Locked (do Step 2)' : 'Blocat (fă Pasul 2)');
+                setCrNode(4, 'locked', isEn ? 'Locked (Brand sign-off)' : 'Blocat (așteaptă Brand)');
+
+                pState1.classList.remove('ss-hidden');
+                pSplit.classList.remove('ss-hidden');
+                step2Gate.classList.add('is-locked');
+                pState3.classList.add('ss-hidden');
+                pState4.classList.remove('ss-hidden');
+                pState4.classList.add('is-locked');
+                pState4.style.background = '';
+                pState4.style.borderColor = '';
+                capCard.classList.remove('ss-hidden');
+                noteWrap.classList.add('ss-hidden');
+                bottomBar.classList.remove('ss-hidden');
+                btnUp.classList.remove('ss-hidden');
+                btnSub.classList.remove('ss-hidden');
+                btnSub.classList.add('ss-btn-locked');
+                document.getElementById('cr-step2-warn-txt').textContent = isEn
+                    ? 'Complete Step 1 first (upload your .mp4 or .mov draft) to unlock the 9:16 player, Safe-Zone, and rule verification.'
+                    : 'Parcurge mai întâi Pasul 1 (încarcă videoclipul draft .mp4 sau .mov) pentru a debloca playerul 9:16, Safe-Zone TikTok și lista de verificare.';
+                document.getElementById('cr-step4-warn-txt').textContent = isEn
+                    ? 'Complete Steps 1-3 first and wait for Brand 1-click approval to unlock final caption copy and PDF / DOCX downloads.'
+                    : 'Parcurge mai întâi Pașii 1-3 (încarcă clipul, verifică cerințele și trimite la Brand), apoi așteaptă aprobarea Sponsorului pentru a debloca Fișa PDF și Anexa DOCX.';
+                document.getElementById('bottom-hint-text').textContent = isEn ? 'Step 1 Active | Step 3 Locked' : 'Pasul 1 Activ | Pasul 3 Blocat';
+                renderCheckResultsList();
+            } else if (st === 'draft_checked' || st === 'manual_review_required' || st === 'changes_requested') {
+                const isManualRev = (st === 'manual_review_required');
+                banner.classList.add(st === 'changes_requested' ? 'ss-state-changes' : 'ss-state-draft');
+                bBadge.textContent = isManualRev
+                    ? (isEn ? 'STEP 2 & 3 OF 4 - MANUAL REVIEW' : 'PASUL 2 & 3 DIN 4 - VERIFICARE MANUALĂ')
+                    : (isEn ? 'STEP 2 & 3 OF 4 - REVIEW & SEND' : 'PASUL 2 & 3 DIN 4 - VERIFICARE & TRIMITERE');
+                bTitle.textContent = (st === 'changes_requested')
+                    ? (isEn ? 'Brand requested a quick adjustment - upload new cut' : 'Brandul a cerut o ajustare - încarcă versiunea revizuită')
+                    : (isManualRev
+                        ? (isEn ? `${DELIV.check_score} of ${DELIV.check_total} checks passed - manual review advised` : `${DELIV.check_score} din ${DELIV.check_total} verificări trecute - recomandată verificare manuală`)
+                        : (isEn ? `${DELIV.check_score} of ${DELIV.check_total} campaign rules verified` : `${DELIV.check_score} din ${DELIV.check_total} cerințe din brief bifate`));
+
+                pState1.classList.add('ss-hidden');
+                pSplit.classList.remove('ss-hidden');
+                step2Gate.classList.remove('is-locked');
+                pState3.classList.add('ss-hidden');
+                pState4.classList.remove('ss-hidden');
+                pState4.classList.add('is-locked');
+                pState4.style.background = '';
+                pState4.style.borderColor = '';
+                capCard.classList.remove('ss-hidden');
+                noteWrap.classList.remove('ss-hidden');
+                repWrap.classList.remove('ss-hidden');
+                bottomBar.classList.remove('ss-hidden');
+
+                if (st === 'changes_requested') {
+                    setCrNode(1, 'active', isEn ? 'Upload revised cut' : 'Re-încarcă clipul');
+                    setCrNode(2, 'done', isEn ? 'Previous check' : 'Verificat anterior');
+                    setCrNode(3, 'locked', isEn ? 'Locked (upload V2 first)' : 'Blocat (încarcă V2)');
+                    setCrNode(4, 'locked', isEn ? 'Locked' : 'Blocat');
+
+                    btnUp.classList.remove('ss-hidden');
+                    btnSub.classList.remove('ss-hidden');
+                    btnSub.classList.add('ss-btn-locked');
+                    document.getElementById('cr-step4-warn-txt').textContent = isEn
+                        ? 'Upload your revised video cut first, resend to Brand, and wait for Brand sign-off to unlock Step 4.'
+                        : 'Încarcă mai întâi versiunea revizuită a videoclipului, retrimite la Brand și așteaptă semnarea recepției.';
+                    document.getElementById('bottom-hint-text').textContent = isEn ? 'Upload V2 first to unlock Send' : 'Încarcă V2 mai întâi pt. a debloca Trimiterea';
+                } else {
+                    setCrNode(1, 'done', isEn ? 'Completed' : 'Completat');
+                    setCrNode(2, 'done', isEn ? 'Verified' : 'Verificat');
+                    setCrNode(3, 'active', isEn ? 'Active now' : 'Activ acum');
+                    setCrNode(4, 'locked', isEn ? 'Locked (do Step 3)' : 'Blocat (fă Pasul 3)');
+
+                    btnUp.classList.add('ss-hidden');
+                    btnSub.classList.remove('ss-hidden');
+                    btnSub.classList.remove('ss-btn-locked');
+                    document.getElementById('cr-step4-warn-txt').textContent = isEn
+                        ? 'Step 4 Locked: click Send to Brand (Step 3) below and wait for the Sponsor to sign approval.'
+                        : 'Pasul 4 Blocat: apasă mai întâi Trimite la Brand (Pasul 3) și așteaptă semnarea aprobării de către Sponsor.';
+                    document.getElementById('bottom-hint-text').textContent = `V${DELIV.version_number} | Scor ${DELIV.check_score}/${DELIV.check_total}`;
+                }
+                ensurePlayerSourceLoaded();
+                renderCheckResultsList();
+            } else if (st === 'submitted_to_brand' || st === 'submitted_to_agency') {
+                const isAgencyWait = (st === 'submitted_to_agency');
+                banner.classList.add('ss-state-submitted');
+                bBadge.textContent = isAgencyWait
+                    ? (isEn ? 'STEP 3 OF 4 - AGENCY PRE-APPROVAL' : 'PASUL 3 DIN 4 - PRE-APROBARE AGENȚIE')
+                    : (isEn ? 'STEP 3 OF 4 - SENT TO BRAND' : 'PASUL 3 DIN 4 - TRIMIS LA BRAND');
+                bTitle.textContent = isAgencyWait
+                    ? (isEn ? 'Waiting for Agency pre-approval before Brand review' : 'În pre-aprobare la Agenție înaintea trimiterii la Brand')
+                    : (isEn ? 'Waiting for 1-click Brand sign-off' : 'În curs de aprobare la Brand');
+
+                setCrNode(1, 'done', isEn ? 'Completed' : 'Completat');
+                setCrNode(2, 'done', isEn ? 'Completed' : 'Completat');
+                setCrNode(3, 'done', isAgencyWait ? (isEn ? 'At Agency' : 'La Agenție') : (isEn ? 'Sent to Brand' : 'Trimis la Brand'));
+                setCrNode(4, 'locked', isEn ? 'Awaiting Brand sign-off' : 'Așteaptă aprobarea Brandului');
+
+                pState1.classList.add('ss-hidden');
+                pSplit.classList.remove('ss-hidden');
+                step2Gate.classList.remove('is-locked');
+                pState3.classList.remove('ss-hidden');
+                pState4.classList.remove('ss-hidden');
+                pState4.classList.add('is-locked');
+                pState4.style.background = '';
+                pState4.style.borderColor = '';
+                document.getElementById('cr-step4-warn-txt').textContent = isEn
+                    ? 'Steps 1-3 completed! Step 4 unlocks automatically as soon as the Brand signs off on your deliverable.'
+                    : 'Pașii 1-3 sunt parcurși! Pasul 4 se deblochează automat imediat ce Brandul semnează aprobarea livrabilului.';
+                capCard.classList.add('ss-hidden');
+                repWrap.classList.remove('ss-hidden');
+                bottomBar.classList.add('ss-hidden');
+                ensurePlayerSourceLoaded();
+                renderCheckResultsList();
+            } else if (st === 'approved') {
+                banner.classList.add('ss-state-approved');
+                bBadge.textContent = isEn ? 'STEP 4 OF 4 - APPROVED' : 'PASUL 4 DIN 4 - RECEPȚIE APROBATĂ';
+                bTitle.textContent = isEn ? 'Deliverable approved and ready to publish!' : 'Livrabil aprobat oficial - gata de publicare!';
+
+                setCrNode(1, 'done', isEn ? 'Completed' : 'Completat');
+                setCrNode(2, 'done', isEn ? 'Completed' : 'Completat');
+                setCrNode(3, 'done', isEn ? 'Completed' : 'Completat');
+                setCrNode(4, 'done', isEn ? 'Unlocked & Signed!' : 'Deblocat & Semnat!');
+
+                pState1.classList.add('ss-hidden');
+                pSplit.classList.remove('ss-hidden');
+                step2Gate.classList.remove('is-locked');
+                pState3.classList.add('ss-hidden');
+                pState4.classList.remove('ss-hidden');
+                pState4.classList.remove('is-locked');
+                pState4.style.background = 'var(--ss-olive-soft)';
+                pState4.style.borderColor = 'var(--ss-olive)';
+                capCard.classList.add('ss-hidden');
+                repWrap.classList.add('ss-hidden');
+                bottomBar.classList.add('ss-hidden');
+
+                document.getElementById('s4-signed-meta').textContent =
+                    (isEn ? 'Signed by ' : 'Semnat digital de ') +
+                    `${DELIV.approved_by_name || DELIV.brand_name} (${DELIV.approved_by_role || 'Sponsor'}) | ${DELIV.approved_at}`;
+                document.getElementById('s4-pdf-link').href = `/api/sponsorsync/deliverable/${CREATOR_TOKEN}/pdf?lang=${currentLang}`;
+                document.getElementById('s4-docx-link').href = `/api/sponsorsync/deliverable/${CREATOR_TOKEN}/docx?lang=${currentLang}`;
+                const ppUrl = document.getElementById('pp-url');
+                if (ppUrl && !ppUrl.dataset.dirty) {
+                    ppUrl.value = DELIV.published_url || '';
+                    document.getElementById('pp-views').value = DELIV.actual_views || '';
+                    document.getElementById('pp-likes').value = DELIV.actual_likes || '';
+                    document.getElementById('pp-comments').value = DELIV.actual_comments || '';
+                }
+                const cpmEl = document.getElementById('pp-cpm-pill');
+                if (cpmEl) cpmEl.textContent = `CPM real: ${Number(DELIV.real_cpm || 0).toFixed(2)} EUR`;
+                ensurePlayerSourceLoaded();
+                renderCheckResultsList();
+            }
+            renderCreatorChat();
+        }
+
+        function guardCreatorSubmitClick() {
+            const st = DELIV.status || 'waiting_upload';
+            if (st === 'waiting_upload') {
+                const msg = currentLang === 'en'
+                    ? 'Step 3 is locked: complete Step 1 & Step 2 first by uploading your draft video.'
+                    : 'Pasul 3 este blocat: parcurge mai întâi Pasul 1 și Pasul 2 (încarcă videoclipul draft).';
+                if (window.SponsorSyncUI && window.SponsorSyncUI.nudgeLockedStep) {
+                    window.SponsorSyncUI.nudgeLockedStep('panel-state-1', msg, '');
+                } else {
+                    showToast(msg);
+                }
+                return;
+            }
+            if (st === 'changes_requested') {
+                const msg = currentLang === 'en'
+                    ? 'Step 3 is locked: upload your revised video cut first to address the Brand feedback.'
+                    : 'Pasul 3 este blocat: încarcă mai întâi versiunea revizuită a videoclipului cerută de Brand.';
+                if (window.SponsorSyncUI && window.SponsorSyncUI.nudgeLockedStep) {
+                    window.SponsorSyncUI.nudgeLockedStep('brand-feedback-card', msg, '');
+                } else {
+                    showToast(msg);
+                }
+                return;
+            }
+            submitDraftToBrand();
+        }
+
+        function nudgeCreatorToCurrentStep(clickedStep) {
+            const st = DELIV.status || 'waiting_upload';
+            if (clickedStep === 2 && st === 'waiting_upload') {
+                const msg = currentLang === 'en'
+                    ? 'Step 2 is locked: upload your .mp4/.mov draft in Step 1 first.'
+                    : 'Pasul 2 este blocat: încarcă mai întâi videoclipul draft la Pasul 1.';
+                if (window.SponsorSyncUI) window.SponsorSyncUI.nudgeLockedStep('panel-state-1', msg, '');
+                return;
+            }
+            if (clickedStep === 3 && (st === 'waiting_upload' || st === 'changes_requested')) {
+                guardCreatorSubmitClick();
+                return;
+            }
+            if (clickedStep === 4 && st !== 'approved') {
+                const msg = st === 'submitted_to_agency'
+                    ? (currentLang === 'en' ? 'Step 4 unlocks after Agency pre-approval and Brand sign-off.' : 'Pasul 4 se deblochează după pre-aprobarea Agenției și semnarea de către Brand.')
+                    : (st === 'submitted_to_brand'
+                        ? (currentLang === 'en' ? 'Step 4 unlocks automatically once the Brand signs approval.' : 'Pasul 4 se deblochează automat imediat ce Brandul semnează aprobarea.')
+                        : (currentLang === 'en' ? 'Step 4 is locked: complete Steps 1-3 and Brand approval first.' : 'Pasul 4 este blocat: parcurge mai întâi Pașii 1-3 și aprobarea Brandului.'));
+                const target = st === 'waiting_upload' ? 'panel-state-1' : ((st === 'draft_checked' || st === 'manual_review_required') ? 'creator-bottom-bar' : 'panel-state-3-wait');
+                if (window.SponsorSyncUI) window.SponsorSyncUI.nudgeLockedStep(target, msg, '');
+            }
+        }
+
+        function ensurePlayerSourceLoaded() {
+            const v = document.getElementById('creator-video-player');
+            if (localObjectUrl) {
+                if (v.src !== localObjectUrl) v.src = localObjectUrl;
+                return;
+            }
+            if (DELIV.has_video) {
+                const targetSrc = `/api/sponsorsync/video/${CREATOR_TOKEN}?v=${DELIV.version_number}`;
+                if (!v.getAttribute('data-loaded-src') || v.getAttribute('data-loaded-src') !== targetSrc) {
+                    v.src = targetSrc;
+                    if (DELIV.has_keyframe) {
+                        v.poster = `/api/sponsorsync/keyframe/${CREATOR_TOKEN}?v=${DELIV.version_number}`;
+                    }
+                    v.setAttribute('data-loaded-src', targetSrc);
+                }
+            }
+        }
+
+        function renderCheckResultsList() {
+            const box = document.getElementById('check-results-list');
+            const badge = document.getElementById('score-summary-badge');
+            badge.textContent = `${DELIV.check_score}/${DELIV.check_total}`;
+            badge.className = (DELIV.check_score === DELIV.check_total && DELIV.check_total > 0) ? 'ss-pill-olive' : 'ss-pill-amber';
+
+            const items = DELIV.check_results || [];
+            renderCreatorCinemaScrubber(items.filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));
+            if (!items.length) {
+                box.innerHTML = `<p class="ss-muted">Încarcă un clip pentru verificarea automată a cerințelor.</p>`;
+                return;
+            }
+
+            box.innerHTML = items.map(it => {
+                const isAdv = (it.category === 'advisory');
+                const passed = !!it.passed;
+                const ts = parseInt(it.timestamp_sec || 0, 10);
+                const confBadge = (it.confidence === 'review')
+                    ? `<span class="ss-pill-amber">${currentLang === 'en' ? 'Manual check' : 'De verificat manual'}</span>`
+                    : (passed ? `<span class="ss-pill-olive">${currentLang === 'en' ? 'Verified' : 'Bifat'}</span>` : `<span class="ss-pill-crimson">${currentLang === 'en' ? 'Needs attention' : 'De ajustat'}</span>`);
+
+                return `
+                    <div class="ss-check-row ${(!passed && !isAdv) ? 'failed' : ''}">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                                ${confBadge}
+                                <strong style="font-size:14px;">${escapeHtml(it.rule)}</strong>
+                            </div>
+                            ${ts > 0 ? `<button type="button" class="ss-ts-btn" onclick="seekPlayerTo(${ts})">[${formatSec(ts)}]</button>` : ''}
+                        </div>
+                        <p class="ss-muted" style="font-size:13px;">${escapeHtml(it.note)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function seekPlayerTo(sec) {
+            const v = document.getElementById('creator-video-player');
+            if (!v) return;
+            vibrateTap();
+            v.currentTime = Math.max(0, sec);
+            v.play().catch(() => {});
+            v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function jumpToFeedbackTimestamp() {
+            if (feedbackJumpSec !== null) seekPlayerTo(feedbackJumpSec);
+        }
+
+        function scrubCreatorVideoByClick(ev) {
+            const v = document.getElementById('creator-video-player');
+            const tr = document.getElementById('creator-scrub-track');
+            if (!v || !tr || !v.duration) return;
+            const rect = tr.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+            seekPlayerTo(Math.floor(ratio * v.duration));
+        }
+
+        function renderCreatorCinemaScrubber(markerItems) {
+            const box = document.getElementById('creator-cinema-scrubber');
+            const pinsEl = document.getElementById('creator-scrub-pins');
+            const chipsEl = document.getElementById('creator-scrub-chips');
+            const v = document.getElementById('creator-video-player');
+            if (!box || !pinsEl || !chipsEl) return;
+            if (!DELIV || (!DELIV.has_video && !localObjectUrl)) {
+                box.classList.add('ss-hidden');
+                return;
+            }
+            box.classList.remove('ss-hidden');
+            const maxTs = markerItems.reduce((mx, m) => Math.max(mx, parseInt(m.timestamp_sec || 0, 10)), 12);
+            const dur = (v && v.duration && isFinite(v.duration)) ? v.duration : Math.max(15, maxTs + 3);
+            pinsEl.innerHTML = markerItems.map(m => {
+                const ts = parseInt(m.timestamp_sec || 0, 10);
+                const pct = Math.max(6, Math.min(94, Math.round((ts / Math.max(1, dur)) * 100)));
+                const cls = m.passed ? 'is-ok' : 'is-warn';
+                return `<button type="button" class="ss-scrubber-pin ${cls}" style="left:${pct}%;" title="${formatSec(ts)} - ${escapeHtml(m.rule || '')}" onclick="event.stopPropagation();seekPlayerTo(${ts})"></button>`;
+            }).join('');
+            chipsEl.innerHTML = markerItems.slice(0, 6).map(m => {
+                const ts = parseInt(m.timestamp_sec || 0, 10);
+                const cls = m.passed ? 'is-ok' : 'is-warn';
+                const fullRule = String(m.rule || '');
+                return `<button type="button" class="ss-scrubber-chip ${cls}" title="[${formatSec(ts)}] ${escapeHtml(fullRule)}" onclick="seekPlayerTo(${ts})">[${formatSec(ts)}] ${escapeHtml(fullRule)}</button>`;
+            }).join('');
+            if (v && !v.dataset.scrubBound) {
+                v.dataset.scrubBound = '1';
+                const syncPlayhead = () => {
+                    const fill = document.getElementById('creator-scrub-fill');
+                    const lbl = document.getElementById('creator-scrub-time');
+                    const d = (v.duration && isFinite(v.duration)) ? v.duration : 0;
+                    const c = v.currentTime || 0;
+                    if (fill && d > 0) fill.style.width = Math.min(100, (c / d) * 100).toFixed(1) + '%';
+                    if (lbl) lbl.textContent = `${formatSec(c)} / ${formatSec(d)}`;
+                };
+                v.addEventListener('timeupdate', syncPlayhead);
+                v.addEventListener('loadedmetadata', () => {
+                    syncPlayhead();
+                    renderCreatorCinemaScrubber((DELIV.check_results || []).filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));
+                });
+            }
+        }
+
+        function toggleSafeZone() {
+            safeZoneOn = !safeZoneOn;
+            document.getElementById('safezone-layer').classList.toggle('ss-hidden', !safeZoneOn);
+            const btn = document.getElementById('btn-safezone');
+            btn.textContent = safeZoneOn ? 'Safe-Zone TikTok: ON' : 'Safe-Zone TikTok: OFF';
+            btn.className = safeZoneOn ? 'ss-btn ss-btn-volt' : 'ss-btn ss-btn-secondary';
+            btn.style.minHeight = '36px';
+            btn.style.padding = '5px 12px';
+            btn.style.fontSize = '12px';
+            vibrateTap();
+        }
+
+        function triggerCreatorFilePicker() {
+            if (DELIV.status === 'approved') {
+                showToast('Livrabilul este deja aprobat și protejat la suprascriere.');
+                return;
+            }
+            const cChk = document.getElementById('creator-rights-antideepfake');
+            if (cChk && !cChk.checked) {
+                showToast(currentLang === 'en'
+                    ? 'Please tick the rights & anti-deepfake declaration before uploading.'
+                    : 'Bifeaza mai intai declaratia de drepturi autor si anti-deepfake.');
+                cChk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                cChk.focus();
+                return;
+            }
+            document.getElementById('creator-video-input').click();
+        }
+
+        // Local video metadata & ~30 KB JPEG keyframe capture on <video muted playsinline> (#021, #016, #025)
+        function inspectAndCaptureKeyframe(file) {
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const tempVid = document.createElement('video');
+                tempVid.muted = true;
+                tempVid.playsInline = true;
+                tempVid.preload = 'auto';
+                tempVid.src = url;
+
+                let settled = false;
+                const finish = (res) => {
+                    if (settled) return;
+                    settled = true;
+                    resolve({ objectUrl: url, ...res });
+                };
+
+                const timer = setTimeout(() => finish({ duration: 0, width: 0, height: 0, keyframe: '' }), 4500);
+
+                tempVid.addEventListener('loadedmetadata', () => {
+                    const dur = tempVid.duration || 0;
+                    const vw = tempVid.videoWidth || 0;
+                    const vh = tempVid.videoHeight || 0;
+                    const targetTime = Math.min(1.0, Math.max(0.1, dur * 0.25));
+                    try {
+                        tempVid.currentTime = targetTime;
+                    } catch (e) {
+                        clearTimeout(timer);
+                        finish({ duration: dur, width: vw, height: vh, keyframe: '' });
+                    }
+                }, { once: true });
+
+                tempVid.addEventListener('seeked', () => {
+                    clearTimeout(timer);
+                    let kfData = '';
+                    try {
+                        const vw = tempVid.videoWidth || 360;
+                        const vh = tempVid.videoHeight || 640;
+                        const scale = Math.min(1, 360 / Math.max(1, vw));
+                        const cw = Math.max(120, Math.round(vw * scale));
+                        const ch = Math.max(120, Math.round(vh * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = cw;
+                        canvas.height = ch;
+                        const ctx2d = canvas.getContext('2d');
+                        ctx2d.drawImage(tempVid, 0, 0, cw, ch);
+                        kfData = canvas.toDataURL('image/jpeg', 0.72);
+                    } catch (e) {
+                        kfData = '';
+                    }
+                    finish({
+                        duration: tempVid.duration || 0,
+                        width: tempVid.videoWidth || 0,
+                        height: tempVid.videoHeight || 0,
+                        keyframe: kfData
+                    });
+                }, { once: true });
+
+                tempVid.addEventListener('error', () => {
+                    clearTimeout(timer);
+                    finish({ duration: 0, width: 0, height: 0, keyframe: '' });
+                }, { once: true });
+            });
+        }
+
+        async function acquireWakeLock() {
+            if ('wakeLock' in navigator) {
+                try { wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (e) {}
+            }
+        }
+        function releaseWakeLock() {
+            if (wakeLockSentinel) {
+                try { wakeLockSentinel.release(); } catch (e) {}
+                wakeLockSentinel = null;
+            }
+        }
+
+        async function onCreatorVideoSelected(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            const cChk = document.getElementById('creator-rights-antideepfake');
+            if (cChk && !cChk.checked) {
+                showToast(currentLang === 'en'
+                    ? 'Please tick the rights & anti-deepfake declaration before uploading.'
+                    : 'Bifeaza mai intai declaratia de drepturi autor si anti-deepfake.');
+                cChk.focus();
+                return;
+            }
+
+            // Client-side pre-flight <= 25 MB (#025)
+            const sizeMb = file.size / (1024 * 1024);
+            if (file.size > 25 * 1024 * 1024) {
+                showToast(`Clipul are ${sizeMb.toFixed(1)} MB. Limita maxima este 25 MB (exporta 1080p H.264).`);
+                return;
+            }
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (ext !== 'mp4' && ext !== 'mov') {
+                showToast('Selecteaza un fisier video .mp4 sau .mov.');
+                return;
+            }
+
+            const meta = await inspectAndCaptureKeyframe(file);
+            if (meta.duration && meta.duration > 65) {
+                showToast(`Clipul are ${Math.round(meta.duration)}s. Te rugam sa incarci un spot scurt de pana la 60s.`);
+                return;
+            }
+
+            const oriWarn = document.getElementById('orientation-warning');
+            if (meta.width > 0 && meta.height > 0 && meta.width > meta.height) {
+                oriWarn.textContent = currentLang === 'en'
+                    ? `Heads up: your video is landscape (${meta.width}x${meta.height}), while this campaign expects vertical 9:16.`
+                    : `Atentie: videoclipul selectat este orizontal (${meta.width}x${meta.height}), iar campania cere format vertical 9:16.`;
+                oriWarn.classList.remove('ss-hidden');
+            } else {
+                oriWarn.classList.add('ss-hidden');
+            }
+
+            if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+            localObjectUrl = meta.objectUrl;
+
+            await uploadVideoWithRetry(file, meta, 2);
+        }
+
+        // XHR Upload with real %, MB, ETA (#022) & 2x Wi-Fi retry (#027)
+        async function uploadVideoWithRetry(file, meta, retriesLeft) {
+            const progCard = document.getElementById('upload-progress-card');
+            const bar = document.getElementById('upload-progress-bar');
+            const pctLbl = document.getElementById('upload-pct-lbl');
+            const stageLbl = document.getElementById('upload-stage-lbl');
+            const metaLbl = document.getElementById('upload-meta-lbl');
+            const btnUp = document.getElementById('btn-primary-upload');
+            const btnSub = document.getElementById('btn-primary-submit');
+
+            progCard.classList.remove('ss-hidden');
+            btnUp.disabled = true;
+            btnSub.disabled = true;
+            await acquireWakeLock();
+
+            const startedAt = Date.now();
+            const totalMb = (file.size / (1024 * 1024)).toFixed(1);
+
+            const attemptUpload = () => new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `/api/sponsorsync/upload/${CREATOR_TOKEN}`, true);
+
+                xhr.upload.onprogress = (ev) => {
+                    if (!ev.lengthComputable) return;
+                    const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+                    const loadedMb = (ev.loaded / (1024 * 1024)).toFixed(1);
+                    const elapsedSec = Math.max(0.2, (Date.now() - startedAt) / 1000);
+                    const speedBps = ev.loaded / elapsedSec;
+                    const remSec = speedBps > 0 ? Math.ceil((ev.total - ev.loaded) / speedBps) : 0;
+
+                    bar.style.width = pct + '%';
+                    pctLbl.textContent = pct + '%';
+                    if (pct >= 98) {
+                        stageLbl.textContent = currentLang === 'en'
+                            ? 'Checking image & sound against campaign rules...'
+                            : 'Verificam imaginea si sunetul fata de cerintele campaniei...';
+                        metaLbl.textContent = currentLang === 'en' ? 'Almost done (3-5s)...' : 'Analiza cadrelor si a pistei audio (3-5s)...';
+                    } else {
+                        stageLbl.textContent = currentLang === 'en' ? 'Uploading draft video...' : 'Se incarca clipul draft...';
+                        metaLbl.textContent = `${loadedMb} / ${totalMb} MB | ~${remSec}s`;
+                    }
+                };
+
+                xhr.onload = () => {
+                    try {
+                        const json = JSON.parse(xhr.responseText || '{}');
+                        if (xhr.status >= 200 && xhr.status < 300 && json.success) {
+                            resolve(json);
+                        } else {
+                            reject({ fatal: xhr.status >= 400 && xhr.status < 500, message: json.message || 'Eroare la verificarea clipului.' });
+                        }
+                    } catch (e) {
+                        reject({ fatal: false, message: 'Raspuns neasteptat de la server.' });
+                    }
+                };
+
+                xhr.onerror = () => reject({ fatal: false, message: 'Intrerupere temporara Wi-Fi / 4G.' });
+
+                const fd = new FormData();
+                fd.append('video', file);
+                fd.append('caption_text', document.getElementById('creator-caption-input').value);
+                fd.append('keyframe_jpeg', meta.keyframe || '');
+                fd.append('duration_sec', String(Math.round(meta.duration || 0)));
+                fd.append('width', String(meta.width || 0));
+                fd.append('height', String(meta.height || 0));
+                fd.append('accept_rights_antideepfake', document.getElementById('creator-rights-antideepfake')?.checked ? '1' : '0');
+                xhr.send(fd);
+            });
+
+            try {
+                const res = await attemptUpload();
+                bar.style.width = '100%';
+                pctLbl.textContent = '100%';
+                DELIV = res.deliverable;
+                renderCreatorState();
+                showToast(
+                    currentLang === 'en'
+                        ? `Check complete: ${DELIV.check_score}/${DELIV.check_total} rules verified`
+                        : `Verificare completa: ${DELIV.check_score} din ${DELIV.check_total} cerinte bifate`
+                );
+            } catch (err) {
+                if (!err.fatal && retriesLeft > 0) {
+                    metaLbl.textContent = `Reconectare automata (${retriesLeft} incercari ramase)...`;
+                    await new Promise(r => setTimeout(r, 1200));
+                    return uploadVideoWithRetry(file, meta, retriesLeft - 1);
+                }
+                showToast(err.message || 'Eroare la incarcarea videoclipului.');
+            } finally {
+                progCard.classList.add('ss-hidden');
+                btnUp.disabled = false;
+                btnSub.disabled = false;
+                releaseWakeLock();
+            }
+        }
+
+        // Fast 0.2s text-only caption recheck without re-uploading video (Cap. 6.1)
+        async function recheckCaptionOnly() {
+            const btn = document.getElementById('btn-recheck-caption');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/recheck-caption/${CREATOR_TOKEN}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        caption_text: document.getElementById('creator-caption-input').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.deliverable) {
+                    DELIV = data.deliverable;
+                    renderCreatorState();
+                    showToast(currentLang === 'en' ? 'Caption re-verified in 0.2s!' : 'Descrierea a fost reverificata instant!');
+                } else {
+                    showToast(data.message || 'Nu s-a putut reverifica descrierea.');
+                }
+            } catch (e) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function submitDraftToBrand() {
+            const btn = document.getElementById('btn-primary-submit');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/submit/${CREATOR_TOKEN}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        caption_text: document.getElementById('creator-caption-input').value,
+                        creator_note: document.getElementById('creator-note-input').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.deliverable) {
+                    DELIV = data.deliverable;
+                    renderCreatorState();
+                    showToast(currentLang === 'en' ? 'Sent to Brand for 1-click sign-off!' : 'Trimis la Brand pentru aprobare!');
+                } else {
+                    showToast(data.message || 'Eroare la trimitere.');
+                }
+            } catch (e) {
+                showToast('Eroare de retea.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function copyApprovedCaption() {
+            const txt = DELIV.caption_text || document.getElementById('creator-caption-input').value || '';
+            if (!txt) {
+                showToast('Nu exista text de copiat.');
+                return;
+            }
+            const okMsg = currentLang === 'en' ? 'Approved caption copied to clipboard!' : 'Descrierea si hashtag-urile aprobate au fost copiate!';
+            if (window.SponsorSyncCore && window.SponsorSyncCore.copyTextSafe) {
+                window.SponsorSyncCore.copyTextSafe(txt, okMsg);
+                return;
+            }
+            navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => showToast(okMsg));
+        }
+
+        let creatorChatTsSec = null;
+
+        function attachCreatorChatTs() {
+            const vid = document.getElementById('creator-video-player');
+            const sec = vid && !isNaN(vid.currentTime) ? Math.floor(vid.currentTime) : 0;
+            creatorChatTsSec = sec;
+            const p = document.getElementById('creator-chat-ts-pill');
+            if (p) {
+                p.textContent = `[${formatSec(sec)}] atasat`;
+                p.classList.remove('ss-hidden');
+            }
+        }
+
+        function jumpCreatorVideoTo(sec) {
+            const vid = document.getElementById('creator-video-player');
+            if (!vid) return;
+            vid.currentTime = Math.max(0, Number(sec || 0));
+            vid.play().catch(() => {});
+            vid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function renderCreatorChat() {
+            const box = document.getElementById('creator-chat-list');
+            if (!box || !DELIV) return;
+            const msgs = DELIV.messages || [];
+            if (!msgs.length) {
+                box.innerHTML = '<p class="ss-muted" style="font-size:13px;">Niciun mesaj încă. Poți întreba Agenția sau Brandul cu reper [MM:SS].</p>';
+                return;
+            }
+            box.innerHTML = msgs.map(m => {
+                const ts = m.timestamp_sec;
+                const tsStr = (ts !== null && ts !== undefined)
+                    ? `<button type="button" class="ss-ts-btn" onclick="jumpCreatorVideoTo(${parseInt(ts, 10)})">[${String(Math.floor(ts / 60)).padStart(2, '0')}:${String(ts % 60).padStart(2, '0')}]</button> `
+                    : '';
+                return `
+                    <div style="padding:9px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:13px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--ss-muted);font-weight:700;">
+                            <span>${escapeHtml(m.sender_name)} (${escapeHtml(m.sender_role)})</span>
+                            <span>${tsStr}${escapeHtml(m.created_display)}</span>
+                        </div>
+                        <div style="margin-top:3px;">${escapeHtml(m.message_text)}</div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendCreatorChatMessage() {
+            const inp = document.getElementById('creator-chat-input');
+            const btn = document.getElementById('btn-send-creator-chat');
+            if (!inp) return;
+            const txt = inp.value.trim();
+            if (!txt) {
+                showToast('Scrie un mesaj înainte de trimitere.');
+                return;
+            }
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/deliverable/${CREATOR_TOKEN}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message_text: txt,
+                        timestamp_sec: creatorChatTsSec
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.messages) {
+                    DELIV.messages = data.messages;
+                    inp.value = '';
+                    creatorChatTsSec = null;
+                    document.getElementById('creator-chat-ts-pill')?.classList.add('ss-hidden');
+                    renderCreatorChat();
+                } else {
+                    showToast(data.message || 'Eroare la trimiterea mesajului.');
+                }
+            } catch (e) {
+                showToast('Eroare de rețea.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function saveCreatorPostPublish() {
+            const btn = document.getElementById('btn-save-pp');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/deliverable/${CREATOR_TOKEN}/post-publish`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        published_url: document.getElementById('pp-url').value.trim(),
+                        actual_views: Number(document.getElementById('pp-views').value || 0),
+                        actual_likes: Number(document.getElementById('pp-likes').value || 0),
+                        actual_comments: Number(document.getElementById('pp-comments').value || 0)
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    DELIV.published_url = data.published_url;
+                    DELIV.actual_views = data.actual_views;
+                    DELIV.actual_likes = data.actual_likes;
+                    DELIV.actual_comments = data.actual_comments;
+                    DELIV.real_cpm = data.real_cpm;
+                    const cpmEl = document.getElementById('pp-cpm-pill');
+                    if (cpmEl) cpmEl.textContent = `CPM real: ${Number(data.real_cpm || 0).toFixed(2)} EUR`;
+                    showToast('Link live și metrici salvate!');
+                } else {
+                    showToast(data.message || 'Eroare la salvare metrici.');
+                }
+            } catch (e) {
+                showToast('Eroare de rețea.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        let creatorPollBusy = false;
+        // Auto-poll every 4s while submitted so Creator phone flips live!
+        setInterval(async () => {
+            if (creatorPollBusy || document.hidden) return;
+            creatorPollBusy = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/public-state/${CREATOR_TOKEN}?mode=creator`);
+                const data = await res.json();
+                if (data.success && data.deliverable) {
+                    const msgChanged = (data.deliverable.messages || []).length !== (DELIV.messages || []).length;
+                    const stChanged = data.deliverable.status !== DELIV.status;
+                    if (stChanged || msgChanged) {
+                        DELIV = data.deliverable;
+                        renderCreatorState();
+                        if (stChanged && (DELIV.status === 'approved' || DELIV.status === 'changes_requested')) {
+                            showToast(
+                                DELIV.status === 'approved'
+                                    ? (currentLang === 'en' ? 'Brand just approved your clip!' : 'Brandul tocmai a aprobat clipul tău!')
+                                    : (currentLang === 'en' ? 'Brand sent an adjustment note.' : 'Brandul a trimis o notă de ajustare.')
+                            );
+                        } else if (msgChanged) {
+                            showToast(currentLang === 'en' ? 'New message received!' : 'Mesaj nou primit în conversație!');
+                        }
+                    }
+                }
+            } catch (e) {} finally { creatorPollBusy = false; }
+        }, 4000);
+
+        setCreatorLang(currentLang);
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>

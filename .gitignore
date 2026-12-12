@@ -1,0 +1,43 @@
+# SponsorSync Studio - .gitignore (Clean Delivery Repository)
+
+# Local secrets & environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime uploaded media & generated temporary files (GDPR 72h retention)
+data/uploads/*
+!data/uploads/.gitkeep
+data/sponsorsync_media/videos/*
+!data/sponsorsync_media/videos/.gitkeep
+data/sponsorsync_media/keyframes/*
+!data/sponsorsync_media/keyframes/.gitkeep
+*.tmp
+*.bak
+
+# Logs, local QA artifacts & IDE files
+*.log
+*.xlsx
+logs/
+testing/
+.agents/
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db

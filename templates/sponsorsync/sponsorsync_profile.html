@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Profilul Meu</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+            html { -webkit-text-size-adjust: 100%; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FDFBF7;
+                --ss-sand: #EFE8DC;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #8F3312;
+                --ss-terra-soft: #FFF5F0;
+                --ss-olive: #245C33;
+                --ss-olive-soft: #EEF7F0;
+                --ss-amber: #8A4B08;
+                --ss-amber-soft: #FEF3C7;
+                --ss-border: #8C7E70;
+                --ss-divider: #E2D9CE;
+                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
+            }
+            body {
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: var(--ss-bg); color: var(--ss-text);
+                line-height: 1.5; min-height: 100vh; overflow-x: hidden;
+            }
+            h1, h2, h3, .ss-serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.015em; }
+        }
+
+        @layer components {
+            .ss-tab-btn {
+                min-height: 36px; padding: 6px 14px; border-radius: 9999px;
+                border: 1px solid transparent; background: transparent;
+                color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
+                cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+                white-space: nowrap;
+            }
+            .ss-tab-btn:hover { background: var(--ss-sand); }
+
+            .ss-main { max-width: 1220px; margin: 0 auto; padding: 22px 18px 60px; display: flex; flex-direction: column; gap: 20px; }
+            .ss-grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: start; }
+            .ss-card {
+                background: var(--ss-card); border: 1px solid var(--ss-divider);
+                border-radius: 22px; padding: 24px; box-shadow: var(--ss-shadow);
+            }
+            .ss-card-ivory {
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+                border-radius: 16px; padding: 14px;
+            }
+            .ss-avatar-lg {
+                width: 58px; height: 58px; border-radius: 9999px;
+                background: var(--ss-terra-soft); color: var(--ss-terra);
+                border: 2px solid var(--ss-terra);
+                display: inline-flex; align-items: center; justify-content: center;
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif); font-weight: 700; font-size: 20px; flex-shrink: 0;
+            }
+            .ss-badge-olive {
+                display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-olive-soft); color: var(--ss-olive);
+                border: 1px solid var(--ss-olive); font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-amber {
+                display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-amber-soft); color: var(--ss-amber);
+                border: 1px solid var(--ss-amber); font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+
+            .ss-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; }
+            .ss-field { position: relative; }
+            .ss-input, .ss-select, .ss-textarea {
+                width: 100%; min-height: 50px; padding: 15px 14px 11px;
+                font-size: 16px; font-family: inherit; color: var(--ss-text);
+                background: var(--ss-card); border: 1.5px solid var(--ss-border);
+                border-radius: 14px; outline: none; transition: border-color 0.16s ease;
+            }
+            .ss-input[readonly] { background: var(--ss-sand); color: var(--ss-muted); cursor: not-allowed; }
+            .ss-select { padding-right: 32px; text-overflow: ellipsis; }
+            .ss-textarea { min-height: 92px; resize: vertical; }
+            .ss-float-lbl {
+                position: absolute; left: 12px; top: 15px; padding: 0 5px;
+                font-size: 15px; color: var(--ss-muted); pointer-events: none;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                max-width: calc(100% - 24px); transition: all 0.15s ease;
+            }
+            .ss-input:focus + .ss-float-lbl,
+            .ss-input:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-textarea:focus + .ss-float-lbl,
+            .ss-textarea:not(:placeholder-shown) + .ss-float-lbl,
+            .ss-select + .ss-float-lbl {
+                top: -8px; font-size: 11px; font-weight: 700;
+                color: var(--ss-terra); background: var(--ss-card);
+            }
+            .ss-input[readonly] + .ss-float-lbl {
+                top: -8px; font-size: 11px; font-weight: 700;
+                color: var(--ss-muted); background: var(--ss-card);
+            }
+            .ss-eye-btn {
+                position: absolute; right: 8px; top: 6px; width: 38px; height: 38px;
+                border: none; background: transparent; color: var(--ss-muted);
+                cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px;
+            }
+
+            .ss-btn {
+                min-height: 44px; padding: 9px 18px; border-radius: 9999px;
+                font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+                display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+                text-decoration: none; white-space: nowrap; word-break: normal;
+            }
+            .ss-btn:disabled { opacity: 0.72; cursor: not-allowed; }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
+            .ss-btn-primary:hover { background: var(--ss-terra-dark); }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1px solid var(--ss-border); }
+            .ss-btn-secondary:hover { background: var(--ss-sand); }
+
+            .ss-social-row {
+                display: grid; grid-template-columns: 140px 1fr 1fr 140px auto;
+                gap: 10px; align-items: center; padding: 12px; border-radius: 14px;
+                background: var(--ss-ivory); border: 1px solid var(--ss-border);
+            }
+            .ss-backdrop {
+                display: none; position: fixed; inset: 0; z-index: 100;
+                background: rgba(31, 26, 23, 0.48); backdrop-filter: blur(4px);
+                align-items: flex-end; justify-content: center; padding: 14px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet {
+                width: 100%; max-width: 480px; background: var(--ss-card);
+                border: 1px solid var(--ss-border); border-radius: 26px; padding: 24px;
+            }
+            .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
+            .ss-toast {
+                position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px);
+                background: var(--ss-text); color: #FFFFFF; padding: 12px 20px; border-radius: 9999px;
+                font-size: 14px; font-weight: 600; z-index: 150; opacity: 0; pointer-events: none;
+                transition: all 0.22s ease; max-width: calc(100vw - 24px); text-align: center;
+            }
+            .ss-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+            .ss-hidden { display: none !important; }
+
+            @media (max-width: 960px) {
+                .ss-grid-2 { grid-template-columns: 1fr; }
+                .ss-social-row { grid-template-columns: 1fr; }
+            }
+            @media (max-width: 860px) {
+                .ss-nav { display: none; }
+                .ss-burger-btn { display: inline-flex; }
+                .ss-card { padding: 18px 14px; }
+                .ss-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(16px); }
+                .ss-toast.show { transform: translateX(-50%) translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row">
+            <a href="{{ back_url }}" class="ss-brand">
+                <span class="ss-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-olive ss-brand-role-pill" data-ss-hdr-i18n="roleProfile">Profil Cont</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limbă">
+                    <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="btn-lang-en" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigație Profil">
+                <a href="{{ back_url }}" class="ss-tab-btn" data-ss-hdr-i18n="backPanel">&larr; Înapoi la Panou</a>
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="mobile-menu-btn" class="ss-burger-btn" aria-expanded="false" aria-controls="mobile-nav-sheet" aria-label="Meniu Profil" onclick="toggleMobileMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-main">
+        <!-- Identity Header Banner -->
+        <section class="ss-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <div class="ss-avatar-lg" id="prof-avatar-initials">SS</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <h1 class="ss-serif" style="font-size:24px;" id="prof-hero-name">-</h1>
+                        <span class="ss-badge-olive" id="prof-role-pill">-</span>
+                    </div>
+                    <p style="font-size:13.5px;color:var(--ss-muted);margin-top:2px;" id="prof-hero-sub">-</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{{ back_url }}" class="ss-btn ss-btn-secondary">&larr; Panou Principal</a>
+                <button type="button" id="btn-save-profile-top" class="ss-btn ss-btn-primary" onclick="saveFullProfile()">Salvează Modificările</button>
+            </div>
+        </section>
+
+        <div class="ss-grid-2">
+            <!-- Left Column: Block 1 (Common Rule 3.4) + Block 2 (Dynamic per Role) -->
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                <!-- BLOCK 1: Common Profile Fields (Rule 3.4: Email non-editable) -->
+                <section class="ss-card">
+                    <span class="ss-badge-olive">Bloc 1 &middot; Date Comune Cont</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Identitate &amp; Date de Contact</h2>
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="email" id="pf-email" class="ss-input" readonly placeholder=" ">
+                            <label for="pf-email" class="ss-float-lbl">Email cont (non-editabil)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="pf-name" class="ss-input" placeholder=" " required>
+                            <label for="pf-name" class="ss-float-lbl">Nume complet</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="tel" id="pf-phone" class="ss-input" placeholder=" ">
+                            <label for="pf-phone" class="ss-float-lbl">Telefon contact</label>
+                        </div>
+                        <div class="ss-field">
+                            <select id="pf-lang" class="ss-select">
+                                <option value="ro">Română (RO)</option>
+                                <option value="en">English (EN)</option>
+                            </select>
+                            <label for="pf-lang" class="ss-float-lbl">Limbă preferată</label>
+                        </div>
+                    </div>
+                    <div class="ss-form-grid" style="margin-top:14px;">
+                        <div class="ss-field">
+                            <input type="text" id="pf-billing" class="ss-input" placeholder=" ">
+                            <label for="pf-billing" class="ss-float-lbl">Adresă de facturare</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="pf-shipping" class="ss-input" placeholder=" ">
+                            <label for="pf-shipping" class="ss-float-lbl">Adresă de livrare (mostre / kit)</label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BLOCK 2: Role-Specific Dynamic Profile -->
+                <!-- 2A. CREATOR ROLE -->
+                <section class="ss-card ss-hidden" id="role-block-creator">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                        <div>
+                            <span class="ss-badge-olive">Bloc 2 &middot; Profil Creator &amp; Social Media</span>
+                            <h2 class="ss-serif" style="font-size:20px;margin-top:6px;">Canale Sociale &amp; Tarifare</h2>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <a id="cr-mediakit-link" href="#" target="_blank" rel="noopener" class="ss-btn ss-btn-secondary ss-hidden" style="min-height:38px;padding:6px 14px;">Media Kit Public</a>
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="addSocialRow()">+ Adaugă Rețea</button>
+                        </div>
+                    </div>
+
+                    <div id="creator-socials-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="cr-handle" class="ss-input" placeholder=" ">
+                            <label for="cr-handle" class="ss-float-lbl">Handle principal (ex: @nume)</label>
+                        </div>
+                        <div class="ss-field">
+                            <select id="cr-niche" class="ss-select">
+                                <option value="Festival">Festival</option>
+                                <option value="Muzica">Muzică</option>
+                                <option value="Vlog">Vlog</option>
+                                <option value="Urban">Urban</option>
+                            </select>
+                            <label for="cr-niche" class="ss-float-lbl">Nișă principală</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="number" id="cr-fee" class="ss-input" placeholder=" " min="50" step="50">
+                            <label for="cr-fee" class="ss-float-lbl">Onorariu orientativ (EUR)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="number" id="cr-views" class="ss-input" placeholder=" " min="0" step="1000">
+                            <label for="cr-views" class="ss-float-lbl">Medie vizualizări / clip</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="cr-city" class="ss-input" placeholder=" ">
+                            <label for="cr-city" class="ss-float-lbl">Oraș</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="cr-brands" class="ss-input" placeholder=" ">
+                            <label for="cr-brands" class="ss-float-lbl">Branduri recente (separate prin virgulă)</label>
+                        </div>
+                    </div>
+                    <div class="ss-field" style="margin-top:14px;">
+                        <textarea id="cr-bio" class="ss-textarea" placeholder=" "></textarea>
+                        <label for="cr-bio" class="ss-float-lbl">Bio scurt creator</label>
+                    </div>
+                </section>
+
+                <!-- 2B. AGENCY ROLE -->
+                <section class="ss-card ss-hidden" id="role-block-agency">
+                    <span class="ss-badge-olive">Bloc 2 &middot; Profil Agenție / Studio</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Date Juridice &amp; Prezentare Studio</h2>
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="ag-pf-name" class="ss-input" placeholder=" ">
+                            <label for="ag-pf-name" class="ss-float-lbl">Denumire Agenție</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-pf-cui" class="ss-input" placeholder=" ">
+                            <label for="ag-pf-cui" class="ss-float-lbl">Cod Fiscal (CUI / CIF)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-pf-reg" class="ss-input" placeholder=" ">
+                            <label for="ag-pf-reg" class="ss-float-lbl">Nr. Reg. Comerțului</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-pf-web" class="ss-input" placeholder=" ">
+                            <label for="ag-pf-web" class="ss-float-lbl">Website agenție</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="url" id="ag-pf-logo" class="ss-input" placeholder=" ">
+                            <label for="ag-pf-logo" class="ss-float-lbl">URL Siglă White-Label (opțional)</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="ag-pf-accent" class="ss-input" placeholder=" " maxlength="7">
+                            <label for="ag-pf-accent" class="ss-float-lbl">Culoare Accent (#hex)</label>
+                        </div>
+                    </div>
+                    <div class="ss-field" style="margin-top:14px;">
+                        <textarea id="ag-pf-desc" class="ss-textarea" placeholder=" "></textarea>
+                        <label for="ag-pf-desc" class="ss-float-lbl">Descriere agenție</label>
+                    </div>
+                </section>
+
+                <!-- 2C. BRAND ROLE -->
+                <section class="ss-card ss-hidden" id="role-block-brand">
+                    <span class="ss-badge-olive">Bloc 2 &middot; Profil Brand &amp; Semnatar</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Identitate Brand &amp; Recepție PDF / DOCX</h2>
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="br-pf-name" class="ss-input" placeholder=" ">
+                            <label for="br-pf-name" class="ss-float-lbl">Nume Brand / Sponsor</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="br-pf-ind" class="ss-input" placeholder=" ">
+                            <label for="br-pf-ind" class="ss-float-lbl">Categorie industrie</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="br-pf-web" class="ss-input" placeholder=" ">
+                            <label for="br-pf-web" class="ss-float-lbl">Website oficial Brand</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="br-pf-signer" class="ss-input" placeholder=" ">
+                            <label for="br-pf-signer" class="ss-float-lbl">Nume implicit semnatar</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="br-pf-srole" class="ss-input" placeholder=" ">
+                            <label for="br-pf-srole" class="ss-float-lbl">Funcție implicită (ex: Brand Manager)</label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2D. ADMIN ROLE -->
+                <section class="ss-card ss-hidden" id="role-block-admin">
+                    <span class="ss-badge-amber">Bloc 2 &middot; Profil Guvernanță Admin</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Acces Administrativ Platformă</h2>
+                    <div class="ss-card-ivory" id="adm-pf-summary" style="margin-bottom:14px;font-size:14px;"></div>
+                    <div class="ss-form-grid">
+                        <div class="ss-field">
+                            <input type="text" id="adm-pf-dept" class="ss-input" placeholder=" ">
+                            <label for="adm-pf-dept" class="ss-float-lbl">Departament / Rol guvernanță</label>
+                        </div>
+                        <div class="ss-field">
+                            <input type="text" id="adm-pf-notes" class="ss-input" placeholder=" ">
+                            <label for="adm-pf-notes" class="ss-float-lbl">Note interne admin</label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Block 3 (Security & Notification Preferences) -->
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                <section class="ss-card">
+                    <span class="ss-badge-olive">Bloc 3 &middot; Notificări &amp; Securitate</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Preferințe Alerte</h2>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <label class="ss-card-ivory" style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
+                            <div>
+                                <strong>Notificări In-App (Clopoțel &amp; Istoric)</strong>
+                                <div style="font-size:12.5px;color:var(--ss-muted);">Afișează alerte live în header și în pagina Notificări.</div>
+                            </div>
+                            <input type="checkbox" id="pf-pref-inapp" checked style="width:20px;height:20px;accent-color:var(--ss-olive);">
+                        </label>
+                        <label class="ss-card-ivory" style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
+                            <div>
+                                <strong>Alerte Email Automate (Sandbox)</strong>
+                                <div style="font-size:12.5px;color:var(--ss-muted);">Primește email pe evenimentele activate de Admin.</div>
+                            </div>
+                            <input type="checkbox" id="pf-pref-email" checked style="width:20px;height:20px;accent-color:var(--ss-olive);">
+                        </label>
+                    </div>
+                    <button type="button" id="btn-save-profile-bottom" class="ss-btn ss-btn-primary" style="width:100%;margin-top:16px;" onclick="saveFullProfile()">Salvează Profilul Complet</button>
+                </section>
+
+                <section class="ss-card">
+                    <span class="ss-badge-amber">Securitate Cont</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 14px;">Schimbă Parola</h2>
+                    <form onsubmit="submitPasswordChange(event)" style="display:flex;flex-direction:column;gap:13px;">
+                        <div class="ss-field">
+                            <input type="password" id="pw-curr" class="ss-input" autocomplete="current-password" style="padding-right:46px;" placeholder=" " required>
+                            <label for="pw-curr" class="ss-float-lbl">Parolă curentă</label>
+                            <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('pw-curr');i.type=(i.type==='password'?'text':'password');">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <div class="ss-field">
+                            <input type="password" id="pw-new" class="ss-input" autocomplete="new-password" style="padding-right:46px;" placeholder=" " required minlength="6">
+                            <label for="pw-new" class="ss-float-lbl">Parolă nouă (min. 6 caractere)</label>
+                            <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('pw-new');i.type=(i.type==='password'?'text':'password');">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <div class="ss-field">
+                            <input type="password" id="pw-conf" class="ss-input" autocomplete="new-password" style="padding-right:46px;" placeholder=" " required minlength="6">
+                            <label for="pw-conf" class="ss-float-lbl">Confirmă parola nouă</label>
+                            <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('pw-conf');i.type=(i.type==='password'?'text':'password');">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <button type="submit" id="btn-change-pw" class="ss-btn ss-btn-secondary" style="width:100%;">Actualizează Parola</button>
+                    </form>
+                </section>
+
+                <section class="ss-card">
+                    <span class="ss-badge-olive">Confidențialitate &amp; GDPR</span>
+                    <h2 class="ss-serif" style="font-size:20px;margin:6px 0 8px;">Portabilitate Date &amp; Drept de Ștergere</h2>
+                    <p style="font-size:13.5px;color:var(--ss-muted);margin-bottom:14px;">Descarcă arhiva JSON a datelor contului sau solicită anonimizarea contului conform politicii GDPR.</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                        <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="downloadGdprBundle()">Exportă Datele Mele (JSON)</button>
+                        <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;color:var(--ss-err, #FB7185);border-color:var(--ss-err, #FB7185);" onclick="openSheet('sheet-gdpr-delete')">Anonimizează / Șterge Contul</button>
+                    </div>
+                    <div style="margin-top:10px;font-size:12.5px;">
+                        <a href="/sponsorsync/legal" style="color:var(--ss-terra);font-weight:700;">Vezi Termeni, Confidențialitate &amp; Politica GDPR &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-sheet" class="ss-backdrop" onclick="if(event.target===this)closeSheet('mobile-nav-sheet')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 class="ss-serif" style="font-size:20px;margin-bottom:14px;">Meniu Profil</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="{{ back_url }}" class="ss-btn ss-btn-primary" data-ss-hdr-i18n="backPanel">&larr; Înapoi la Panou</a>
+                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary" data-ss-hdr-i18n="navAbout">Despre</a>
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GDPR Account Anonymization Bottom Sheet -->
+    <div id="sheet-gdpr-delete" class="ss-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeSheet('sheet-gdpr-delete')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-amber">Confirmare GDPR</span>
+            <h3 class="ss-serif" style="font-size:20px;margin:8px 0 6px;">Anonimizare / Ștergere Cont</h3>
+            <p style="font-size:13.5px;color:var(--ss-muted);margin-bottom:14px;">Datele personale vor fi anonimizate ireversibil și sesiunea curentă va fi închisă. Documentele financiare deja emise rămân arhivate legal în formă anonimizată.</p>
+            <form onsubmit="submitGdprAnonymize(event)" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="ss-field">
+                    <input type="text" id="gdpr-confirm-text" class="ss-input" placeholder=" " required>
+                    <label for="gdpr-confirm-text" class="ss-float-lbl">Tastează STERGE pentru confirmare</label>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-gdpr-delete')">Anulează</button>
+                    <button type="submit" id="btn-gdpr-delete-confirm" class="ss-btn ss-btn-primary" style="flex:1;background:#E11D48;border-color:#E11D48;color:#FFFFFF;">Confirmă Anonimizarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        let PROFILE_DATA = {{ profile_json | tojson }};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+        let socialRows = (PROFILE_DATA.creator_socials || []).slice();
+
+        function showToast(msg) {
+            const el = document.getElementById('ss-toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._ssToastTimer);
+            window._ssToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+        window.showToast = showToast;
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(url, allowRelative) {
+            const s = String(url || '').trim();
+            if (!s) return '#';
+            if (/^https?:\/\//i.test(s)) return s;
+            if (allowRelative && s.charAt(0) === '/' && s.charAt(1) !== '/') return s;
+            return '#';
+        }
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const sh = document.getElementById('mobile-nav-sheet');
+            const open = !sh.classList.contains('open');
+            sh.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function openSheet(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.setAttribute('role', 'dialog');
+            el.setAttribute('aria-modal', 'true');
+            el.classList.add('open');
+            const mainEl = document.querySelector('main');
+            if (mainEl) mainEl.setAttribute('inert', '');
+        }
+        function closeSheet(id) {
+            const el = document.getElementById(id); if (el) el.classList.remove('open');
+            if (id === 'mobile-nav-sheet') document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+            if (!document.querySelector('.ss-backdrop.open')) {
+                const mainEl = document.querySelector('main');
+                if (mainEl) mainEl.removeAttribute('inert');
+            }
+        }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet('mobile-nav-sheet'); });
+
+        function formatSocialVerifHint(sr) {
+            const st = sr.verification_status || 'unverified';
+            const vf = sr.verified_followers;
+            const d = sr.delta_pct;
+            const at = sr.verified_at ? ` (${sr.verified_at})` : '';
+            if (st === 'verified' && vf !== null && vf !== undefined) {
+                return `<span style="color:var(--ss-olive);font-weight:700;">Verificat Live: ${Number(vf).toLocaleString('en-US')} followeri (${d > 0 ? '+' : ''}${d}%)${escapeHtml(at)}</span>`;
+            }
+            if (st === 'moderate_diff' && vf !== null && vf !== undefined) {
+                return `<span style="color:var(--ss-amber);font-weight:700;">Diferență moderată: ${Number(vf).toLocaleString('en-US')} live (${d > 0 ? '+' : ''}${d}%)${escapeHtml(at)}</span>`;
+            }
+            if (st === 'major_discrepancy' && vf !== null && vf !== undefined) {
+                return `<span style="color:var(--ss-err, #FB7185);font-weight:700;">Discrepanță majoră: ${Number(vf).toLocaleString('en-US')} live (${d > 0 ? '+' : ''}${d}%)${escapeHtml(at)}</span>`;
+            }
+            if (st === 'unavailable') {
+                return `<span style="color:var(--ss-muted);">Verificare live indisponibilă temporar${escapeHtml(at)}</span>`;
+            }
+            return `<span style="color:var(--ss-muted);">Status: Neverificat live încă</span>`;
+        }
+
+        function renderSocialRows() {
+            const box = document.getElementById('creator-socials-list');
+            if (!box) return;
+            if (!socialRows.length) {
+                box.innerHTML = '<div class="ss-card-ivory" style="font-size:13px;color:var(--ss-muted);">Niciun canal social adăugat încă. Apasă "+ Adaugă Rețea".</div>';
+                return;
+            }
+            box.innerHTML = socialRows.map((sr, idx) => `
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="ss-social-row">
+                        <select class="ss-select" style="min-height:42px;padding:6px 10px;font-size:14px;" onchange="socialRows[${idx}].platform=this.value">
+                            ${['TikTok', 'Instagram', 'YouTube', 'Facebook'].map(p => `<option value="${p}" ${sr.platform === p ? 'selected' : ''}>${p}</option>`).join('')}
+                        </select>
+                        <input type="text" class="ss-input" style="min-height:42px;padding:8px 10px;font-size:14px;" value="${escapeHtml(sr.handle)}" placeholder="@nume.pagina" oninput="socialRows[${idx}].handle=this.value">
+                        <input type="text" class="ss-input" style="min-height:42px;padding:8px 10px;font-size:14px;" value="${escapeHtml(sr.profile_url)}" placeholder="https://..." oninput="socialRows[${idx}].profile_url=this.value">
+                        <input type="number" class="ss-input" style="min-height:42px;padding:8px 10px;font-size:14px;" value="${sr.declared_followers || 0}" min="0" step="100" placeholder="Followeri" oninput="socialRows[${idx}].declared_followers=parseInt(this.value,10)||0">
+                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:5px 11px;font-size:12px;" onclick="socialRows.splice(${idx},1);renderSocialRows();">Șterge</button>
+                    </div>
+                    <div style="font-size:12px;padding-left:6px;">${formatSocialVerifHint(sr)}</div>
+                </div>
+            `).join('');
+        }
+
+        function addSocialRow() {
+            socialRows.push({ platform: 'TikTok', handle: '', profile_url: '', declared_followers: 0 });
+            renderSocialRows();
+        }
+
+        function hydrateProfileForm() {
+            const u = PROFILE_DATA.user || {};
+            const initials = (u.full_name || 'SS').split(' ').slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'SS';
+            document.getElementById('prof-avatar-initials').textContent = initials;
+            document.getElementById('prof-hero-name').textContent = u.full_name || u.email;
+            document.getElementById('prof-role-pill').textContent = u.role_label || u.role;
+            document.getElementById('prof-hero-sub').textContent = u.email + (u.agency_name ? ' | ' + u.agency_name : '');
+
+            document.getElementById('pf-email').value = u.email || '';
+            document.getElementById('pf-name').value = u.full_name || '';
+            document.getElementById('pf-phone').value = u.phone || '';
+            document.getElementById('pf-lang').value = (u.preferred_lang === 'en') ? 'en' : 'ro';
+            document.getElementById('pf-billing').value = u.billing_address || '';
+            document.getElementById('pf-shipping').value = u.shipping_address || '';
+            const prefs = u.notif_prefs || { in_app: true, email: true };
+            document.getElementById('pf-pref-inapp').checked = !!prefs.in_app;
+            document.getElementById('pf-pref-email').checked = !!prefs.email;
+
+            ['creator', 'agency', 'brand', 'admin'].forEach(r => {
+                document.getElementById(`role-block-${r}`).classList.toggle('ss-hidden', u.role !== r);
+            });
+
+            if (u.role === 'creator') {
+                const cr = PROFILE_DATA.creator || {};
+                document.getElementById('cr-handle').value = cr.handle || '';
+                document.getElementById('cr-niche').value = cr.niche || 'Festival';
+                document.getElementById('cr-fee').value = cr.fee_eur || 500;
+                document.getElementById('cr-views').value = cr.avg_views || 50000;
+                document.getElementById('cr-city').value = cr.city || '';
+                document.getElementById('cr-brands').value = (cr.recent_brands || []).join(', ');
+                document.getElementById('cr-bio').value = cr.bio_short || '';
+                const mkLink = document.getElementById('cr-mediakit-link');
+                if (mkLink && cr.media_kit_url) {
+                    mkLink.href = safeUrl(cr.media_kit_url, true);
+                    mkLink.classList.remove('ss-hidden');
+                }
+                socialRows = (PROFILE_DATA.creator_socials || []).slice();
+                renderSocialRows();
+            } else if (u.role === 'agency') {
+                const ag = PROFILE_DATA.agency || {};
+                document.getElementById('ag-pf-name').value = ag.name || u.agency_name || '';
+                document.getElementById('ag-pf-cui').value = ag.cui || '';
+                document.getElementById('ag-pf-reg').value = ag.reg_com || '';
+                document.getElementById('ag-pf-web').value = ag.website || '';
+                if (document.getElementById('ag-pf-logo')) document.getElementById('ag-pf-logo').value = ag.logo_url || '';
+                if (document.getElementById('ag-pf-accent')) document.getElementById('ag-pf-accent').value = ag.brand_accent_hex || '#4F46E5';
+                document.getElementById('ag-pf-desc').value = ag.description || '';
+            } else if (u.role === 'brand') {
+                const meta = u.profile_meta || {};
+                document.getElementById('br-pf-name').value = meta.brand_name || '';
+                document.getElementById('br-pf-ind').value = meta.industry || '';
+                document.getElementById('br-pf-web').value = meta.website || '';
+                document.getElementById('br-pf-signer').value = meta.signer_name || u.full_name || '';
+                document.getElementById('br-pf-srole').value = meta.signer_role || 'Brand Manager';
+            } else if (u.role === 'admin') {
+                const meta = u.profile_meta || {};
+                const adm = PROFILE_DATA.admin_summary || {};
+                document.getElementById('adm-pf-dept').value = meta.department || 'Platform Governance';
+                document.getElementById('adm-pf-notes').value = meta.notes || '';
+                document.getElementById('adm-pf-summary').innerHTML = `
+                    <strong>Statistici curente:</strong> ${adm.agencies_count || 0} agenții &middot; ${adm.users_count || 0} conturi &middot; ${adm.campaigns_count || 0} campanii.
+                    <div style="margin-top:8px;"><a href="/sponsorsync/admin" style="color:var(--ss-terra);font-weight:700;">Deschide Consola Admin &rarr;</a></div>
+                `;
+            }
+        }
+
+        async function saveFullProfile() {
+            const b1 = document.getElementById('btn-save-profile-top');
+            const b2 = document.getElementById('btn-save-profile-bottom');
+            b1.disabled = true; b2.disabled = true;
+            const role = (PROFILE_DATA.user || {}).role;
+            const payload = {
+                full_name: document.getElementById('pf-name').value.trim(),
+                phone: document.getElementById('pf-phone').value.trim(),
+                preferred_lang: document.getElementById('pf-lang').value,
+                billing_address: document.getElementById('pf-billing').value.trim(),
+                shipping_address: document.getElementById('pf-shipping').value.trim(),
+                notif_prefs: {
+                    in_app: document.getElementById('pf-pref-inapp').checked,
+                    email: document.getElementById('pf-pref-email').checked,
+                }
+            };
+            if (role === 'creator') {
+                payload.creator_profile = {
+                    handle: document.getElementById('cr-handle').value.trim(),
+                    niche: document.getElementById('cr-niche').value,
+                    fee_eur: parseFloat(document.getElementById('cr-fee').value) || 500,
+                    avg_views: parseInt(document.getElementById('cr-views').value, 10) || 0,
+                    city: document.getElementById('cr-city').value.trim(),
+                    recent_brands: document.getElementById('cr-brands').value.trim(),
+                    bio_short: document.getElementById('cr-bio').value.trim(),
+                };
+                payload.creator_socials = socialRows;
+            } else if (role === 'agency') {
+                payload.agency_profile = {
+                    name: document.getElementById('ag-pf-name').value.trim(),
+                    cui: document.getElementById('ag-pf-cui').value.trim(),
+                    reg_com: document.getElementById('ag-pf-reg').value.trim(),
+                    website: document.getElementById('ag-pf-web').value.trim(),
+                    logo_url: document.getElementById('ag-pf-logo')?.value.trim() || '',
+                    brand_accent_hex: document.getElementById('ag-pf-accent')?.value.trim() || '#4F46E5',
+                    description: document.getElementById('ag-pf-desc').value.trim(),
+                };
+            } else if (role === 'brand') {
+                payload.brand_profile = {
+                    brand_name: document.getElementById('br-pf-name').value.trim(),
+                    industry: document.getElementById('br-pf-ind').value.trim(),
+                    website: document.getElementById('br-pf-web').value.trim(),
+                    signer_name: document.getElementById('br-pf-signer').value.trim(),
+                    signer_role: document.getElementById('br-pf-srole').value.trim(),
+                };
+            } else if (role === 'admin') {
+                payload.admin_profile = {
+                    department: document.getElementById('adm-pf-dept').value.trim(),
+                    notes: document.getElementById('adm-pf-notes').value.trim(),
+                };
+            }
+
+            try {
+                const res = await fetch('/api/sponsorsync/profile', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success && data.user) {
+                    PROFILE_DATA = data;
+                    window.SS_CURRENT_USER = data.user;
+                    localStorage.setItem('ss_lang', data.user.preferred_lang || 'ro');
+                    hydrateProfileForm();
+                    if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
+                    showToast('Profilul a fost salvat cu succes!');
+                } else {
+                    showToast(data.message || 'Date invalide în profil.');
+                }
+            } catch (e) { showToast('Eroare de conexiune.'); }
+            finally { b1.disabled = false; b2.disabled = false; }
+        }
+
+        async function submitPasswordChange(e) {
+            e.preventDefault();
+            const c = document.getElementById('pw-curr').value;
+            const n = document.getElementById('pw-new').value;
+            const cf = document.getElementById('pw-conf').value;
+            if (n !== cf) { showToast('Parolele noi nu coincid.'); return; }
+            const btn = document.getElementById('btn-change-pw'); btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/profile/password', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ current_password: c, new_password: n })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    e.target.reset();
+                    showToast('Parola a fost actualizată!');
+                } else showToast(data.message || 'Parola nu a putut fi schimbată.');
+            } catch (err) { showToast('Eroare de conexiune.'); }
+            finally { btn.disabled = false; }
+        }
+
+        function downloadGdprBundle() {
+            window.location.href = '/api/sponsorsync/gdpr/export?download=1';
+        }
+
+        async function submitGdprAnonymize(e) {
+            e.preventDefault();
+            const phrase = (document.getElementById('gdpr-confirm-text')?.value || '').trim().toUpperCase();
+            if (phrase !== 'STERGE' && phrase !== 'DELETE') {
+                showToast('Tastează STERGE pentru a confirma acțiunea.');
+                return;
+            }
+            const btn = document.getElementById('btn-gdpr-delete-confirm');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/sponsorsync/gdpr/delete-account', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ confirm: 'DELETE' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeSheet('sheet-gdpr-delete');
+                    showToast('Cont anonimizat conform GDPR.');
+                    setTimeout(() => { window.location.href = '/sponsorsync'; }, 900);
+                } else {
+                    showToast(data.message || 'Acțiune refuzată.');
+                }
+            } catch (err) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.ss-backdrop.open').forEach(el => closeSheet(el.id));
+            }
+        });
+
+        hydrateProfileForm();
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>

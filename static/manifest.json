@@ -1,0 +1,20 @@
+{
+  "name": "SponsorSync Studio",
+  "short_name": "SponsorSync",
+  "description": "Platformă SaaS pentru parteneriate brand-creator: brief în 30s, verificare AI video 9:16 Safe-Zone, semnare 1-click și documente SHA-256.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F8FC",
+  "theme_color": "#4F46E5",
+  "lang": "ro",
+  "icons": [
+    {
+      "src": "/static/images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

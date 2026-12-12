@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Notificări</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#06070D">
+    <script>try{if(localStorage.getItem('ss_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+            html { -webkit-text-size-adjust: 100%; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #FAF6F0;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FDFBF7;
+                --ss-sand: #EFE8DC;
+                --ss-text: #1F1A17;
+                --ss-muted: #5C5148;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #8F3312;
+                --ss-olive: #245C33;
+                --ss-olive-soft: #EEF7F0;
+                --ss-amber: #8A4B08;
+                --ss-amber-soft: #FEF3C7;
+                --ss-border: #8C7E70;
+                --ss-divider: #E2D9CE;
+                --ss-shadow: 0 12px 32px rgba(31, 26, 23, 0.06);
+            }
+            body {
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: var(--ss-bg); color: var(--ss-text);
+                line-height: 1.5; min-height: 100vh; overflow-x: hidden;
+            }
+            h1, h2, h3, .ss-serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.015em; }
+        }
+
+        @layer components {
+            .ss-tab-btn {
+                min-height: 36px; padding: 6px 14px; border-radius: 9999px;
+                border: 1px solid transparent; background: transparent;
+                color: var(--ss-text); font-family: inherit; font-weight: 700; font-size: 13px;
+                text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+            }
+            .ss-tab-btn:hover { background: var(--ss-sand); }
+
+            .ss-main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; display: flex; flex-direction: column; gap: 20px; }
+            .ss-card {
+                background: var(--ss-card); border: 1px solid var(--ss-divider);
+                border-radius: 22px; padding: 24px; box-shadow: var(--ss-shadow);
+            }
+            .ss-badge-olive {
+                display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-olive-soft); color: var(--ss-olive);
+                border: 1px solid var(--ss-olive); font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-badge-amber {
+                display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+                border-radius: 9999px; background: var(--ss-amber-soft); color: var(--ss-amber);
+                border: 1px solid var(--ss-amber); font-size: 12px; font-weight: 700; white-space: nowrap;
+            }
+            .ss-btn {
+                min-height: 40px; padding: 8px 16px; border-radius: 9999px;
+                font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+                display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                text-decoration: none; white-space: nowrap; word-break: normal;
+            }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border: 1px solid var(--ss-terra); }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border: 1px solid var(--ss-border); }
+
+            .ss-table-scroll {
+                overflow-x: auto; border: 1px solid var(--ss-border); border-radius: 18px; background: var(--ss-card);
+                scrollbar-color: rgba(140, 126, 112, 0.5) transparent;
+            }
+            .ss-table-scroll:hover { scrollbar-color: rgba(181, 68, 28, 1) transparent; }
+            table.ss-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+            table.ss-table caption {
+                caption-side: top; text-align: left; font-size: 13px; color: var(--ss-muted);
+                padding: 10px 14px; background: var(--ss-ivory); border-bottom: 1px solid var(--ss-divider); font-weight: 600;
+            }
+            table.ss-table th, table.ss-table td {
+                padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--ss-divider);
+                font-size: 14px; vertical-align: middle; position: relative;
+            }
+            table.ss-table th {
+                background: var(--ss-ivory); font-size: 12px; font-weight: 700;
+                text-transform: uppercase; letter-spacing: 0.04em; color: var(--ss-muted);
+            }
+            table.ss-table th:last-child, table.ss-table td:last-child { width: 1%; white-space: nowrap; }
+            table.ss-table td .ss-btn { white-space: nowrap !important; word-break: keep-all !important; min-width: max-content; }
+            tr.ss-notif-unread { background: var(--ss-terra-soft); }
+            .ss-col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; border-right: 2px solid rgba(92,81,72,0.72); }
+
+            .ss-backdrop {
+                display: none; position: fixed; inset: 0; z-index: 100;
+                background: rgba(31, 26, 23, 0.48); backdrop-filter: blur(4px);
+                align-items: flex-end; justify-content: center; padding: 14px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet { width: 100%; max-width: 480px; background: var(--ss-card); border: 1px solid var(--ss-border); border-radius: 26px; padding: 24px; }
+            .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
+            .ss-toast {
+                position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px);
+                background: var(--ss-text); color: #FFFFFF; padding: 12px 20px; border-radius: 9999px;
+                font-size: 14px; font-weight: 600; z-index: 150; opacity: 0; pointer-events: none; transition: all 0.22s ease;
+            }
+            .ss-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+            @media (max-width: 860px) {
+                .ss-nav { display: none; }
+                .ss-burger-btn { display: inline-flex; }
+                .ss-card { padding: 18px 14px; }
+                .ss-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row">
+            <a href="{{ back_url }}" class="ss-brand">
+                <span class="ss-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <path d="M18.5 16.5A8 8 0 0 1 5.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+                        <polygon points="10,8.2 16.8,12 10,15.8" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-amber ss-brand-role-pill" data-ss-hdr-i18n="roleNotifications">Centru Notificări</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+                <div class="ss-flag-switch" role="group" aria-label="Limbă">
+                    <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" id="btn-lang-en" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigație Notificări">
+                <a href="{{ back_url }}" class="ss-tab-btn" data-ss-hdr-i18n="backPanel">&larr; Înapoi la Panou</a>
+                <a href="/sponsorsync/despre" class="ss-tab-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="mobile-menu-btn" class="ss-burger-btn" aria-expanded="false" aria-controls="mobile-nav-sheet" aria-label="Meniu Notificări" onclick="toggleMobileMenu()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-main">
+        <section class="ss-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                <div>
+                    <span class="ss-badge-olive">Istoric Complet Citite &amp; Necitite</span>
+                    <h1 class="ss-serif" style="font-size:24px;margin-top:6px;">Notificările Mele</h1>
+                    <p style="font-size:14px;color:var(--ss-muted);">Sortate automat descrescător după data și ora primirii.</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <button type="button" class="ss-btn ss-btn-primary" onclick="markAllNotificationsRead()">Marchează toate citite</button>
+                    <button type="button" class="ss-btn ss-btn-secondary" onclick="exportNotifCSV()">Exportă CSV</button>
+                </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" id="nf-flt-all" class="ss-btn ss-btn-primary" onclick="setReadFilter('all')">Toate (<span id="nf-cnt-all">0</span>)</button>
+                    <button type="button" id="nf-flt-unread" class="ss-btn ss-btn-secondary" onclick="setReadFilter('unread')">Necitite (<span id="nf-cnt-unread">0</span>)</button>
+                    <button type="button" id="nf-flt-read" class="ss-btn ss-btn-secondary" onclick="setReadFilter('read')">Citite (<span id="nf-cnt-read">0</span>)</button>
+                </div>
+                <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                    <span>Rânduri / pagină:</span>
+                    <select id="nf-page-size" style="padding:6px 10px;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-ivory);color:var(--ss-text);font-size:13px;" onchange="nfPageSize=parseInt(this.value,10)||10;nfCurrentPage=1;renderNotifTable()">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="ss-table-scroll" tabindex="0">
+                <table class="ss-table" id="notif-history-table">
+                    <caption>Istoricul complet al notificărilor primite, sortat descrescător după timestamp.</caption>
+                    <thead>
+                        <tr>
+                            <!-- Column 1: Received Timestamp -->
+                            <th scope="col">Data Primirii<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                            <!-- Column 2: Status Read/Unread -->
+                            <th scope="col">Stare<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                            <!-- Column 3: Event Title & Message -->
+                            <th scope="col">Notificare<span class="ss-col-resizer" onmousedown="startColResize(event,this)"></span></th>
+                            <!-- Column 4: Actions -->
+                            <th scope="col">Acțiuni</th>
+                        </tr>
+                        <tr style="background:var(--ss-ivory);">
+                            <td style="padding:8px;"><input type="date" id="nf-date-flt" onchange="nfCurrentPage=1;renderNotifTable()" aria-label="Filtru dată notificare" style="width:100%;padding:5px 7px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                            <td style="padding:8px;"></td>
+                            <td style="padding:8px;"><input type="text" id="nf-txt-flt" oninput="nfCurrentPage=1;renderNotifTable()" placeholder="Caută în titlu sau mesaj..." style="width:100%;padding:6px 8px;border:1px solid var(--ss-border);border-radius:8px;background:var(--ss-card);color:var(--ss-text);font-size:13px;"></td>
+                            <td style="padding:8px;"></td>
+                        </tr>
+                    </thead>
+                    <tbody id="nf-tbody"></tbody>
+                </table>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--ss-muted);">
+                <span id="nf-page-info">Pagina 1 / 1</span>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" id="nf-prev" class="ss-btn ss-btn-secondary" onclick="nfCurrentPage--;renderNotifTable()">Anterior</button>
+                    <button type="button" id="nf-next" class="ss-btn ss-btn-secondary" onclick="nfCurrentPage++;renderNotifTable()">Următor</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-nav-sheet" class="ss-backdrop" onclick="if(event.target===this)closeSheet('mobile-nav-sheet')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <h3 class="ss-serif" style="font-size:20px;margin-bottom:14px;">Meniu Notificări</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="{{ back_url }}" class="ss-btn ss-btn-primary" data-ss-hdr-i18n="backPanel">&larr; Înapoi la Panou</a>
+                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary" data-ss-hdr-i18n="navAbout">Despre</a>
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="ss-mob-lang-row">
+                    <button type="button" class="ss-flag-btn" data-flag="ro" onclick="SponsorSyncUI.setGlobalLang('ro');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">RO</span></button>
+                    <button type="button" class="ss-flag-btn" data-flag="en" onclick="SponsorSyncUI.setGlobalLang('en');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">EN</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        let NOTIF_PACK = {{ notif_json | tojson }};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
+        let itemsList = NOTIF_PACK.items || [];
+        let readFilter = 'all';
+        let nfPageSize = 10;
+        let nfCurrentPage = 1;
+
+        function showToast(msg) {
+            const el = document.getElementById('ss-toast'); el.textContent = msg; el.classList.add('show');
+            clearTimeout(window._ssToastTimer); window._ssToastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+        window.showToast = showToast;
+        function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+        function safeUrl(url, allowRelative) {
+            const s = String(url || '').trim();
+            if (!s) return '#';
+            if (/^https?:\/\//i.test(s)) return s;
+            if (allowRelative && s.charAt(0) === '/' && s.charAt(1) !== '/') return s;
+            return '#';
+        }
+        function toggleMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn'); const sh = document.getElementById('mobile-nav-sheet');
+            const open = !sh.classList.contains('open'); sh.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function closeSheet(id) {
+            const el = document.getElementById(id); if (el) el.classList.remove('open');
+            if (id === 'mobile-nav-sheet') document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet('mobile-nav-sheet'); });
+
+        function setReadFilter(mode) {
+            readFilter = mode;
+            nfCurrentPage = 1;
+            document.getElementById('nf-flt-all').className = mode === 'all' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            document.getElementById('nf-flt-unread').className = mode === 'unread' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            document.getElementById('nf-flt-read').className = mode === 'read' ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
+            renderNotifTable();
+        }
+
+        function getFilteredNotifications() {
+            const dFlt = (document.getElementById('nf-date-flt')?.value || '').trim();
+            const q = (document.getElementById('nf-txt-flt')?.value || '').toLowerCase().trim();
+            return itemsList.filter(it => {
+                if (readFilter === 'unread' && it.is_read) return false;
+                if (readFilter === 'read' && !it.is_read) return false;
+                if (dFlt && !(it.created_iso || '').startsWith(dFlt)) return false;
+                if (q && !(`${it.title} ${it.body}`).toLowerCase().includes(q)) return false;
+                return true;
+            });
+        }
+
+        function renderNotifTable() {
+            const unreadCnt = itemsList.filter(x => !x.is_read).length;
+            document.getElementById('nf-cnt-all').textContent = itemsList.length;
+            document.getElementById('nf-cnt-unread').textContent = unreadCnt;
+            document.getElementById('nf-cnt-read').textContent = itemsList.length - unreadCnt;
+
+            const filtered = getFilteredNotifications();
+            const totalP = Math.max(1, Math.ceil(filtered.length / nfPageSize));
+            if (nfCurrentPage > totalP) nfCurrentPage = totalP;
+            if (nfCurrentPage < 1) nfCurrentPage = 1;
+            const page = filtered.slice((nfCurrentPage - 1) * nfPageSize, nfCurrentPage * nfPageSize);
+
+            const tbody = document.getElementById('nf-tbody');
+            tbody.innerHTML = page.length ? page.map(n => `
+                <tr class="${n.is_read ? '' : 'ss-notif-unread'}">
+                    <td style="white-space:nowrap;font-size:13px;color:var(--ss-muted);">${escapeHtml(n.created_display)}</td>
+                    <td><span class="${n.is_read ? 'ss-badge-olive' : 'ss-badge-amber'}">${n.is_read ? 'Citită' : 'Necitită'}</span></td>
+                    <td>
+                        <strong>${escapeHtml(n.title)}</strong>
+                        <div style="font-size:13px;color:var(--ss-muted);margin-top:2px;">${escapeHtml(n.body)}</div>
+                    </td>
+                    <td>
+                        <div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center;">
+                            ${n.link_url ? `<a href="${escapeHtml(safeUrl(n.link_url, true))}" class="ss-btn ss-btn-primary" style="min-height:34px;padding:4px 12px;font-size:12px;">Deschide</a>` : ''}
+                            ${!n.is_read ? `<button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 11px;font-size:12px;" onclick="markOneRead(${n.id})">Marchează citită</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--ss-muted);padding:20px;">Nicio notificare pentru filtrul curent.</td></tr>';
+
+            document.getElementById('nf-page-info').textContent = `Pagina ${nfCurrentPage} / ${totalP}`;
+            document.getElementById('nf-prev').disabled = nfCurrentPage <= 1;
+            document.getElementById('nf-next').disabled = nfCurrentPage >= totalP;
+        }
+
+        async function markOneRead(nid) {
+            try {
+                const res = await fetch('/api/sponsorsync/notifications/read', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notification_id: nid })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    itemsList = data.items || [];
+                    renderNotifTable();
+                    if (window.SponsorSyncUI && window.SponsorSyncUI.refreshNotifications) window.SponsorSyncUI.refreshNotifications();
+                }
+            } catch (e) { showToast('Eroare de conexiune.'); }
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                const res = await fetch('/api/sponsorsync/notifications/read', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ all: true })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    itemsList = data.items || [];
+                    renderNotifTable();
+                    if (window.SponsorSyncUI && window.SponsorSyncUI.refreshNotifications) window.SponsorSyncUI.refreshNotifications();
+                    showToast('Toate notificările au fost marcate ca citite!');
+                }
+            } catch (e) { showToast('Eroare de conexiune.'); }
+        }
+
+        function sanitizeCsvCell(val) {
+            let s = String(val === null || val === undefined ? '' : val);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        function exportNotifCSV() {
+            const rows = getFilteredNotifications();
+            let csv = 'DataPrimirii,Stare,Titlu,Mesaj,Link\n';
+            rows.forEach(n => { csv += [n.created_display, n.is_read ? 'Citită' : 'Necitită', n.title, n.body, n.link_url || '-'].map(sanitizeCsvCell).join(',') + '\n'; });
+            const objUrl = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = objUrl;
+            a.download = 'sponsorsync_notificari.csv'; a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            showToast('CSV notificări descărcat.');
+        }
+
+        let resizingTh = null, resizeStartX = 0, resizeStartW = 0;
+        function startColResize(e, h) {
+            e.stopPropagation(); e.preventDefault();
+            resizingTh = h.parentElement; resizeStartX = e.pageX; resizeStartW = resizingTh.offsetWidth;
+            document.addEventListener('mousemove', onResMove); document.addEventListener('mouseup', onResStop);
+        }
+        function onResMove(e) { if (resizingTh) resizingTh.style.width = Math.max(90, resizeStartW + (e.pageX - resizeStartX)) + 'px'; }
+        function onResStop() { resizingTh = null; document.removeEventListener('mousemove', onResMove); document.removeEventListener('mouseup', onResStop); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') document.querySelectorAll('.ss-backdrop.open').forEach(el => closeSheet(el.id));
+        });
+
+        renderNotifTable();
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+</body>
+</html>
