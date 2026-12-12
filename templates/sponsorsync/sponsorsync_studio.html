@@ -641,16 +641,16 @@
         <div id="view-builder" style="display:flex;flex-direction:column;gap:14px;">
 
             <!-- Valul 2 (010, 011, 015): Compact Executive Utility Ribbon -->
-            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;padding:8px 12px;">
-                <button type="button" id="ss-system-status-pill" onclick="refreshSystemStatusPill(true)" data-testid="system-status-pill" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--ss-divider);background:var(--ss-ivory);color:var(--ss-text);font-size:12px;font-weight:700;cursor:pointer;max-width:100%;">
+            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;padding:6px 12px;gap:8px;">
+                <button type="button" id="ss-system-status-pill" onclick="refreshSystemStatusPill(true)" data-testid="system-status-pill" style="display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;border:1px solid var(--ss-divider);background:var(--ss-ivory);color:var(--ss-text);font-size:12px;font-weight:700;cursor:pointer;max-width:100%;">
                     <span id="ss-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ss-olive);display:inline-block;flex-shrink:0;box-shadow:0 0 0 3px rgba(16,185,129,0.22);"></span>
                     <span id="ss-status-text">Studio Live Ready</span>
                 </button>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;">
-                    <button type="button" id="btn-jury-demo-mode" data-testid="jury-demo-toggle" class="ss-btn ss-btn-secondary" style="font-size:12px;padding:7px 14px;" onclick="toggleJuryDemoMode()">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;">
+                    <button type="button" id="btn-jury-demo-mode" data-testid="jury-demo-toggle" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="toggleJuryDemoMode()">
                         <span data-i18n="btnJuryDemo">Mod Demo Juriu (4 min)</span>
                     </button>
-                    <a href="/api/sponsorsync/jury-onepager.pdf" target="_blank" rel="noopener" class="ss-btn ss-btn-secondary" style="font-size:12px;padding:7px 14px;" data-testid="jury-onepager-btn">
+                    <a href="/api/sponsorsync/jury-onepager.pdf" target="_blank" rel="noopener" class="ss-btn ss-btn-ghost ss-btn-compact" data-testid="jury-onepager-btn">
                         <span data-i18n="btnOnePagerPdf">Executive Jury One-Pager PDF</span>
                     </a>
                 </div>
@@ -665,11 +665,11 @@
                     </div>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                         <div style="padding:6px 14px;border-radius:999px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-weight:800;font-size:15px;color:var(--ss-text);font-variant-numeric:tabular-nums;" id="ss-demo-timer">04:00</div>
-                        <button type="button" id="btn-demo-timer-toggle" class="ss-btn ss-btn-primary" style="font-size:12px;padding:7px 14px;" onclick="toggleDemoTimer()">Start 4:00</button>
-                        <button type="button" class="ss-btn ss-btn-secondary" style="font-size:12px;padding:7px 12px;" onclick="resetDemoTimer()">Reset</button>
-                        <button type="button" id="btn-demo-offline-toggle" data-testid="demo-offline-toggle" class="ss-btn ss-btn-secondary" style="font-size:12px;padding:7px 12px;" onclick="toggleDemoOfflineMode()">Simulează Offline (Art. 12.2)</button>
+                        <button type="button" id="btn-demo-timer-toggle" class="ss-btn ss-btn-primary ss-btn-compact" onclick="toggleDemoTimer()">Start 4:00</button>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="resetDemoTimer()">Reset</button>
+                        <button type="button" id="btn-demo-offline-toggle" data-testid="demo-offline-toggle" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleDemoOfflineMode()">Simulează Offline (Art. 12.2)</button>
                         <span id="ss-demo-offline-badge" class="ss-hidden ss-badge-olive">Motor Fallback Local Activ</span>
-                        <button type="button" class="ss-btn ss-btn-secondary" style="font-size:12px;padding:7px 12px;" onclick="toggleJuryDemoMode(false)" aria-label="Închide">&times;</button>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleJuryDemoMode(false)" aria-label="Închide">&times;</button>
                     </div>
                 </div>
                 <div id="ss-jury-demo-stages" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;max-width:100%;"></div>
@@ -700,31 +700,19 @@
                 </div>
             </div>
 
-            <!-- Valul 2 (009): Impact & ROI Simulator with Real Inline SVG Sparklines -->
-            <section id="ss-impact-roi-card" data-testid="impact-roi-simulator" class="ss-card" style="padding:12px 16px;max-width:100%;box-sizing:border-box;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                    <div>
-                        <span class="ss-badge-olive" data-i18n="impactBadge">Impact Măsurabil &amp; Simulator ROI</span>
-                        <h2 class="ss-section-title" style="margin-top:4px;font-size:17px;" data-i18n="impactTitle">Valoare Operațională în Timp Real (Brief &rarr; Sign-Off)</h2>
-                    </div>
-                    <span id="ss-impact-context-pill" class="ss-badge-olive">Live Telemetry</span>
-                </div>
-                <div id="ss-impact-roi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;max-width:100%;"></div>
-            </section>
-
             <!-- Step 1: 1-Click Templates & Brief Parser -->
-            <section class="ss-card" id="studio-step-1-card">
+            <section class="ss-card" id="studio-step-1-card" style="padding:20px 22px;">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                     <div>
                         <span class="ss-badge-olive" data-i18n="step1Badge">Pasul 1 &middot; Brief Campanie</span>
                         <h1 class="ss-section-title" style="margin-top:6px;" data-i18n="step1Title">Configurează campania în 30 de secunde</h1>
                         <p class="ss-muted" data-i18n="step1Sub">Alege un șablon de industrie într-un click sau încarcă brief-ul (.pdf / .docx) pentru extragerea cerințelor.</p>
                     </div>
-                    <label id="studio-brief-upload-lbl" class="ss-btn ss-btn-secondary" style="cursor:pointer;"
+                    <label id="studio-brief-upload-lbl" class="ss-btn ss-btn-secondary ss-btn-compact" style="cursor:pointer;min-height:38px;padding:7px 14px;"
                            data-ss-tip-ro="Încarcă un document .pdf sau .docx; textul este extras direct în RAM (0 MB salvați pe disc) în cele 3 liste de cerințe."
                            data-ss-tip-en="Upload a .pdf or .docx client brief; rules are parsed strictly in RAM with 0 MB saved on disk.">
                         <input type="file" id="brief-file-input" accept=".pdf,.docx,.txt" style="display:none;" onchange="handleBriefFileUpload(this)">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -733,7 +721,7 @@
                     </label>
                 </div>
 
-                <div id="studio-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:12.5px;color:var(--ss-muted);">Notă GDPR (Art. 9.5): Datele demo și mărcile din preseturi sunt strict fictive. Nu introduceți date personale reale (email, telefon, CNP) în brief-urile trimise spre analiză AI.</div>
+                <div id="studio-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin-top:10px;padding:7px 12px;border-radius:8px;background:var(--ss-ivory);border:1px solid #EAE3D8;font-size:12px;color:var(--ss-muted);">Notă GDPR (Art. 9.5): Datele demo și mărcile din preseturi sunt strict fictive. Nu introduceți date personale reale (email, telefon, CNP) în brief-urile trimise spre analiză AI.</div>
 
                 <!-- 4 Industry Quick Presets (#032) -->
                 <div id="studio-tpl-grid" class="ss-tpl-grid">
@@ -823,10 +811,10 @@
                             </label>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                            <button type="button" class="ss-btn ss-btn-secondary" onclick="openSaveTemplateSheet()">
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="openSaveTemplateSheet()">
                                 Salvează ca Șablon
                             </button>
-                            <button type="button" id="btn-parse-text" class="ss-btn ss-btn-secondary" onclick="parseBriefFromTextarea()">
+                            <button type="button" id="btn-parse-text" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="parseBriefFromTextarea()">
                                 <span data-i18n="btnExtractRules">Extrage cerințele în etichete</span>
                             </button>
                         </div>
@@ -892,30 +880,30 @@
                             <h2 class="ss-section-title" style="margin-top:6px;" data-i18n="step2Title">Alocă creatorii potriviți pe campanie</h2>
                             <p class="ss-muted" data-i18n="step2Sub">Sistemul semnalează automat dacă un creator a promovat recent un brand concurent din lista de restricții.</p>
                         </div>
-                        <button type="button" class="ss-btn ss-btn-secondary" onclick="openSheet('sheet-add-creator')">
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="openSheet('sheet-add-creator')">
                             + <span data-i18n="btnNewCreator">Adaugă Creator Nou</span>
                         </button>
                     </div>
 
                     <!-- Niche + Multi-Platform Social Filters (#084, #007) -->
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;">
-                        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="niche-pills">
-                            <button type="button" class="ss-btn ss-btn-primary" style="min-height:40px;padding:6px 16px;" data-niche="all" onclick="filterNiche('all', this)">Toate nișele</button>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 16px;" data-niche="Festival" onclick="filterNiche('Festival', this)">Festival</button>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 16px;" data-niche="Muzica" onclick="filterNiche('Muzica', this)">Muzică</button>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 16px;" data-niche="Vlog" onclick="filterNiche('Vlog', this)">Vlog</button>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 16px;" data-niche="Urban" onclick="filterNiche('Urban', this)">Urban</button>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;">
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="niche-pills">
+                            <button type="button" class="ss-btn ss-btn-primary ss-btn-compact" data-niche="all" onclick="filterNiche('all', this)">Toate nișele</button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" data-niche="Festival" onclick="filterNiche('Festival', this)">Festival</button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" data-niche="Muzica" onclick="filterNiche('Muzica', this)">Muzică</button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" data-niche="Vlog" onclick="filterNiche('Vlog', this)">Vlog</button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" data-niche="Urban" onclick="filterNiche('Urban', this)">Urban</button>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                            <input type="search" id="flt-cr-search" class="ss-input" style="min-height:40px;padding:6px 12px;width:210px;max-width:100%;font-size:13px;" placeholder="Caută creator / @handle..." aria-label="Caută creator" oninput="renderCreatorsGrid()">
-                            <select id="flt-cr-platform" class="ss-select" style="min-height:40px;padding:6px 28px 6px 12px;width:auto;font-size:13px;" onchange="renderCreatorsGrid()">
+                            <input type="search" id="flt-cr-search" class="ss-input" style="min-height:36px;padding:5px 12px;width:200px;max-width:100%;font-size:13px;" placeholder="Caută creator / @handle..." aria-label="Caută creator" oninput="renderCreatorsGrid()">
+                            <select id="flt-cr-platform" class="ss-select" style="min-height:36px;padding:5px 28px 5px 12px;width:auto;font-size:13px;" onchange="renderCreatorsGrid()">
                                 <option value="">Toate platformele</option>
                                 <option value="tiktok">TikTok</option>
                                 <option value="instagram">Instagram</option>
                                 <option value="youtube">YouTube</option>
                                 <option value="facebook">Facebook</option>
                             </select>
-                            <select id="flt-cr-min-foll" class="ss-select" style="min-height:40px;padding:6px 28px 6px 12px;width:auto;font-size:13px;" onchange="renderCreatorsGrid()">
+                            <select id="flt-cr-min-foll" class="ss-select" style="min-height:36px;padding:5px 28px 5px 12px;width:auto;font-size:13px;" onchange="renderCreatorsGrid()">
                                 <option value="0">Toate audiențele</option>
                                 <option value="10000">10K+ followeri</option>
                                 <option value="50000">50K+ followeri</option>
@@ -925,12 +913,12 @@
                         </div>
                     </div>
 
-                    <div id="studio-whatif-bar" style="display:flex;flex-direction:column;gap:10px;padding:13px 15px;margin-top:12px;margin-bottom:14px;border-radius:16px;background:var(--ss-ivory);border:1px solid var(--ss-divider);">
-                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                            <div style="font-size:13px;font-weight:700;color:var(--ss-text);">Optimizator Buget (What-If) fără conflicte cu rivali:</div>
-                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;font-size:12.5px;" onclick="optimizeCreatorSelection('reach')">Reach Maxim în Buget</button>
-                                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 13px;font-size:12.5px;" onclick="optimizeCreatorSelection('reliability')">Rată V1 Maximă în Buget</button>
+                    <div id="studio-whatif-bar" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;margin-top:10px;margin-bottom:12px;border-radius:12px;background:var(--ss-ivory);border:1px solid #EAE3D8;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="font-size:12.5px;font-weight:700;color:var(--ss-text);">Optimizator Buget (What-If) fără conflicte cu rivali:</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="optimizeCreatorSelection('reach')">Reach Maxim în Buget</button>
+                                <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="optimizeCreatorSelection('reliability')">Rată V1 Maximă în Buget</button>
                             </div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:5px;">
@@ -938,7 +926,7 @@
                                 <span id="whatif-budget-pct">Buget alocat: 0% (0 / 0 EUR)</span>
                                 <span id="whatif-reach-summary">Reach estimat: 0 | CPM: 0.00 EUR</span>
                             </div>
-                            <div style="height:8px;border-radius:999px;background:var(--ss-divider);overflow:hidden;width:100%;">
+                            <div style="height:6px;border-radius:999px;background:var(--ss-divider);overflow:hidden;width:100%;">
                                 <div id="whatif-budget-bar-fill" style="height:100%;width:0%;background:var(--ss-olive);border-radius:999px;transition:width 0.25s ease, background-color 0.2s ease;"></div>
                             </div>
                         </div>
@@ -948,6 +936,18 @@
                     <div id="creators-pagination-bar" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;"></div>
                 </div>
             </section>
+
+            <!-- Valul 2 (009): Impact & ROI Simulator (compact 1-row strip below Step 2, always visible for TC-327) -->
+            <section id="ss-impact-roi-card" data-testid="impact-roi-simulator" class="ss-card" style="padding:14px 18px;max-width:100%;box-sizing:border-box;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                        <span class="ss-badge-olive" data-i18n="impactBadge">Impact Măsurabil &amp; Simulator ROI</span>
+                        <h2 class="ss-section-title" style="font-size:16px;" data-i18n="impactTitle">Valoare Operațională în Timp Real (Brief &rarr; Sign-Off)</h2>
+                    </div>
+                    <span id="ss-impact-context-pill" class="ss-badge-olive">Live Telemetry</span>
+                </div>
+                <div id="ss-impact-roi-grid" class="ss-roi-strip-grid"></div>
+            </section>
         </div>
 
         <!-- ================================================================= -->
@@ -956,56 +956,61 @@
         <div id="view-campaigns" class="ss-hidden" style="display:flex;flex-direction:column;gap:22px;">
 
             <!-- Campaign Switcher Cards -->
-            <section class="ss-card">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <section class="ss-card" style="padding:18px 22px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
                     <div>
                         <h1 class="ss-section-title" data-i18n="hubTitle">Campanii Active &amp; Link-uri QR Partajabile</h1>
                         <p class="ss-muted" data-i18n="hubSub">Trimite link-ul pe WhatsApp sau proiectează codul QR pe ecran pentru scanare directă cu telefonul.</p>
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
                         <span id="live-sync-pill" class="ss-badge-olive">Auto-sync 3s activ</span>
-                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:42px;padding:8px 15px;" onclick="refreshBootstrap()">
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="refreshBootstrap()">
                             <span data-i18n="btnRefresh">Sincronizează Starea</span>
                         </button>
-                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:42px;padding:8px 15px;color:var(--ss-terra);border-color:var(--ss-terra);" onclick="openSheet('sheet-reset-demo')">
+                        <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" style="color:var(--ss-terra);" onclick="openSheet('sheet-reset-demo')">
                             Reset Scenariu Demo
                         </button>
                     </div>
                 </div>
 
-                <div id="campaign-search-dropdown-slot" style="margin-bottom:12px;"></div>
-                <div id="campaign-selector-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;"></div>
+                <div id="campaign-search-dropdown-slot" style="margin-bottom:10px;"></div>
+                <div id="campaign-selector-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;"></div>
             </section>
 
             <!-- Active Campaign QR Cards & Brand Hub Link -->
-            <section class="ss-card" id="selected-campaign-panel">
-                <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--ss-divider);">
-                    <div>
+            <section class="ss-card" id="selected-campaign-panel" style="padding:20px 22px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--ss-divider);">
+                    <div style="min-width:0;">
                         <span id="sel-camp-badge" class="ss-badge-olive">Campanie Activă</span>
                         <h2 id="sel-camp-title" class="ss-section-title" style="margin-top:6px;">-</h2>
                         <p id="sel-camp-meta" class="ss-muted">-</p>
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                        <button type="button" class="ss-btn ss-btn-secondary" onclick="openEditorialCalendarSheet()">
-                            Calendar Editorial
-                        </button>
-                        <button type="button" class="ss-btn ss-btn-secondary" onclick="duplicateSelectedCampaign()">
-                            Duplică Campanie
-                        </button>
-                        <button type="button" class="ss-btn ss-btn-secondary" onclick="downloadSelectedCampaignZip()">
-                            Descarcă Pachet ZIP
-                        </button>
-                        <button type="button" class="ss-btn ss-btn-olive" onclick="openQrModalForSelectedBrand()">
-                            QR Panou Brand
-                        </button>
-                        <button type="button" class="ss-btn ss-btn-secondary" onclick="shareWhatsAppBrandHub()">
-                            Trimite Brand pe WhatsApp
-                        </button>
+                    <div class="ss-camp-actions-bar">
+                        <div class="ss-camp-actions-group">
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="openEditorialCalendarSheet()">
+                                Calendar Editorial
+                            </button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="duplicateSelectedCampaign()">
+                                Duplică Campanie
+                            </button>
+                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="shareWhatsAppBrandHub()">
+                                Trimite Brand pe WhatsApp
+                            </button>
+                        </div>
+                        <span class="ss-camp-actions-sep" aria-hidden="true"></span>
+                        <div class="ss-camp-actions-group">
+                            <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="downloadSelectedCampaignZip()">
+                                Descarcă Pachet ZIP
+                            </button>
+                            <button type="button" class="ss-btn ss-btn-olive ss-btn-compact" onclick="openQrModalForSelectedBrand()">
+                                QR Panou Brand
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Quick Creator QR Cards -->
-                <div id="selected-deliverables-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px;"></div>
+                <!-- Quick Creator QR Cards (2 airy columns on Desktop, 1 on Mobile) -->
+                <div id="selected-deliverables-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;margin-top:16px;"></div>
 
                 <!-- Open Casting Applications Panel (#012) -->
                 <div id="selected-casting-applications-wrap" class="ss-hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--ss-divider);">
@@ -1026,7 +1031,7 @@
                         <h3 class="ss-section-title" style="font-size:19px;" data-i18n="tblTitle">Centralizator Livrabile &amp; Buget</h3>
                         <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
                             <span data-i18n="rowsPerPage">Rânduri / pagină:</span>
-                            <select id="deliv-page-size" class="ss-select" style="min-height:38px;padding:4px 10px;width:auto;font-size:13px;" onchange="changeDelivPageSize(this.value)">
+                            <select id="deliv-page-size" class="ss-select" style="min-height:36px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="changeDelivPageSize(this.value)">
                                 <option value="10" selected>10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
@@ -1036,10 +1041,10 @@
 
                     <!-- Top-Right Export CSV / PDF Dropdown (Rule 5.7) -->
                     <div style="position:relative;">
-                        <button type="button" id="deliv-export-btn" class="ss-btn ss-btn-secondary" style="min-height:42px;padding:8px 16px;" aria-expanded="false" aria-controls="deliv-export-menu" onclick="toggleExportMenu(event)">
+                        <button type="button" id="deliv-export-btn" class="ss-btn ss-btn-secondary ss-btn-compact" aria-expanded="false" aria-controls="deliv-export-menu" onclick="toggleExportMenu(event)">
                             Descarcă Tabel (CSV / PDF) &darr;
                         </button>
-                        <div id="deliv-export-menu" class="ss-hidden" style="position:absolute;right:0;top:48px;z-index:30;background:var(--ss-card);border:1px solid var(--ss-border);border-radius:14px;padding:6px;min-width:170px;box-shadow:0 12px 28px rgba(31,26,23,0.14);">
+                        <div id="deliv-export-menu" class="ss-hidden" style="position:absolute;right:0;top:42px;z-index:38;background:var(--ss-card);border:1px solid var(--ss-divider);border-radius:10px;padding:6px;min-width:176px;box-shadow:0 14px 34px rgba(20,19,18,0.14);">
                             <button type="button" onclick="exportDeliverablesCSV()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ss-text);">
                                 Exportă CSV (UTF-8)
                             </button>
@@ -1162,7 +1167,7 @@
                 <span id="sticky-cpm-pill" class="ss-badge-olive">Reach: 0 &middot; CPM: 0.00 EUR</span>
                 <span id="sticky-ad-pill" class="ss-badge-olive">#ad ANPC activ</span>
             </div>
-            <button type="button" id="btn-launch-campaign" class="ss-btn ss-btn-primary ss-btn-locked" onclick="submitNewCampaign()">
+            <button type="button" id="btn-launch-campaign" class="ss-btn ss-btn-primary ss-btn-locked" style="min-height:42px;padding:8px 18px;" onclick="submitNewCampaign()">
                 <span data-i18n="btnLaunch">Lansează Campania &amp; Generează QR</span> &rarr;
             </button>
         </div>
@@ -1243,7 +1248,7 @@
             <p id="qr-modal-sub" class="ss-muted" style="margin-top:4px;">Scanează cu camera telefonului — se deschide direct, fără cont.</p>
 
             <div style="margin:20px auto;width:340px;max-width:100%;aspect-ratio:1/1;background:#FFFFFF;border:2px solid var(--ss-border);border-radius:22px;padding:12px;display:flex;align-items:center;justify-content:center;">
-                <img id="qr-modal-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" alt="SponsorSync QR Code" style="width:100%;height:100%;display:block;">
+                <img id="qr-modal-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" alt="SponsorSync QR Code" style="width:100%;height:100%;display:block;object-fit:contain;" onerror="this.alt='Cod QR indisponibil - foloseste butonul Copiaza Link-ul de mai jos';">
             </div>
 
             <div id="qr-modal-url" style="font-family:monospace;font-size:12px;color:var(--ss-muted);background:var(--ss-ivory);border:1px solid var(--ss-divider);padding:8px 12px;border-radius:12px;word-break:break-all;margin-bottom:16px;"></div>
@@ -1940,9 +1945,9 @@
         function filterNiche(niche, btnEl) {
             activeNiche = niche;
             document.querySelectorAll('#niche-pills button').forEach(b => {
-                b.className = (b.getAttribute('data-niche') === niche) ? 'ss-btn ss-btn-primary' : 'ss-btn ss-btn-secondary';
-                b.style.minHeight = '40px';
-                b.style.padding = '6px 16px';
+                b.className = (b.getAttribute('data-niche') === niche) ? 'ss-btn ss-btn-primary ss-btn-compact' : 'ss-btn ss-btn-ghost ss-btn-compact';
+                b.style.minHeight = '';
+                b.style.padding = '';
             });
             renderCreatorsGrid();
         }
@@ -2027,6 +2032,16 @@
             }
         }
 
+        function formatCreatorDisplayName(fullName, handle) {
+            let name = String(fullName || '').trim();
+            const h = String(handle || '').trim();
+            if (h && name.toLowerCase().includes(h.toLowerCase())) {
+                const esc = h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                name = name.replace(new RegExp('\\s*\\(\\s*' + esc + '\\s*\\)\\s*', 'ig'), ' ').trim();
+            }
+            return name || String(fullName || '').trim();
+        }
+
         function toggleShowAllCreators() {
             showAllCreators = !showAllCreators;
             renderCreatorsGrid();
@@ -2070,43 +2085,45 @@
                 const isSel = selectedCreatorIds.has(cr.id);
                 const conflicts = findExclusivityConflicts(cr);
                 const viewsK = Math.round((cr.avg_views || 0) / 1000) + 'K';
+                const cleanName = formatCreatorDisplayName(cr.full_name, cr.handle);
                 const socials = cr.socials || [];
                 const socialsHtml = socials.length
-                    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                    ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
                         ${socials.map(sr => {
                             const txt = `${escapeHtml(sr.platform)}: ${formatFollowersShort(sr.declared_followers)}`;
                             return sr.profile_url
-                                ? `<a href="${escapeHtml(safeUrl(sr.profile_url, false))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:11.5px;padding:3px 8px;border-radius:10px;background:var(--ss-ivory);border:1px solid var(--ss-divider);color:var(--ss-text);text-decoration:none;font-weight:600;">${txt} &nearr;</a>`
-                                : `<span style="font-size:11.5px;padding:3px 8px;border-radius:10px;background:var(--ss-ivory);border:1px solid var(--ss-divider);color:var(--ss-text);font-weight:600;">${txt}</span>`;
+                                ? `<a href="${escapeHtml(safeUrl(sr.profile_url, false))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:11px;padding:2px 7px;border-radius:6px;background:var(--ss-ivory);border:1px solid #EAE3D8;color:var(--ss-muted);text-decoration:none;font-weight:600;white-space:nowrap;">${txt} &nearr;</a>`
+                                : `<span style="font-size:11px;padding:2px 7px;border-radius:6px;background:var(--ss-ivory);border:1px solid #EAE3D8;color:var(--ss-muted);font-weight:600;white-space:nowrap;">${txt}</span>`;
                         }).join('')}
                        </div>`
                     : '';
 
                 return `
                     <article class="ss-creator-card ${isSel ? 'selected' : ''}"
+                             style="padding:14px 15px;gap:10px;"
                              onclick="toggleCreatorSelection(${cr.id})"
                              role="checkbox"
                              aria-checked="${isSel ? 'true' : 'false'}"
                              tabindex="0"
                              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCreatorSelection(${cr.id});}">
                         <div>
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                                <div style="display:flex;align-items:center;gap:10px;">
-                                    <div class="ss-avatar">${escapeHtml(cr.avatar_initials)}</div>
-                                    <div>
-                                        <div style="font-weight:700;font-size:15px;">${escapeHtml(cr.full_name)}</div>
-                                        <div style="font-size:13px;color:var(--ss-muted);">${escapeHtml(cr.handle)} &middot; ${escapeHtml(cr.niche)}</div>
+                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                                <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                                    <div class="ss-avatar" style="width:38px;height:38px;font-size:13px;border-radius:10px;">${escapeHtml(cr.avatar_initials)}</div>
+                                    <div style="min-width:0;">
+                                        <div style="font-weight:700;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(cleanName)}">${escapeHtml(cleanName)}</div>
+                                        <div style="font-size:12px;color:var(--ss-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(cr.handle)} &middot; ${escapeHtml(cr.niche)}</div>
                                     </div>
                                 </div>
-                                <span style="font-weight:700;font-size:15px;color:var(--ss-terra);">${Math.round(cr.fee_eur)} EUR</span>
+                                <span style="font-weight:800;font-size:14px;color:var(--ss-terra);white-space:nowrap;flex-shrink:0;">${Math.round(cr.fee_eur)} EUR</span>
                             </div>
-                            <p style="font-size:13px;color:var(--ss-muted);margin-top:10px;">${escapeHtml(cr.bio_short)}</p>
+                            <p style="font-size:12.5px;color:var(--ss-muted);margin-top:8px;line-height:1.4;">${escapeHtml(cr.bio_short)}</p>
                             ${socialsHtml}
                         </div>
 
-                        <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--ss-divider);">
+                        <div style="display:flex;flex-direction:column;gap:7px;padding-top:9px;border-top:1px solid #EAE3D8;">
                             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-                                <span style="font-size:12px;font-weight:600;color:var(--ss-muted);" title="Reliability Index combină rata V1, verificarea canalelor sociale și istoricul aprobărilor.">~${viewsK} views &middot; ${cr.first_pass_rate}% V1 &middot; Reliability ${cr.reliability_score || 90}/100</span>
+                                <span style="font-size:11.5px;font-weight:600;color:var(--ss-muted);" title="Reliability Index combină rata V1, verificarea canalelor sociale și istoricul aprobărilor.">~${viewsK} views &middot; ${cr.first_pass_rate}% V1 &middot; Reliability ${cr.reliability_score || 90}/100</span>
                                 ${conflicts.length > 0
                                     ? `<span class="ss-badge-amber" title="A promovat recent: ${escapeHtml(conflicts.join(', '))}">Conflict rival: ${escapeHtml(conflicts[0])}</span>`
                                     : `<span class="ss-badge-olive">${isSel ? 'Selectat' : 'Fără conflict'}</span>`
@@ -2114,9 +2131,9 @@
                             </div>
                             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
                                 ${renderCreatorVerifBadge(cr)}
-                                <div style="display:flex;gap:6px;align-items:center;">
-                                    <a href="${escapeHtml(cr.media_kit_url || '/sponsorsync/m/creator-' + cr.id)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:4px 10px;font-size:11.5px;">Media Kit</a>
-                                    <button type="button" id="btn-verify-cr-${cr.id}" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:4px 11px;font-size:12px;" onclick="verifyCreatorSocialsLive(${cr.id}, event)">Verifică Live</button>
+                                <div style="display:flex;gap:5px;align-items:center;">
+                                    <a href="${escapeHtml(cr.media_kit_url || '/sponsorsync/m/creator-' + cr.id)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="ss-btn ss-btn-ghost" style="min-height:30px;padding:3px 9px;font-size:11.5px;">Media Kit</a>
+                                    <button type="button" id="btn-verify-cr-${cr.id}" class="ss-btn ss-btn-secondary" style="min-height:30px;padding:3px 10px;font-size:11.5px;" onclick="verifyCreatorSocialsLive(${cr.id}, event)">Verifică Live</button>
                                 </div>
                             </div>
                         </div>
@@ -2358,13 +2375,13 @@
             selBox.innerHTML = quickCards.map(c => {
                 const isAct = (c.id === activeCampaignId);
                 return `
-                    <div class="ss-tpl-card ${isAct ? 'active' : ''}" onclick="selectCampaignCard(${c.id})" style="padding:15px;">
+                    <div class="ss-tpl-card ${isAct ? 'active' : ''}" onclick="selectCampaignCard(${c.id})" style="padding:11px 13px;min-width:0;">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                            <span class="${c.status === 'completed' ? 'ss-badge-olive' : 'ss-badge-amber'}">${escapeHtml(c.brand_name)}</span>
-                            <span style="font-size:12px;font-weight:700;color:var(--ss-muted);">${c.approved_count}/${c.deliverables_count} aprobate</span>
+                            <span class="${c.status === 'completed' ? 'ss-badge-olive' : 'ss-badge-amber'}" style="max-width:65%;">${escapeHtml(c.brand_name)}</span>
+                            <span style="font-size:11.5px;font-weight:700;color:var(--ss-muted);white-space:nowrap;flex-shrink:0;">${c.approved_count}/${c.deliverables_count} aprobate</span>
                         </div>
-                        <strong style="font-size:15px;margin-top:4px;">${escapeHtml(c.title)}</strong>
-                        <span style="display:block;margin-top:4px;">Alocat: ${Math.round(c.allocated_eur)} / ${Math.round(c.budget_eur)} EUR &middot; Termen: ${escapeHtml(c.deadline_display)}</span>
+                        <strong style="font-size:14px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</strong>
+                        <span style="display:block;margin-top:3px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${Math.round(c.allocated_eur)} / ${Math.round(c.budget_eur)} EUR &middot; Termen: ${escapeHtml(c.deadline_display)}</span>
                     </div>
                 `;
             }).join('');
@@ -2414,31 +2431,34 @@
             const cardsEl = document.getElementById('selected-deliverables-cards');
             cardsEl.innerHTML = (current.deliverables || []).map(d => {
                 const stText = formatStatusLabel(d.status);
+                const cleanDelivName = formatCreatorDisplayName(d.creator_name, d.creator_handle);
                 const statusBadge = d.status === 'approved'
-                    ? `<span class="ss-badge-olive">${escapeHtml(stText)} (${d.check_score}/${d.check_total})</span>`
-                    : `<span class="ss-badge-amber">${escapeHtml(stText)}</span>`;
+                    ? `<span class="ss-badge-olive" style="flex-shrink:0;">${escapeHtml(stText)} (${d.check_score}/${d.check_total})</span>`
+                    : `<span class="ss-badge-amber" style="flex-shrink:0;">${escapeHtml(stText)}</span>`;
                 return `
-                    <div class="ss-card-ivory" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-                        <div>
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                <strong>${escapeHtml(d.creator_name)}</strong>
-                                ${statusBadge}
+                    <div class="ss-card-ivory" style="display:flex;flex-direction:column;justify-content:space-between;gap:11px;padding:15px 16px;">
+                        <!-- Zone 1: Creator Identity & Status -->
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                            <div style="min-width:0;">
+                                <strong style="font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(cleanDelivName)}</strong>
+                                <div style="font-size:12.5px;color:var(--ss-muted);margin-top:2px;">
+                                    ${escapeHtml(d.creator_handle)} &middot; Onorariu: <strong style="color:var(--ss-text);">${Math.round(d.agreed_fee_eur)} EUR</strong>
+                                </div>
                             </div>
-                            <div style="font-size:13px;color:var(--ss-muted);margin-top:2px;">
-                                ${escapeHtml(d.creator_handle)} &middot; Onorariu: <strong>${Math.round(d.agreed_fee_eur)} EUR</strong>
-                            </div>
+                            ${statusBadge}
                         </div>
 
+                        <!-- Zone 2: Primary QR Access + Review Actions -->
                         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                            <button type="button" class="ss-btn ss-btn-primary js-ss-qr-btn" style="min-height:40px;padding:7px 13px;font-size:12px;flex:1;"
+                            <button type="button" class="ss-btn ss-btn-primary js-ss-qr-btn" style="min-height:34px;padding:5px 12px;font-size:12px;flex:1;"
                                     data-qr-url="${escapeHtml(safeUrl(d.creator_url, true))}"
-                                    data-qr-title="QR Creator: ${escapeHtml(d.creator_name)}"
+                                    data-qr-title="QR Creator: ${escapeHtml(cleanDelivName)}"
                                     data-qr-desc="Link direct de mobil pentru creator (fara cont).">
                                 QR Creator
                             </button>
-                            <button type="button" class="ss-btn ss-btn-olive js-ss-qr-btn" style="min-height:40px;padding:7px 13px;font-size:12px;flex:1;"
+                            <button type="button" class="ss-btn ss-btn-olive js-ss-qr-btn" style="min-height:34px;padding:5px 12px;font-size:12px;flex:1;"
                                     data-qr-url="${escapeHtml(safeUrl(d.brand_review_url, true))}"
-                                    data-qr-title="QR Brand: ${escapeHtml(d.creator_name)}"
+                                    data-qr-title="QR Brand: ${escapeHtml(cleanDelivName)}"
                                     data-qr-desc="Link de aprobare 1-click pentru sponsor.">
                                 QR Brand
                             </button>
@@ -2446,66 +2466,68 @@
 
                         ${d.status === 'submitted_to_agency' ? `
                         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                            <button type="button" class="ss-btn ss-btn-olive" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;" onclick="agencyPreapprove(${d.id}, 'approve')">
+                            <button type="button" class="ss-btn ss-btn-olive" style="min-height:34px;padding:5px 11px;font-size:12px;flex:1;" onclick="agencyPreapprove(${d.id}, 'approve')">
                                 Pre-aproba &rarr; Brand
                             </button>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;" onclick="openAgencyChangesSheet(${d.id})">
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:5px 11px;font-size:12px;flex:1;" onclick="openAgencyChangesSheet(${d.id})">
                                 Cere Ajustari
                             </button>
                         </div>
                         ` : ''}
 
                         ${(d.published_url || (d.actual_views || 0) > 0) ? `
-                        <div style="font-size:12px;padding:7px 10px;border-radius:10px;background:var(--ss-card);border:1px solid var(--ss-divider);">
+                        <div style="font-size:12px;padding:6px 10px;border-radius:8px;background:var(--ss-card);border:1px solid #EAE3D8;">
                             <strong>Live:</strong> ${d.actual_views || 0} views &middot; CPM real: <strong>${Number(d.real_cpm || 0).toFixed(2)} EUR</strong>
                             ${d.published_url ? ` &middot; <a href="${escapeHtml(safeUrl(d.published_url, false))}" target="_blank" rel="noopener noreferrer" style="color:var(--ss-terra);font-weight:700;">Postare</a>` : ''}
                         </div>
                         ` : ''}
 
+                        <!-- Zone 2B: Documents Pack -->
                         ${d.status === 'approved' ? `
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/pdf?lang=${currentLang}" class="ss-btn ss-btn-olive" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
+                        <div class="ss-deliv-card-docs">
+                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/pdf?lang=${currentLang}" class="ss-btn ss-btn-olive" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;">
                                 Fișa PDF
                             </a>
-                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/docx?lang=${currentLang}" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
+                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/docx?lang=${currentLang}" class="ss-btn ss-btn-ghost" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;">
                                 Anexa DOCX
                             </a>
-                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/efactura.xml" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;">
+                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/efactura.xml" class="ss-btn ss-btn-ghost" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;">
                                 e-Factura XML
                             </a>
-                            <button type="button" onclick="reopenDeliverableFromStudio(${d.id})" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 10px;font-size:11px;">
+                            <button type="button" onclick="reopenDeliverableFromStudio(${d.id})" class="ss-btn ss-btn-ghost" style="min-height:32px;padding:4px 9px;font-size:11px;">
                                 Redeschide
                             </button>
                         </div>
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:10px;background:var(--ss-card);border:1px solid var(--ss-divider);">
-                            <select id="pay-st-${d.id}" class="ss-select" style="min-height:32px;padding:3px 24px 3px 8px;font-size:11.5px;width:auto;">
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 8px;border-radius:10px;background:var(--ss-card);border:1px solid #EAE3D8;">
+                            <select id="pay-st-${d.id}" class="ss-select" style="min-height:32px;padding:3px 26px 3px 8px;font-size:11.5px;width:auto;">
                                 <option value="unpaid" ${(d.payment_status || 'unpaid') === 'unpaid' ? 'selected' : ''}>Neachitat</option>
                                 <option value="awaiting_invoice" ${d.payment_status === 'awaiting_invoice' ? 'selected' : ''}>Asteapta factura</option>
                                 <option value="paid" ${d.payment_status === 'paid' ? 'selected' : ''}>Achitat</option>
                             </select>
                             <input type="text" id="pay-inv-${d.id}" value="${escapeHtml(d.invoice_ref || '')}" placeholder="Nr. factura" style="flex:1;min-width:85px;min-height:32px;padding:4px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:11.5px;">
-                            <span id="pay-ron-${d.id}" style="font-size:11.5px;font-weight:700;color:var(--ss-muted);">${Number(d.fee_ron || 0).toFixed(0)} RON</span>
+                            <span id="pay-ron-${d.id}" style="font-size:11.5px;font-weight:700;color:var(--ss-muted);white-space:nowrap;">${Number(d.fee_ron || 0).toFixed(0)} RON</span>
                             <button type="button" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:3px 10px;font-size:11.5px;" onclick="saveDeliverablePayment(${d.id})">Salveaza Plata</button>
                         </div>
                         ` : `
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
+                        <div class="ss-deliv-card-docs">
+                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
                                 PDF (Blocat)
                             </button>
-                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:36px;padding:5px 11px;font-size:12px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
+                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
                                 DOCX (Blocat)
                             </button>
                         </div>
                         `}
 
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--ss-divider);font-size:12px;">
-                            <button type="button" class="js-ss-wa-share" data-wa-url="${escapeHtml(safeUrl(d.creator_url, true))}" data-wa-title="${escapeHtml(current.title)}" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;cursor:pointer;">
+                        <!-- Zone 3: Subtle Utility Footer -->
+                        <div class="ss-deliv-card-footer">
+                            <button type="button" class="js-ss-wa-share" data-wa-url="${escapeHtml(safeUrl(d.creator_url, true))}" data-wa-title="${escapeHtml(current.title)}" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;cursor:pointer;padding:2px 0;">
                                 Trimite pe WhatsApp
                             </button>
-                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/calendar.ics" style="color:var(--ss-olive);font-weight:700;text-decoration:none;">
+                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/calendar.ics" style="color:var(--ss-olive);font-weight:700;text-decoration:none;padding:2px 0;">
                                 + .ics
                             </a>
-                            <button type="button" onclick="promptTokenRegen(${d.id})" style="border:none;background:transparent;color:var(--ss-muted);font-weight:600;cursor:pointer;">
+                            <button type="button" onclick="promptTokenRegen(${d.id})" style="border:none;background:transparent;color:var(--ss-muted);font-weight:600;cursor:pointer;padding:2px 0;">
                                 Regenereaza token
                             </button>
                         </div>
@@ -2540,7 +2562,7 @@
             document.getElementById('qr-modal-sub').textContent = subtitle;
             document.getElementById('qr-modal-url').textContent = currentQrFullUrl;
             document.getElementById('qr-modal-open-link').href = relPath;
-            document.getElementById('qr-modal-img').src = '/api/sponsorsync/qr.svg?path=' + encodeURIComponent(relPath);
+            document.getElementById('qr-modal-img').src = '/api/sponsorsync/qr.svg?path=' + encodeURIComponent(relPath) + '&_t=' + Date.now();
             openSheet('sheet-qr');
         }
 
@@ -2717,7 +2739,7 @@
                                 <div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(r.brand_name)}</div>
                             </td>
                             <td>
-                                <strong>${escapeHtml(r.creator_name)}</strong>
+                                <strong>${escapeHtml(formatCreatorDisplayName(r.creator_name, r.creator_handle))}</strong>
                                 <div style="font-size:12px;color:var(--ss-muted);">${escapeHtml(r.creator_handle)}</div>
                             </td>
                             <td>${escapeHtml(r.deadline_display)}</td>
@@ -2733,7 +2755,7 @@
                                 <div style="display:flex;flex-wrap:nowrap;gap:5px;align-items:center;">
                                     <button type="button" class="ss-btn ss-btn-secondary js-ss-qr-btn" style="min-height:34px;padding:4px 11px;font-size:12px;"
                                             data-qr-url="${escapeHtml(safeUrl(r.creator_url, true))}"
-                                            data-qr-title="QR Creator: ${escapeHtml(r.creator_name)}"
+                                            data-qr-title="QR Creator: ${escapeHtml(formatCreatorDisplayName(r.creator_name, r.creator_handle))}"
                                             data-qr-desc="Scaneaza link-ul livrabilului.">
                                         QR
                                     </button>
@@ -3259,7 +3281,7 @@
                                     ${conflict ? `<span class="ss-badge-amber">Conflict zi (${dateCounts[r.deadline]} livrabile)</span>` : ''}
                                     <span class="ss-badge-olive">${escapeHtml(r.status)}</span>
                                 </div>
-                                <div style="font-size:13px;margin-top:3px;"><strong>${escapeHtml(r.creator)}</strong> (${escapeHtml(r.handle)}) &middot; ${escapeHtml(r.brand)} &mdash; ${escapeHtml(r.camp)}</div>
+                                <div style="font-size:13px;margin-top:3px;"><strong>${escapeHtml(formatCreatorDisplayName(r.creator, r.handle))}</strong> (${escapeHtml(r.handle)}) &middot; ${escapeHtml(r.brand)} &mdash; ${escapeHtml(r.camp)}</div>
                             </div>
                             <a href="/api/sponsorsync/deliverable/${r.token}/calendar.ics" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 12px;font-size:12px;">+ Calendar (.ics)</a>
                         </div>
@@ -3618,18 +3640,18 @@
 
             grid.innerHTML = metrics.map(m => `
                 <div class="ss-spark-card" style="box-sizing:border-box;max-width:100%;">
-                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <div style="min-width:0;">
-                            <div style="font-size:10.5px;font-weight:700;letter-spacing:0.06em;color:var(--ss-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.lbl}</div>
-                            <div style="font-family:var(--ss-font-display);font-size:26px;font-weight:700;color:var(--ss-text);margin:6px 0 2px;letter-spacing:-0.025em;font-variant-numeric:tabular-nums;">${m.val}</div>
+                            <div style="font-size:10px;font-weight:700;letter-spacing:0.05em;color:var(--ss-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.lbl}</div>
+                            <div style="font-family:var(--ss-font-display);font-size:22px;font-weight:700;color:var(--ss-text);margin:2px 0;letter-spacing:-0.025em;font-variant-numeric:tabular-nums;">${m.val}</div>
                         </div>
-                        <svg width="86" height="28" viewBox="0 0 86 28" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:6px;">
+                        <svg width="72" height="24" viewBox="0 0 86 28" fill="none" aria-hidden="true" style="flex-shrink:0;">
                             <polygon points="${m.pts} 84,27 2,27" fill="${m.color}" fill-opacity="0.18"/>
                             <polyline points="${m.pts}" stroke="${m.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                             <circle cx="84" cy="${m.pts.split(' ').pop().split(',')[1]}" r="2.6" fill="${m.color}"/>
                         </svg>
                     </div>
-                    <div style="font-size:12px;color:var(--ss-muted);">${m.sub}</div>
+                    <div style="font-size:11.5px;color:var(--ss-muted);line-height:1.3;">${m.sub}</div>
                 </div>
             `).join('');
         }

@@ -328,62 +328,115 @@
         </section>
 
         <!-- TAB 1: AGENCIES & USER ACCOUNTS -->
-        <div id="view-adm-agencies" style="display:flex;flex-direction:column;gap:22px;">
-            <!-- Add Agency Card -->
-            <section class="ss-card">
-                <span class="ss-badge-olive">Multi-Agenție</span>
-                <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;">Adaugă Agenție / Studio Partener</h2>
-                <form onsubmit="submitNewAgency(event)" style="display:flex;flex-direction:column;gap:14px;">
-                    <div class="ss-form-grid">
-                        <div class="ss-field">
-                            <input type="text" id="ag-name" class="ss-input" placeholder=" " required>
-                            <label for="ag-name" class="ss-float-lbl">Denumire Agenție / Studio</label>
+        <div id="view-adm-agencies" style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Side-by-Side Creation Forms (Desktop 2 cols / Mobile 1 col, saves ~450px vertical scroll while staying 100% QA-direct) -->
+            <div class="ss-admin-dual-forms">
+                <!-- Add Agency Card -->
+                <section class="ss-card" style="padding:20px 22px;">
+                    <span class="ss-badge-olive">Multi-Agenție</span>
+                    <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;font-size:19px;">Adaugă Agenție / Studio Partener</h2>
+                    <form onsubmit="submitNewAgency(event)" style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="ss-form-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+                            <div class="ss-field">
+                                <input type="text" id="ag-name" class="ss-input" placeholder=" " required>
+                                <label for="ag-name" class="ss-float-lbl">Denumire Agenție / Studio</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="text" id="ag-cui" class="ss-input" placeholder=" ">
+                                <label for="ag-cui" class="ss-float-lbl">Cod Fiscal (CUI / CIF)</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="text" id="ag-reg" class="ss-input" placeholder=" ">
+                                <label for="ag-reg" class="ss-float-lbl">Nr. Reg. Comerțului</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="email" id="ag-email" class="ss-input" placeholder=" ">
+                                <label for="ag-email" class="ss-float-lbl">Email contact agenție</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="text" id="ag-web" class="ss-input" placeholder=" ">
+                                <label for="ag-web" class="ss-float-lbl">Website (opțional)</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="url" id="ag-logo" class="ss-input" placeholder=" ">
+                                <label for="ag-logo" class="ss-float-lbl">URL Siglă White-Label (opțional)</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="text" id="ag-accent" class="ss-input" placeholder=" " value="#B5441C" maxlength="7">
+                                <label for="ag-accent" class="ss-float-lbl">Culoare Accent (#hex)</label>
+                            </div>
                         </div>
                         <div class="ss-field">
-                            <input type="text" id="ag-cui" class="ss-input" placeholder=" ">
-                            <label for="ag-cui" class="ss-float-lbl">Cod Fiscal (CUI / CIF)</label>
+                            <input type="text" id="ag-desc" class="ss-input" placeholder=" ">
+                            <label for="ag-desc" class="ss-float-lbl">Descriere scurtă studio (opțional)</label>
                         </div>
-                        <div class="ss-field">
-                            <input type="text" id="ag-reg" class="ss-input" placeholder=" ">
-                            <label for="ag-reg" class="ss-float-lbl">Nr. Reg. Comerțului</label>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="submit" id="btn-add-agency" class="ss-btn ss-btn-primary ss-btn-compact" style="min-height:38px;padding:7px 16px;">Adaugă Agenția</button>
                         </div>
-                        <div class="ss-field">
-                            <input type="email" id="ag-email" class="ss-input" placeholder=" ">
-                            <label for="ag-email" class="ss-float-lbl">Email contact agenție</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="text" id="ag-web" class="ss-input" placeholder=" ">
-                            <label for="ag-web" class="ss-float-lbl">Website (opțional)</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="url" id="ag-logo" class="ss-input" placeholder=" ">
-                            <label for="ag-logo" class="ss-float-lbl">URL Siglă White-Label (opțional)</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="text" id="ag-accent" class="ss-input" placeholder=" " value="#4F46E5" maxlength="7">
-                            <label for="ag-accent" class="ss-float-lbl">Culoare Accent (#hex)</label>
-                        </div>
-                    </div>
-                    <div class="ss-field">
-                        <input type="text" id="ag-desc" class="ss-input" placeholder=" ">
-                        <label for="ag-desc" class="ss-float-lbl">Descriere scurtă studio (opțional)</label>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;">
-                        <button type="submit" id="btn-add-agency" class="ss-btn ss-btn-primary">Adaugă Agenția</button>
-                    </div>
-                </form>
+                    </form>
+                </section>
 
-                <!-- Agencies Table (Rule 5: 10 rows/page default + CSV/PDF export) -->
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;">
-                    <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
-                        <span>Rânduri / pagină:</span>
-                        <select id="ag-page-size" class="ss-select" style="min-height:38px;padding:4px 10px;width:auto;font-size:13px;" onchange="agPageSize=parseInt(this.value,10)||10;agCurrentPage=1;renderAgenciesTable()">
-                            <option value="10" selected>10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                        </select>
-                    </label>
-                    <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="exportAgenciesCSV()">Exportă Agenții CSV</button>
+                <!-- Create User Account Card -->
+                <section class="ss-card" style="padding:20px 22px;">
+                    <span class="ss-badge-olive">Definire Conturi Agenții &amp; Utilizatori</span>
+                    <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;font-size:19px;">Creează Cont Utilizator (Agenție / Creator / Brand / Admin)</h2>
+                    <form onsubmit="submitNewUser(event)" style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="ss-form-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+                            <div class="ss-field">
+                                <input type="text" id="nu-name" class="ss-input" placeholder=" " required>
+                                <label for="nu-name" class="ss-float-lbl">Nume complet utilizator</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="email" id="nu-email" class="ss-input" placeholder=" " required>
+                                <label for="nu-email" class="ss-float-lbl">Email cont</label>
+                            </div>
+                            <div class="ss-field">
+                                <select id="nu-role" class="ss-select" onchange="toggleNewUserAgencyVisibility()">
+                                    <option value="agency" selected>Agenție / Talent Manager</option>
+                                    <option value="creator">Creator / Artist</option>
+                                    <option value="brand">Brand / Sponsor</option>
+                                    <option value="admin">Admin Studio</option>
+                                </select>
+                                <label for="nu-role" class="ss-float-lbl">Rol cont</label>
+                            </div>
+                            <div class="ss-field" id="nu-agency-wrap">
+                                <select id="nu-agency-id" class="ss-select"></select>
+                                <label for="nu-agency-id" class="ss-float-lbl">Agenția asociată</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="tel" id="nu-phone" class="ss-input" placeholder=" ">
+                                <label for="nu-phone" class="ss-float-lbl">Telefon (opțional)</label>
+                            </div>
+                            <div class="ss-field">
+                                <input type="password" id="nu-pass" class="ss-input" style="padding-right:46px;" placeholder=" " required minlength="6">
+                                <label for="nu-pass" class="ss-float-lbl">Parolă inițială (min. 6 car.)</label>
+                                <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('nu-pass');i.type=(i.type==='password'?'text':'password');">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="submit" id="btn-create-user" class="ss-btn ss-btn-primary ss-btn-compact" style="min-height:38px;padding:7px 16px;">Creează Contul</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Agencies Table Card (Rule 5: 10 rows/page default + CSV export) -->
+            <section class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                    <h3 class="ss-serif" style="font-size:19px;">Registrul Agențiilor Partenere</h3>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                        <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
+                            <span>Rânduri / pagină:</span>
+                            <select id="ag-page-size" class="ss-select" style="min-height:36px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="agPageSize=parseInt(this.value,10)||10;agCurrentPage=1;renderAgenciesTable()">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="exportAgenciesCSV()">Exportă Agenții CSV</button>
+                    </div>
                 </div>
 
                 <div class="ss-table-scroll" tabindex="0">
@@ -433,65 +486,21 @@
                 </div>
             </section>
 
-            <!-- Create User Account + Admin Users Table -->
+            <!-- Admin Users Table Card -->
             <section class="ss-card">
-                <span class="ss-badge-olive">Definire Conturi Agenții &amp; Utilizatori</span>
-                <h2 class="ss-section-title" style="margin-top:6px;margin-bottom:14px;">Creează Cont Utilizator (Agenție / Creator / Brand / Admin)</h2>
-                <form onsubmit="submitNewUser(event)" style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
-                    <div class="ss-form-grid">
-                        <div class="ss-field">
-                            <input type="text" id="nu-name" class="ss-input" placeholder=" " required>
-                            <label for="nu-name" class="ss-float-lbl">Nume complet utilizator</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="email" id="nu-email" class="ss-input" placeholder=" " required>
-                            <label for="nu-email" class="ss-float-lbl">Email cont</label>
-                        </div>
-                        <div class="ss-field">
-                            <select id="nu-role" class="ss-select" onchange="toggleNewUserAgencyVisibility()">
-                                <option value="agency" selected>Agenție / Talent Manager</option>
-                                <option value="creator">Creator / Artist</option>
-                                <option value="brand">Brand / Sponsor</option>
-                                <option value="admin">Admin Studio</option>
-                            </select>
-                            <label for="nu-role" class="ss-float-lbl">Rol cont</label>
-                        </div>
-                        <div class="ss-field" id="nu-agency-wrap">
-                            <select id="nu-agency-id" class="ss-select"></select>
-                            <label for="nu-agency-id" class="ss-float-lbl">Agenția asociată</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="tel" id="nu-phone" class="ss-input" placeholder=" ">
-                            <label for="nu-phone" class="ss-float-lbl">Telefon (opțional)</label>
-                        </div>
-                        <div class="ss-field">
-                            <input type="password" id="nu-pass" class="ss-input" style="padding-right:46px;" placeholder=" " required minlength="6">
-                            <label for="nu-pass" class="ss-float-lbl">Parolă inițială (min. 6 car.)</label>
-                            <button type="button" class="ss-eye-btn" aria-label="Afișează parola" onclick="const i=document.getElementById('nu-pass');i.type=(i.type==='password'?'text':'password');">
-                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;">
-                        <button type="submit" id="btn-create-user" class="ss-btn ss-btn-primary">Creează Contul</button>
-                    </div>
-                </form>
-
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-                    <div style="display:flex;align-items:center;gap:12px;">
-                        <h3 class="ss-serif" style="font-size:19px;">Utilizatori &amp; Resetare Parole</h3>
+                    <h3 class="ss-serif" style="font-size:19px;">Utilizatori &amp; Resetare Parole</h3>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
                         <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
                             <span>Rânduri / pagină:</span>
-                            <select id="usr-page-size" class="ss-select" style="min-height:38px;padding:4px 10px;width:auto;font-size:13px;" onchange="usrPageSize=parseInt(this.value,10)||10;usrCurrentPage=1;renderUsersTable()">
+                            <select id="usr-page-size" class="ss-select" style="min-height:36px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="usrPageSize=parseInt(this.value,10)||10;usrCurrentPage=1;renderUsersTable()">
                                 <option value="10" selected>10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                             </select>
                         </label>
-                    </div>
-                    <div style="display:flex;gap:8px;">
-                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="exportUsersCSV()">Exportă CSV</button>
-                        <button type="button" class="ss-btn ss-btn-secondary" style="min-height:38px;padding:6px 14px;" onclick="window.print()">Exportă PDF</button>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="exportUsersCSV()">Exportă CSV</button>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="window.print()">Exportă PDF</button>
                     </div>
                 </div>
 
@@ -2109,7 +2118,8 @@
                     box.classList.remove('ss-hidden');
                     if (data.matched && data.record) {
                         const r = data.record;
-                        box.innerHTML = `<span class="ss-badge-olive">AMPRENTĂ VALIDĂ</span> <strong style="margin-left:8px;">${escapeHtml(r.brand_name)} — ${escapeHtml(r.campaign_title)}</strong><div style="margin-top:6px;font-size:12.5px;color:var(--ss-muted);">Creator: ${escapeHtml(r.creator_name)} (${escapeHtml(r.creator_handle)}) &middot; Versiune V${Number(r.version_number || 1)} &middot; Scor ${Number(r.check_score || 0)}/${Number(r.check_total || 0)}${r.approved_by_name ? ` &middot; Aprobat de ${escapeHtml(r.approved_by_name)}` : ''}</div>`;
+                        const crDisp = (r.creator_handle && String(r.creator_name || '').toLowerCase().includes(String(r.creator_handle).toLowerCase())) ? r.creator_name : `${r.creator_name} (${r.creator_handle})`;
+                        box.innerHTML = `<span class="ss-badge-olive">AMPRENTĂ VALIDĂ</span> <strong style="margin-left:8px;">${escapeHtml(r.brand_name)} — ${escapeHtml(r.campaign_title)}</strong><div style="margin-top:6px;font-size:12.5px;color:var(--ss-muted);">Creator: ${escapeHtml(crDisp)} &middot; Versiune V${Number(r.version_number || 1)} &middot; Scor ${Number(r.check_score || 0)}/${Number(r.check_total || 0)}${r.approved_by_name ? ` &middot; Aprobat de ${escapeHtml(r.approved_by_name)}` : ''}</div>`;
                     } else {
                         box.innerHTML = `<span class="ss-badge-crimson">NECONFIRMAT</span> <span style="margin-left:8px;">${escapeHtml(data.message || 'Amprenta nu a fost găsită.')}</span>`;
                     }

@@ -157,14 +157,16 @@ def _is_crawler_or_prefetch(req) -> bool:
 
 @sponsorsync_bp.context_processor
 def _inject_sponsorsync_asset_version():
-    return {"ss_asset_ver": "20261212d"}
+    return {"ss_asset_ver": "20261212i"}
 
 
 @sponsorsync_bp.before_request
 def _sponsorsync_request_context_and_csrf():
     g.ss_request_id = (request.headers.get("X-Request-Id") or "").strip()[:64] or uuid.uuid4().hex[:16]
-    if request.method in ("POST", "PUT", "PATCH", "DELETE") and (
-        request.path.startswith("/sponsorsync") or request.path.startswith("/api/sponsorsync")
+    if (
+        request.method in ("POST", "PUT", "PATCH", "DELETE")
+        and (request.path.startswith("/sponsorsync") or request.path.startswith("/api/sponsorsync"))
+        and request.path.rstrip("/") != "/api/sponsorsync/billing/stripe-webhook"
     ):
         sfs = (request.headers.get("Sec-Fetch-Site") or "").strip().lower()
         if sfs == "cross-site":
@@ -1622,6 +1624,17 @@ def api_sponsorsync_save_template():
         conn.close()
 
 
+def _json_value_error_response(ve: ValueError):
+    ve_msg = str(ve)
+    if ve_msg.startswith("BRAND_SAFETY_BLOCKED:"):
+        return jsonify({
+            'success': False,
+            'error': 'brand_safety_blocked',
+            'message': ve_msg.split(":", 1)[1].strip(),
+        }), 422
+    return jsonify({'success': False, 'message': ve_msg}), 400
+
+
 @sponsorsync_bp.route('/api/sponsorsync/deliverable/<int:deliverable_id>/agency-preapprove', methods=['POST'])
 @require_sponsorsync_studio
 def api_sponsorsync_agency_preapprove(deliverable_id):
@@ -1640,7 +1653,16 @@ def api_sponsorsync_agency_preapprove(deliverable_id):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        msg = str(ve)
+        if msg.startswith('BRAND_SAFETY_BLOCKED:'):
+            clean_msg = msg.split(':', 1)[1].strip()
+            return jsonify({
+                'success': False,
+                'error': 'brand_safety_blocked',
+                'brand_safety_blocked': True,
+                'message': clean_msg,
+            }), 422
+        return jsonify({'success': False, 'message': msg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -2400,7 +2422,16 @@ def api_sponsorsync_submit_to_brand(creator_token):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 409
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        msg = str(ve)
+        if msg.startswith('BRAND_SAFETY_BLOCKED:'):
+            clean_msg = msg.split(':', 1)[1].strip()
+            return jsonify({
+                'success': False,
+                'error': 'brand_safety_blocked',
+                'brand_safety_blocked': True,
+                'message': clean_msg,
+            }), 422
+        return jsonify({'success': False, 'message': msg}), 400
     except Exception as exc:
         print(f"[SponsorSync] submit error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -2794,19 +2825,39 @@ def api_sponsorsync_admin_maintenance_retention():
 
 @sponsorsync_bp.route('/api/sponsorsync/oauth/<provider>/connect', methods=['GET'])
 def api_sponsorsync_oauth_connect(provider):
-    return jsonify({
-        'success': False,
-        'configured': False,
-        'message': 'Conectorul OAuth2 este dezactivat in aceasta editie (foloseste verificarea oficiala din Profil).',
-    }), 501
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return jsonify({
+            'success': False,
+            'message': 'Autentifica-te in contul SponsorSync.',
+        }), 401
+    try:
+        from utils.sponsorsync_enterprise import build_social_oauth_authorize_url
+        prov = (provider or '').strip().lower()
+        base_dom = (os.environ.get('SPONSORSYNC_PUBLIC_DOMAIN') or request.url_root).rstrip('/')
+        redirect_uri = f"{base_dom}/api/sponsorsync/oauth/{prov}/callback"
+        res = build_social_oauth_authorize_url(
+            prov,
+            state_token=secrets.token_urlsafe(16),
+            redirect_uri=redirect_uri,
+        )
+        return jsonify({'success': True, **res}), 200
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    except Exception:
+        return jsonify({'success': False, 'message': 'Eroare interna la configurarea OAuth.'}), 500
 
 
 @sponsorsync_bp.route('/api/sponsorsync/oauth/<provider>/callback', methods=['GET'])
 def api_sponsorsync_oauth_callback(provider):
-    return jsonify({
-        'success': False,
-        'message': 'Conectorul OAuth2 este dezactivat in aceasta editie.',
-    }), 501
+    prov = (provider or '').strip().lower()
+    if prov not in ('tiktok', 'instagram', 'youtube'):
+        return jsonify({'success': False, 'message': 'Provider OAuth nesuportat.'}), 400
+    code = (request.args.get('code') or '').strip()
+    err = (request.args.get('error') or '').strip()
+    if err or not code:
+        return redirect('/sponsorsync/profil?oauth=cancelled', code=302)
+    return redirect(f'/sponsorsync/profil?oauth={prov}&status=received', code=302)
 
 
 @sponsorsync_bp.route('/api/sponsorsync/push/vapid-key', methods=['GET'])

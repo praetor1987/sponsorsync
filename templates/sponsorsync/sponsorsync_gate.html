@@ -155,18 +155,154 @@
                 0%, 100% { transform: translateY(0px); }
                 50% { transform: translateY(-4px); }
             }
+            @keyframes ssStageSpotlightSway {
+                0%, 100% { opacity: 0.85; transform: translateX(-50%) scaleX(1); }
+                50% { opacity: 1; transform: translateX(-48%) scaleX(1.06); }
+            }
+            @keyframes ssGhostFloatLeft {
+                0%, 100% { transform: translate3d(calc(-104px + var(--ss-px, 0px) * -0.45), calc(6px + var(--ss-py, 0px) * -0.35), -40px) rotate(-10deg); }
+                50% { transform: translate3d(calc(-108px + var(--ss-px, 0px) * -0.45), calc(-4px + var(--ss-py, 0px) * -0.35), -40px) rotate(-8.5deg); }
+            }
+            @keyframes ssGhostFloatRight {
+                0%, 100% { transform: translate3d(calc(104px + var(--ss-px, 0px) * 0.45), calc(10px + var(--ss-py, 0px) * 0.35), -40px) rotate(9deg); }
+                50% { transform: translate3d(calc(108px + var(--ss-px, 0px) * 0.45), calc(0px + var(--ss-py, 0px) * 0.35), -40px) rotate(10.5deg); }
+            }
+            @keyframes ssAuroraFlow {
+                0%, 100% { transform: translateY(-2%) scaleX(1); opacity: 0.78; }
+                50% { transform: translateY(3%) scaleX(1.08); opacity: 1; }
+            }
+
+            .ss-stage-spotlight {
+                position: absolute;
+                top: -4%;
+                left: 50%;
+                width: 660px;
+                height: 640px;
+                transform: translateX(-50%);
+                background:
+                    conic-gradient(from 164deg at 50% 4%, rgba(251, 191, 36, 0.14) 0deg, rgba(217, 98, 54, 0.19) 16deg, rgba(247, 243, 236, 0.08) 32deg, transparent 40deg),
+                    radial-gradient(ellipse 46% 58% at 50% 24%, rgba(217, 98, 54, 0.24) 0%, rgba(181, 68, 28, 0.10) 44%, transparent 76%);
+                pointer-events: none;
+                z-index: 0;
+                animation: ssStageSpotlightSway 7.5s ease-in-out infinite;
+            }
+            html[data-theme="dark"] .ss-stage-spotlight {
+                background:
+                    conic-gradient(from 164deg at 50% 4%, rgba(217, 98, 54, 0.18) 0deg, rgba(181, 68, 28, 0.14) 18deg, rgba(247, 243, 236, 0.05) 32deg, transparent 40deg),
+                    radial-gradient(ellipse 48% 58% at 50% 24%, rgba(181, 68, 28, 0.28) 0%, rgba(181, 68, 28, 0.09) 46%, transparent 78%);
+            }
+            .ss-stage-seam-glow {
+                display: none;
+                position: absolute;
+                left: -20px;
+                top: 0;
+                bottom: 0;
+                width: 110px;
+                background: radial-gradient(ellipse 68% 52% at 0% 50%, rgba(217, 98, 54, 0.22) 0%, rgba(247, 243, 236, 0.06) 44%, transparent 78%);
+                pointer-events: none;
+                z-index: 0;
+            }
+            html[data-theme="dark"] .ss-stage-seam-glow {
+                display: block;
+            }
+
+            .ss-stage-floor-grid {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 220px;
+                background-image:
+                    linear-gradient(to right, rgba(247, 243, 236, 0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(247, 243, 236, 0.04) 1px, transparent 1px);
+                background-size: 46px 46px;
+                -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 85%, #000 10%, transparent 78%);
+                mask-image: radial-gradient(ellipse 75% 85% at 50% 85%, #000 10%, transparent 78%);
+                pointer-events: none;
+                z-index: 0;
+            }
 
             .ss-phone-showcase {
                 position: relative;
                 width: 100%;
-                max-width: 560px;
-                min-height: 364px;
-                margin: 14px auto 4px;
+                max-width: 580px;
+                min-height: 418px;
+                margin: 10px auto 4px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
+                gap: 14px;
             }
+
+            .ss-stage-depth-wrap {
+                position: relative;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                perspective: 1100px;
+                padding: 4px 0;
+            }
+
+            .ss-ghost-card {
+                position: absolute;
+                width: 150px;
+                height: 258px;
+                border-radius: 16px;
+                background-color: #141316;
+                background: linear-gradient(160deg, rgba(29, 27, 31, 0.86) 0%, rgba(14, 13, 17, 0.72) 100%);
+                border: 1px solid rgba(247, 243, 236, 0.14);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                box-shadow:
+                    inset 0 1px 0 rgba(247, 243, 236, 0.12),
+                    0 22px 46px rgba(0, 0, 0, 0.56);
+                padding: 12px;
+                z-index: 1;
+                pointer-events: none;
+                overflow: hidden;
+            }
+
+            .ss-ghost-card-left {
+                animation: ssGhostFloatLeft 6.4s ease-in-out infinite;
+            }
+
+            /* Light Mode: Warm Ivory Parchment PDF/QR Certificate; Dark Mode: Frosted Obsidian Glass */
+            .ss-ghost-card-right {
+                background-color: #EFE8DC;
+                background: linear-gradient(160deg, #FAF5EC 0%, #E7DCC9 100%);
+                border-color: rgba(181, 68, 28, 0.36);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+                    0 22px 46px rgba(0, 0, 0, 0.52);
+                animation: ssGhostFloatRight 6.8s ease-in-out 0.6s infinite;
+            }
+            .ss-cert-panel { fill: rgba(20, 19, 18, 0.05); stroke: rgba(140, 126, 112, 0.28); }
+            .ss-cert-qr-bg { fill: #FFFFFF; }
+            .ss-cert-qr-ink { fill: #141312; }
+            .ss-cert-line-a { fill: rgba(92, 86, 78, 0.38); }
+            .ss-cert-line-b { fill: rgba(92, 86, 78, 0.22); }
+            .ss-cert-seal-box { fill: rgba(181, 68, 28, 0.12); stroke: #B5441C; }
+            .ss-cert-seal-txt { fill: #963513; }
+            .ss-cert-check-circle { fill: #B5441C; }
+
+            html[data-theme="dark"] .ss-ghost-card-right {
+                background-color: #161419;
+                background: linear-gradient(160deg, rgba(32, 30, 38, 0.92) 0%, rgba(16, 15, 20, 0.84) 100%);
+                border-color: rgba(217, 98, 54, 0.38);
+                box-shadow:
+                    inset 0 1px 0 rgba(247, 243, 236, 0.14),
+                    0 24px 48px rgba(0, 0, 0, 0.62);
+            }
+            html[data-theme="dark"] .ss-cert-panel { fill: rgba(255, 255, 255, 0.04); stroke: rgba(247, 243, 236, 0.16); }
+            html[data-theme="dark"] .ss-cert-qr-bg { fill: #F7F3EC; }
+            html[data-theme="dark"] .ss-cert-qr-ink { fill: #141312; }
+            html[data-theme="dark"] .ss-cert-line-a { fill: rgba(247, 243, 236, 0.28); }
+            html[data-theme="dark"] .ss-cert-line-b { fill: rgba(247, 243, 236, 0.15); }
+            html[data-theme="dark"] .ss-cert-seal-box { fill: rgba(22, 101, 52, 0.26); stroke: #34D399; }
+            html[data-theme="dark"] .ss-cert-seal-txt { fill: #6EE7B7; }
+            html[data-theme="dark"] .ss-cert-check-circle { fill: #166534; }
 
             .ss-phone-device {
                 position: relative;
@@ -176,11 +312,12 @@
                 background: #0B0B0E;
                 border: 6px solid #1D1B1F;
                 box-shadow:
-                    0 28px 68px rgba(0, 0, 0, 0.78),
-                    0 0 0 1px #2E2B32;
-                transform: rotate(-1.5deg);
+                    0 30px 72px rgba(0, 0, 0, 0.82),
+                    0 0 38px rgba(181, 68, 28, 0.16),
+                    0 0 0 1px rgba(247, 243, 236, 0.14);
+                transform: rotate(-1.5deg) translate3d(calc(var(--ss-px, 0px) * 0.25), calc(var(--ss-py, 0px) * 0.25), 0);
                 overflow: hidden;
-                z-index: 2;
+                z-index: 3;
                 cursor: pointer;
                 transition: transform 0.25s ease, box-shadow 0.25s ease;
             }
@@ -513,20 +650,185 @@
             .ss-kpi-dot-coral { background: #D96236; box-shadow: 0 0 8px rgba(217, 98, 54, 0.80); }
             .ss-kpi-dot-mint { background: #FBBF24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.80); }
 
-            /* Positioned strictly outside the 196px phone bezel (0px overlap with SZ ON or corners) */
-            .ss-float-kpi-top { top: 64px; left: calc(50% + 110px); animation: ssFloatPill 4.6s ease-in-out infinite; }
-            .ss-float-kpi-mid { top: 47%; right: calc(50% + 112px); animation: ssFloatPill 5.2s ease-in-out 0.9s infinite; }
-            .ss-float-kpi-bot { bottom: 52px; left: calc(50% + 110px); animation: ssFloatPill 4.9s ease-in-out 1.7s infinite; }
+            /* Positioned strictly outside the 196px phone + ghost cards (0px overlap) */
+            .ss-float-kpi-top { top: 24px; left: calc(50% + 122px); animation: ssFloatPill 4.6s ease-in-out infinite; }
+            .ss-float-kpi-mid { top: 41%; right: calc(50% + 124px); animation: ssFloatPill 5.2s ease-in-out 0.9s infinite; }
+            .ss-float-kpi-bot { bottom: 112px; left: calc(50% + 122px); animation: ssFloatPill 4.9s ease-in-out 1.7s infinite; }
+
+            /* Stage Director Interactive Timeline Bar */
+            .ss-director-timeline {
+                position: relative;
+                z-index: 6;
+                width: 100%;
+                max-width: 430px;
+                padding: 10px 14px 11px;
+                border-radius: 12px;
+                background-color: #141316;
+                background: linear-gradient(180deg, #19171C 0%, #111014 100%);
+                border: 1px solid #2E2B32;
+                box-shadow:
+                    inset 0 1px 0 rgba(247, 243, 236, 0.08),
+                    0 16px 36px rgba(0, 0, 0, 0.56);
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+            }
+
+            .ss-dt-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .ss-dt-play-btn {
+                width: 26px;
+                height: 26px;
+                flex-shrink: 0;
+                border-radius: 7px;
+                border: 1px solid #2E2B32;
+                background-color: #1D1B1F;
+                color: #F7F3EC;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+            }
+
+            .ss-dt-play-btn:hover {
+                border-color: #D96236;
+                color: #FDBA74;
+                background-color: #262329;
+            }
+
+            .ss-dt-track {
+                position: relative;
+                flex: 1;
+                height: 16px;
+                display: flex;
+                align-items: center;
+            }
+
+            .ss-dt-rail {
+                position: relative;
+                width: 100%;
+                height: 5px;
+                border-radius: 999px;
+                background-color: #2B282E;
+                background-image: repeating-linear-gradient(90deg, rgba(247, 243, 236, 0.18) 0 1px, transparent 1px 12px);
+                overflow: hidden;
+            }
+
+            .ss-dt-fill {
+                height: 100%;
+                width: 24%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #B5441C 0%, #34D399 100%);
+                transition: width 0.22s linear;
+            }
+
+            .ss-dt-playhead {
+                position: absolute;
+                top: 1px;
+                bottom: 1px;
+                left: 24%;
+                width: 2px;
+                border-radius: 2px;
+                background-color: #F7F3EC;
+                box-shadow: 0 0 10px rgba(247, 243, 236, 0.9);
+                transform: translateX(-50%);
+                pointer-events: none;
+                transition: left 0.22s linear;
+            }
+
+            .ss-dt-node {
+                position: absolute;
+                top: 50%;
+                width: 11px;
+                height: 11px;
+                border-radius: 999px;
+                border: 2px solid #141316;
+                background-color: #34D399;
+                transform: translate(-50%, -50%);
+                cursor: pointer;
+                padding: 0;
+                z-index: 2;
+                transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+            }
+
+            .ss-dt-node[data-node="0"] { left: 20%; }
+            .ss-dt-node[data-node="1"] { left: 52%; }
+            .ss-dt-node[data-node="2"] { left: 82%; background-color: #D96236; }
+
+            .ss-dt-node:hover,
+            .ss-dt-node.is-active {
+                transform: translate(-50%, -50%) scale(1.28);
+                box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.26), 0 0 12px rgba(52, 211, 153, 0.85);
+            }
+
+            .ss-dt-node[data-node="2"]:hover,
+            .ss-dt-node[data-node="2"].is-active {
+                box-shadow: 0 0 0 4px rgba(217, 98, 54, 0.28), 0 0 12px rgba(217, 98, 54, 0.88);
+            }
+
+            .ss-dt-labels {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                padding-left: 36px;
+            }
+
+            .ss-dt-lbl-btn {
+                border: none;
+                background: transparent;
+                color: #A8A095;
+                font-size: 10.5px;
+                line-height: 1.25;
+                text-align: center;
+                cursor: pointer;
+                padding: 2px 4px;
+                border-radius: 6px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1px;
+                transition: color 0.15s ease, background-color 0.15s ease;
+            }
+
+            .ss-dt-lbl-btn:hover,
+            .ss-dt-lbl-btn.is-active {
+                color: #F7F3EC;
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .ss-dt-ts {
+                font-family: var(--ss-font-mono, monospace);
+                font-size: 10px;
+                font-weight: 700;
+                color: #6EE7B7;
+            }
+
+            .ss-dt-lbl-btn[data-sec="8"] .ss-dt-ts {
+                color: #FDBA74;
+            }
+
+            .ss-split-left.is-paused .ss-ghost-card-left,
+            .ss-split-left.is-paused .ss-ghost-card-right,
+            .ss-split-left.is-paused .ss-stage-spotlight {
+                animation-play-state: paused !important;
+            }
 
             @media (max-width: 1220px) {
-                .ss-phone-showcase { min-height: auto; gap: 16px; }
+                .ss-phone-showcase { min-height: auto; gap: 14px; }
+                .ss-ghost-card { display: none; }
                 .ss-float-kpi-cluster {
                     display: flex;
                     flex-wrap: wrap;
                     justify-content: center;
                     gap: 8px;
-                    order: 2;
+                    order: 3;
                 }
+                .ss-director-timeline { order: 2; max-width: 360px; }
                 .ss-float-kpi {
                     position: static;
                     animation: none !important;
@@ -538,7 +840,8 @@
             @media (prefers-reduced-motion: reduce) {
                 .ss-stage-beam-1, .ss-stage-beam-2, .ss-bokeh-a, .ss-bokeh-b, .ss-bokeh-c,
                 .ss-eq-b1, .ss-eq-b2, .ss-eq-b3, .ss-eq-b4, .ss-ai-scanline, .ss-live-dot,
-                .ss-float-kpi-top, .ss-float-kpi-mid, .ss-float-kpi-bot {
+                .ss-float-kpi-top, .ss-float-kpi-mid, .ss-float-kpi-bot,
+                .ss-stage-spotlight, .ss-ghost-card-left, .ss-ghost-card-right, .ss-dark-aurora-svg {
                     animation: none !important;
                 }
             }
@@ -554,6 +857,8 @@
             /* LEFT 50% on Desktop (DOM .ss-split-right placed left via order: 1): Editorial Ivory Workspace */
             .ss-split-right {
                 order: 1;
+                position: relative;
+                overflow: hidden;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
@@ -572,7 +877,78 @@
                 border-right-color: #2B282E;
             }
 
+            /* Subtle Architectural Obsidian Mesh & Silk Aurora Seam (Dark Mode ONLY) */
+            .ss-dark-bg-layer {
+                display: none;
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                overflow: hidden;
+            }
+
+            html[data-theme="dark"] .ss-dark-bg-layer {
+                display: block;
+            }
+
+            .ss-dark-mesh {
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(to right, rgba(247, 243, 236, 0.075) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(247, 243, 236, 0.075) 1px, transparent 1px);
+                background-size: 44px 44px;
+                -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 22%, transparent 90%);
+                mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 22%, transparent 90%);
+            }
+
+            .ss-dark-ambient-glow {
+                position: absolute;
+                top: -120px;
+                left: -90px;
+                width: 460px;
+                height: 460px;
+                background: radial-gradient(circle, rgba(181, 68, 28, 0.18) 0%, rgba(181, 68, 28, 0.05) 44%, transparent 72%);
+            }
+
+            .ss-dark-aurora-svg {
+                position: absolute;
+                right: 0;
+                top: -4%;
+                width: 190px;
+                height: 108%;
+                pointer-events: none;
+                opacity: 0.92;
+                animation: ssAuroraFlow 9s ease-in-out infinite;
+            }
+
+            .ss-gate-pill-ctrl.ss-icon-btn {
+                width: 36px;
+                min-width: 36px;
+                padding: 0;
+                justify-content: center;
+            }
+
+            .ss-dark-cross {
+                position: absolute;
+                width: 11px;
+                height: 11px;
+                opacity: 0.28;
+            }
+            .ss-dark-cross::before,
+            .ss-dark-cross::after {
+                content: "";
+                position: absolute;
+                background-color: #F7F3EC;
+            }
+            .ss-dark-cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
+            .ss-dark-cross::after { top: 5px; left: 0; width: 11px; height: 1px; }
+            .ss-dark-cross-tl { top: 20px; left: 22px; }
+            .ss-dark-cross-bl { bottom: 20px; left: 22px; }
+
             .ss-right-topbar {
+                position: relative;
+                z-index: 2;
                 display: flex;
                 align-items: center;
                 justify-content: flex-end;
@@ -692,6 +1068,8 @@
 
             /* Editorial Luxury Paper Card Enclosure */
             .ss-right-main {
+                position: relative;
+                z-index: 2;
                 width: 100%;
                 max-width: 540px;
                 margin: auto;
@@ -706,8 +1084,8 @@
             }
             html[data-theme="dark"] .ss-right-main {
                 background-color: #141316;
-                border-color: #2B282E;
-                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+                border-color: #2E2B32;
+                box-shadow: inset 0 1px 0 rgba(247, 243, 236, 0.10), 0 28px 68px rgba(0, 0, 0, 0.62);
             }
 
             .ss-right-title {
@@ -996,7 +1374,7 @@
             /* Compact 1-Row Inline Login Form with Recessed Glass Inputs & Neon Volt CTA */
             .ss-inline-form {
                 display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+                grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr) auto;
                 gap: 10px;
                 align-items: end;
             }
@@ -1423,7 +1801,10 @@
 
     <main class="ss-split-shell">
         <!-- LEFT 50%: Midnight Prism Stage + Tilted 9:16 Safe-Zone Phone -->
-        <section class="ss-split-left" aria-label="SponsorSync prezentare">
+        <section class="ss-split-left" id="gate-cinema-stage" aria-label="SponsorSync prezentare">
+            <div class="ss-stage-spotlight" aria-hidden="true"></div>
+            <div class="ss-stage-floor-grid" aria-hidden="true"></div>
+            <div class="ss-stage-seam-glow" aria-hidden="true"></div>
             <a href="/sponsorsync" class="ss-left-brand">
                 <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                     <rect width="64" height="64" rx="14" fill="#141312" stroke="#B5441C" stroke-width="2.5"/>
@@ -1441,7 +1822,7 @@
                     Pre-verificare AI 9:16, protecție Safe-Zone și aprobare B2B SHA-256 într-un click.
                 </p>
 
-                <!-- Tilted 9:16 Live Smartphone Player + 3 Floating Glass KPI Callouts (Zero-Overlap) -->
+                <!-- Tilted 9:16 Live Smartphone + 3D Glass Storyboard Ghost Cards + Director Timeline -->
                 <div class="ss-phone-showcase">
                     <div class="ss-float-kpi-cluster">
                         <div class="ss-float-kpi ss-float-kpi-top">
@@ -1458,7 +1839,41 @@
                         </div>
                     </div>
 
-                    <div id="gate-phone-device" class="ss-phone-device" onclick="toggleGatePhonePlay()">
+                    <div class="ss-stage-depth-wrap" id="gate-stage-depth-wrap">
+                        <!-- Left 3D Ghost Card: Safe-Zone 9:16 Wireframe -->
+                        <div class="ss-ghost-card ss-ghost-card-left" aria-hidden="true">
+                            <svg viewBox="0 0 126 226" width="100%" height="100%" fill="none">
+                                <text x="63" y="16" text-anchor="middle" fill="#A8A095" font-size="7.5" font-weight="700" letter-spacing="1.2">SAFE-ZONE 9:16</text>
+                                <rect x="10" y="28" width="106" height="184" rx="8" stroke="rgba(247,243,236,0.22)" stroke-dasharray="3 3"/>
+                                <line x1="45" y1="28" x2="45" y2="212" stroke="rgba(247,243,236,0.10)"/>
+                                <line x1="81" y1="28" x2="81" y2="212" stroke="rgba(247,243,236,0.10)"/>
+                                <line x1="10" y1="88" x2="116" y2="88" stroke="rgba(247,243,236,0.10)"/>
+                                <line x1="10" y1="152" x2="116" y2="152" stroke="rgba(247,243,236,0.10)"/>
+                                <path d="M18 42V34H26 M108 42V34H100 M18 198V206H26 M108 198V206H100" stroke="#34D399" stroke-width="1.8" stroke-linecap="round"/>
+                                <rect x="34" y="76" width="58" height="72" rx="6" stroke="rgba(217,98,54,0.55)" stroke-dasharray="4 3"/>
+                                <text x="63" y="114" text-anchor="middle" fill="#FDBA74" font-size="8" font-weight="700">PRODUS OK</text>
+                            </svg>
+                        </div>
+
+                        <!-- Right 3D Ghost Card: Approved PDF / QR Certificate & SHA-256 -->
+                        <div class="ss-ghost-card ss-ghost-card-right" aria-hidden="true">
+                            <svg viewBox="0 0 126 226" width="100%" height="100%" fill="none">
+                                <rect x="8" y="8" width="56" height="16" rx="4" fill="#B5441C" opacity="0.92"/>
+                                <text x="36" y="19" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="800">PDF / QR</text>
+                                <rect x="10" y="34" width="106" height="68" rx="8" class="ss-cert-panel"/>
+                                <rect x="40" y="45" width="46" height="46" rx="4" class="ss-cert-qr-bg"/>
+                                <path d="M46 51h12v12H46zM68 51h12v12H68zM46 73h12v12H46zM64 68h6v6h-6zM72 76h8v8h-8z" class="ss-cert-qr-ink"/>
+                                <circle cx="94" cy="94" r="10" class="ss-cert-check-circle"/>
+                                <path d="M89.5 94l3 3 6-6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <rect x="10" y="114" width="76" height="6" rx="3" class="ss-cert-line-a"/>
+                                <rect x="10" y="126" width="102" height="5" rx="2.5" class="ss-cert-line-b"/>
+                                <rect x="10" y="137" width="88" height="5" rx="2.5" class="ss-cert-line-b"/>
+                                <rect x="10" y="164" width="106" height="34" rx="7" class="ss-cert-seal-box" stroke-opacity="0.55"/>
+                                <text x="63" y="184" text-anchor="middle" class="ss-cert-seal-txt" font-size="8.5" font-weight="800" letter-spacing="0.8">SHA-256</text>
+                            </svg>
+                        </div>
+
+                        <div id="gate-phone-device" class="ss-phone-device" onclick="toggleGatePhonePlay()">
                         <div class="ss-phone-screen">
                             <div class="ss-phone-notch" aria-hidden="true"></div>
 
@@ -1539,7 +1954,7 @@
                                    muted
                                    loop
                                    playsinline
-                                   preload="auto"></video>
+                                   preload="metadata"></video>
                             {% endif %}
 
                             <div class="ss-phone-vignette" aria-hidden="true"></div>
@@ -1569,6 +1984,46 @@
                             <div class="ss-phone-volt-bar" data-i18n="phoneVerifiedBar">8/8 Brief Verificat · #ad Ready · 0 Rivali</div>
                         </div>
                     </div>
+                    </div>
+
+                    <!-- Stage Director Interactive Scrubbing Timeline -->
+                    <div class="ss-director-timeline" id="gate-director-timeline">
+                        <div class="ss-dt-row">
+                            <button type="button"
+                                    id="gate-dt-play-btn"
+                                    class="ss-dt-play-btn"
+                                    onclick="toggleGatePhonePlay()"
+                                    aria-label="Redă sau pune pe pauză previzualizarea">
+                                <svg id="gate-dt-play-ico" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                                </svg>
+                            </button>
+                            <div class="ss-dt-track">
+                                <div class="ss-dt-rail">
+                                    <div id="gate-dt-fill" class="ss-dt-fill"></div>
+                                </div>
+                                <div id="gate-dt-playhead" class="ss-dt-playhead" aria-hidden="true"></div>
+                                <button type="button" class="ss-dt-node is-active" data-node="0" onclick="seekGateDirectorTo(2)" aria-label="Sari la 00:02 Produs"></button>
+                                <button type="button" class="ss-dt-node" data-node="1" onclick="seekGateDirectorTo(5)" aria-label="Sari la 00:05 Audio"></button>
+                                <button type="button" class="ss-dt-node" data-node="2" onclick="seekGateDirectorTo(8)" aria-label="Sari la 00:08 #ad OK"></button>
+                            </div>
+                        </div>
+                        <div class="ss-dt-labels">
+                            <button type="button" class="ss-dt-lbl-btn is-active" data-sec="2" onclick="seekGateDirectorTo(2)">
+                                <span class="ss-dt-ts">00:02</span>
+                                <span data-i18n="dtProd">Produs</span>
+                            </button>
+                            <button type="button" class="ss-dt-lbl-btn" data-sec="5" onclick="seekGateDirectorTo(5)">
+                                <span class="ss-dt-ts">00:05</span>
+                                <span data-i18n="dtAudio">Audio</span>
+                            </button>
+                            <button type="button" class="ss-dt-lbl-btn" data-sec="8" onclick="seekGateDirectorTo(8)">
+                                <span class="ss-dt-ts">00:08</span>
+                                <span data-i18n="dtAd">#ad OK</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1577,12 +2032,37 @@
 
         <!-- RIGHT 50%: Instant Workspace Access (2x2 Icon Cards + Compact 1-Row Form) -->
         <section class="ss-split-right" id="login-step1-card" aria-label="Workspace access">
+            <div class="ss-dark-bg-layer" aria-hidden="true">
+                <div class="ss-dark-mesh"></div>
+                <div class="ss-dark-ambient-glow"></div>
+                <svg class="ss-dark-aurora-svg" viewBox="0 0 180 900" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="ssSilkWarm" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#D96236" stop-opacity="0"/>
+                            <stop offset="32%" stop-color="#D96236" stop-opacity="0.34"/>
+                            <stop offset="56%" stop-color="#F7F3EC" stop-opacity="0.18"/>
+                            <stop offset="100%" stop-color="#B5441C" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="ssSilkGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#B5441C" stop-opacity="0"/>
+                            <stop offset="48%" stop-color="#E5784E" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#B5441C" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M168,-20 C112,180 176,340 124,520 C84,660 158,780 142,920 L180,920 L180,-20 Z" fill="url(#ssSilkWarm)"/>
+                    <path d="M174,-20 C138,140 162,320 140,490 C118,650 170,790 154,920" fill="none" stroke="url(#ssSilkGlow)" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M178,40 C148,210 170,380 146,560 C128,690 172,810 164,900" fill="none" stroke="rgba(247,243,236,0.20)" stroke-width="1.5"/>
+                </svg>
+                <span class="ss-dark-cross ss-dark-cross-tl"></span>
+                <span class="ss-dark-cross ss-dark-cross-bl"></span>
+            </div>
             <header class="ss-right-topbar">
                 <a href="/sponsorsync/despre" class="ss-right-nav-link" data-i18n="navAboutRoi">Despre &amp; ROI</a>
                 <a href="/sponsorsync/legal" class="ss-right-nav-link" data-i18n="navLegalShort">Legal</a>
 
-                <button type="button" id="gate-theme-btn" class="ss-gate-pill-ctrl ss-theme-toggle-btn" onclick="toggleGateTheme()" aria-label="Comută tema Dark / Light">
-                    <span id="gate-theme-label">Mod Dark</span>
+                <button type="button" id="gate-theme-btn" class="ss-gate-pill-ctrl ss-theme-toggle-btn ss-icon-btn" onclick="toggleGateTheme()" aria-label="Comută în modul Dark" title="Comută în modul Dark">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <span id="gate-theme-label" class="ss-sr-only">Comută în modul Dark</span>
                 </button>
 
                 <div class="ss-gate-lang-pill" role="group" aria-label="Selector limbă">
@@ -1669,7 +2149,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" id="gate-submit-btn" class="ss-signin-btn ss-btn-locked" onclick="return guardLoginSubmitClick(event)">
+                    <button type="submit" id="gate-submit-btn" class="ss-signin-btn" onclick="return guardLoginSubmitClick(event)">
                         <span id="gate-submit-label" data-i18n="btnLogin">Intră în cont</span>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </button>
@@ -1726,8 +2206,8 @@
                         <label for="rec-code-input" class="ss-float-label">Cod din 6 cifre primit pe email</label>
                     </div>
                     <div class="ss-field">
-                        <input type="password" id="rec-pass-input" class="ss-input" autocomplete="new-password" placeholder=" ">
-                        <label for="rec-pass-input" class="ss-float-label">Noua parolă (min. 6 caractere)</label>
+                        <input type="password" id="rec-pass-input" class="ss-input" autocomplete="new-password" placeholder=" " minlength="10">
+                        <label for="rec-pass-input" class="ss-float-label">Noua parolă (min. 10 caractere)</label>
                         <button type="button" class="ss-eye-btn" onclick="togglePassVis('rec-pass-input')" aria-label="Afișează parola nouă">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1766,8 +2246,8 @@
                         <label for="rc-email" class="ss-float-label">Adresă de email</label>
                     </div>
                     <div class="ss-field">
-                        <input type="password" id="rc-pass" class="ss-input" autocomplete="new-password" placeholder=" " required minlength="6">
-                        <label for="rc-pass" class="ss-float-label">Parolă cont (min. 6 caractere)</label>
+                        <input type="password" id="rc-pass" class="ss-input" autocomplete="new-password" placeholder=" " required minlength="10">
+                        <label for="rc-pass" class="ss-float-label">Parolă cont (min. 10 caractere)</label>
                         <button type="button" class="ss-eye-btn" onclick="togglePassVis('rc-pass')" aria-label="Afișează sau ascunde parola">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         </button>
@@ -1890,7 +2370,10 @@
                 recTitle: "Recuperare parolă SponsorSync",
                 recSub: "Introdu adresa contului (*.test) pentru trimiterea codului de 6 cifre în inbox-ul securizat de test.",
                 btnClose: "Închide",
-                footerLegal: "Termeni & GDPR"
+                footerLegal: "Termeni & GDPR",
+                dtProd: "Produs",
+                dtAudio: "Audio",
+                dtAd: "#ad OK"
             },
             en: {
                 pageTitle: "SponsorSync Studio - Workspace Sign In",
@@ -1919,7 +2402,10 @@
                 recTitle: "SponsorSync Password Recovery",
                 recSub: "Enter your (*.test) account email to receive a 6-digit reset code in the sandbox inbox.",
                 btnClose: "Close",
-                footerLegal: "Terms & GDPR"
+                footerLegal: "Terms & GDPR",
+                dtProd: "Product",
+                dtAudio: "Audio",
+                dtAd: "#ad OK"
             }
         };
 
@@ -2064,7 +2550,7 @@
             }
             const submitBtn = document.getElementById('gate-submit-btn');
             if (submitBtn) {
-                submitBtn.classList.toggle('ss-btn-locked', !ready);
+                submitBtn.classList.remove('ss-btn-locked');
             }
         }
 
@@ -2311,6 +2797,21 @@
             const btn = document.getElementById('btn-submit-register-cr');
             btn.disabled = true;
             try {
+                // Defensive DOM sync in case browser autofill updated inputs without oninput events
+                const rowEls = document.querySelectorAll('#rc-socials-list .ss-reg-social-row');
+                if (rowEls && rowEls.length) {
+                    regSocials = Array.from(rowEls).map((rowEl) => {
+                        const selEl = rowEl.querySelector('select');
+                        const txtEls = rowEl.querySelectorAll('input[type="text"]');
+                        const numEl = rowEl.querySelector('input[type="number"]');
+                        return {
+                            platform: selEl ? selEl.value : 'TikTok',
+                            handle: txtEls[0] ? txtEls[0].value.trim() : '',
+                            profile_url: txtEls[1] ? txtEls[1].value.trim() : '',
+                            declared_followers: parseInt(numEl ? numEl.value : '0', 10) || 0
+                        };
+                    });
+                }
                 const payload = {
                     full_name: document.getElementById('rc-name').value.trim(),
                     email: document.getElementById('rc-email').value.trim(),
@@ -2380,14 +2881,58 @@
 
         function syncGatePhonePlayUI() {
             const dev = document.getElementById('gate-phone-device');
+            const stage = document.getElementById('gate-cinema-stage');
             const ico = document.getElementById('gate-phone-play-ico');
+            const dtIco = document.getElementById('gate-dt-play-ico');
             const lbl = document.getElementById('gate-phone-live-lbl');
             if (dev) dev.classList.toggle('is-paused', gatePhonePaused);
+            if (stage) stage.classList.toggle('is-paused', gatePhonePaused);
             if (lbl) lbl.textContent = gatePhonePaused ? 'PAUSED' : 'LIVE 9:16';
-            if (ico) {
-                ico.innerHTML = gatePhonePaused
-                    ? '<polygon points="7,4 20,12 7,20"></polygon>'
-                    : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+            const svgMarkup = gatePhonePaused
+                ? '<polygon points="7,4 20,12 7,20"></polygon>'
+                : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+            if (ico) ico.innerHTML = svgMarkup;
+            if (dtIco) dtIco.innerHTML = svgMarkup;
+        }
+
+        function updateGateTimelineUI(curSec, durSec) {
+            const dur = Math.max(1, Number(durSec || 15));
+            const cur = Math.max(0, Number(curSec || 0));
+            const pct = Math.max(4, Math.min(100, (cur / dur) * 100));
+            const dtFill = document.getElementById('gate-dt-fill');
+            const dtHead = document.getElementById('gate-dt-playhead');
+            if (dtFill) dtFill.style.width = pct.toFixed(1) + '%';
+            if (dtHead) dtHead.style.left = pct.toFixed(1) + '%';
+            const idx = (cur >= 7) ? 2 : ((cur >= 4.5) ? 1 : 0);
+            document.querySelectorAll('#gate-director-timeline .ss-dt-node').forEach((n, i) => {
+                n.classList.toggle('is-active', i === idx);
+            });
+            document.querySelectorAll('#gate-director-timeline .ss-dt-lbl-btn').forEach((b, i) => {
+                b.classList.toggle('is-active', i === idx);
+            });
+        }
+
+        function seekGateDirectorTo(sec) {
+            const target = Math.max(0, Number(sec || 0));
+            const vid = document.getElementById('gate-demo-video');
+            const fillEl = document.getElementById('gate-phone-progress-fill');
+            const timeEl = document.getElementById('gate-phone-time');
+            const aiEl = document.getElementById('gate-phone-ai-txt');
+            let dur = 15;
+            if (vid && vid.classList.contains('is-ready') && vid.duration > 0 && isFinite(vid.duration)) {
+                dur = vid.duration;
+                try { vid.currentTime = Math.min(dur - 0.1, target); } catch (e) {}
+            } else {
+                gateSimSec = target % dur;
+            }
+            const pct = Math.max(4, Math.min(100, (target / dur) * 100));
+            if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+            if (timeEl) timeEl.textContent = fmtGateSec(target) + ' / ' + fmtGateSec(dur);
+            updateGateTimelineUI(target, dur);
+            if (aiEl) {
+                const list = GATE_AI_CHECKS[currentGateLang === 'en' ? 'en' : 'ro'];
+                const mapIdx = target >= 8 ? 2 : (target >= 5 ? 1 : 0);
+                aiEl.textContent = list[mapIdx % list.length];
             }
         }
 
@@ -2449,7 +2994,24 @@
                 const pct = Math.max(4, Math.min(100, (cur / dur) * 100));
                 if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
                 if (timeEl) timeEl.textContent = fmtGateSec(cur) + ' / ' + fmtGateSec(dur);
+                updateGateTimelineUI(cur, dur);
             }, 250);
+
+            const stageEl = document.getElementById('gate-cinema-stage');
+            if (stageEl && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                stageEl.addEventListener('mousemove', function (ev) {
+                    const rect = stageEl.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const nx = ((ev.clientX - rect.left) / rect.width - 0.5) * 16;
+                    const ny = ((ev.clientY - rect.top) / rect.height - 0.5) * 12;
+                    stageEl.style.setProperty('--ss-px', nx.toFixed(1) + 'px');
+                    stageEl.style.setProperty('--ss-py', ny.toFixed(1) + 'px');
+                });
+                stageEl.addEventListener('mouseleave', function () {
+                    stageEl.style.setProperty('--ss-px', '0px');
+                    stageEl.style.setProperty('--ss-py', '0px');
+                });
+            }
 
             setInterval(function () {
                 if (gatePhonePaused || !aiEl) return;

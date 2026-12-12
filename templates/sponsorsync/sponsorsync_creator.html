@@ -666,15 +666,6 @@
             {% endif %}
         </section>
 
-        <!-- Compliance Consent: Anti-Deepfake & EU AI Act right above Upload flow -->
-        <section id="rights-consent-card" class="ss-card" style="padding:14px 18px;">
-            <label for="creator-rights-antideepfake" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ss-text);font-weight:600;line-height:1.45;">
-                <input type="checkbox" id="creator-rights-antideepfake" name="accept_rights_antideepfake" value="1" required style="width:20px;height:20px;min-width:20px;margin-top:2px;accent-color:var(--ss-terra);">
-                <span data-i18n="lblRightsConsent">Confirm că materialul video este original / dețin drepturile necesare și NU conține clone AI de voce sau imagine a unei persoane reale fără acord scris (anti-deepfake, Art. 9.1-9.2).</span>
-            </label>
-            <p id="creator-gdpr-fictional-notice" data-i18n="gdprFictionalNotice" style="margin:8px 0 0 30px;font-size:12px;color:var(--ss-muted);">Datele demo sunt strict fictive. Nu introduceți date personale reale în analiza AI (GDPR Art. 9.5) · Retenție automată 72h.</p>
-        </section>
-
         <!-- ================================================================= -->
         <!-- STATES 2, 3: SPLIT-VIEW PLAYER + VERIFICATION (GATED BY STEP 1)   -->
         <!-- ================================================================= -->
@@ -692,11 +683,11 @@
                 <div class="ss-cinema-stage" style="padding:16px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
                         <div style="display:flex;align-items:center;gap:7px;">
-                            <span style="width:8px;height:8px;border-radius:9999px;background:#818CF8;box-shadow:0 0 8px rgba(129,140,248,0.85);flex-shrink:0;"></span>
+                            <span style="width:8px;height:8px;border-radius:9999px;background:#B5441C;box-shadow:0 0 8px rgba(181,68,28,0.72);flex-shrink:0;"></span>
                             <strong class="ss-cinema-title" style="font-size:13.5px;" data-i18n="playerTitle">Previzualizare 9:16</strong>
                         </div>
                         <div style="display:inline-flex;align-items:center;">
-                            <button type="button" id="btn-safezone" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="toggleSafeZone()">
+                            <button type="button" id="btn-safezone" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 12px;font-size:12px;" onclick="toggleSafeZone()">
                                 Safe-Zone TikTok: OFF
                             </button>
                             <span class="ss-tip-wrap">
@@ -719,7 +710,7 @@
                     <div id="creator-cinema-scrubber" class="ss-scrubber-box ss-hidden">
                         <div class="ss-scrubber-hdr">
                             <span id="creator-scrub-time">00:00 / 00:00</span>
-                            <span style="color:#A5B4FC;font-weight:700;letter-spacing:0.06em;">AI TIMELINE</span>
+                            <span style="color:#D96236;font-weight:700;letter-spacing:0.06em;">AI TIMELINE</span>
                         </div>
                         <div class="ss-scrubber-track" id="creator-scrub-track" onclick="scrubCreatorVideoByClick(event)">
                             <div class="ss-scrubber-fill" id="creator-scrub-fill"></div>
@@ -748,7 +739,17 @@
                     <section class="ss-card-ivory">
                         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
                             <h2 class="ss-h2" data-i18n="resultsTitle">Verificare imagine, sunet și descriere</h2>
-                            <span id="score-summary-badge" class="ss-pill-olive">0/0</span>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <span id="ai-engine-badge" class="ss-pill-olive ss-hidden">Gemini AI Live</span>
+                                <span id="score-summary-badge" class="ss-pill-olive">0/0</span>
+                            </div>
+                        </div>
+                        <div id="brand-safety-block-banner" class="ss-hidden" role="alert" style="margin-bottom:12px;padding:12px 14px;border-radius:10px;background-color:#FDF2EC;border:1.5px solid #B5441C;color:#141312;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                                <strong style="color:#B5441C;font-size:13.5px;" id="bs-block-title">Trimiterea la Brand este blocată · Conflict Brand Safety</strong>
+                                <button type="button" id="bs-block-jump-btn" class="ss-ts-btn ss-hidden" onclick="jumpToBrandSafetyTs()"></button>
+                            </div>
+                            <p id="bs-block-desc" style="margin:6px 0 0;font-size:13px;line-height:1.45;color:inherit;"></p>
                         </div>
                         <div id="check-results-list"></div>
                         <div id="creator-eu-ai-act-notice" data-i18n="euAiActNotice" style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:12px;color:var(--ss-muted);">Verificare asistată AI (Gemini / Motor Fallback Local) · Conținut analizat automat conform Regulamentului (UE) 2024/1689 (EU AI Act). Decizia finală aparține operatorului uman.</div>
@@ -1142,18 +1143,36 @@
                     ? 'Complete Steps 1-3 first and wait for Brand 1-click approval to unlock final caption copy and PDF / DOCX downloads.'
                     : 'Parcurge mai întâi Pașii 1-3 (încarcă clipul, verifică cerințele și trimite la Brand), apoi așteaptă aprobarea Sponsorului pentru a debloca Fișa PDF și Anexa DOCX.';
                 document.getElementById('bottom-hint-text').textContent = isEn ? 'Step 1 Active | Step 3 Locked' : 'Pasul 1 Activ | Pasul 3 Blocat';
+                document.getElementById('bottom-hint-text').style.color = '';
+                btnSub.disabled = false;
+                btnSub.removeAttribute('aria-disabled');
+                const bsBannerWait = document.getElementById('brand-safety-block-banner');
+                if (bsBannerWait) bsBannerWait.classList.add('ss-hidden');
                 renderCheckResultsList();
             } else if (st === 'draft_checked' || st === 'manual_review_required' || st === 'changes_requested') {
                 const isManualRev = (st === 'manual_review_required');
-                banner.classList.add(st === 'changes_requested' ? 'ss-state-changes' : 'ss-state-draft');
-                bBadge.textContent = isManualRev
-                    ? (isEn ? 'STEP 2 & 3 OF 4 - MANUAL REVIEW' : 'PASUL 2 & 3 DIN 4 - VERIFICARE MANUALĂ')
-                    : (isEn ? 'STEP 2 & 3 OF 4 - REVIEW & SEND' : 'PASUL 2 & 3 DIN 4 - VERIFICARE & TRIMITERE');
-                bTitle.textContent = (st === 'changes_requested')
-                    ? (isEn ? 'Brand requested a quick adjustment - upload new cut' : 'Brandul a cerut o ajustare - încarcă versiunea revizuită')
+                const needsAgencyPre = !!(DELIV && DELIV.require_agency_preapproval);
+                const bsFail = getFailedBrandSafetyCheck();
+                const bsHardBlock = !!(bsFail && !needsAgencyPre);
+                const bsBanner = document.getElementById('brand-safety-block-banner');
+                const hintEl = document.getElementById('bottom-hint-text');
+                banner.classList.add((st === 'changes_requested' || bsFail) ? 'ss-state-changes' : 'ss-state-draft');
+                bBadge.textContent = bsFail
+                    ? (needsAgencyPre
+                        ? (isEn ? 'STEP 2 & 3 - AGENCY PRE-APPROVAL (RIVAL ALERT)' : 'PASUL 2 & 3 - PRE-APROBARE AGENȚIE (ALERTĂ RIVAL)')
+                        : (isEn ? 'BRAND SAFETY BLOCK - RIVAL DETECTED' : 'BLOCAT BRAND SAFETY - RIVAL DETECTAT'))
                     : (isManualRev
-                        ? (isEn ? `${DELIV.check_score} of ${DELIV.check_total} checks passed - manual review advised` : `${DELIV.check_score} din ${DELIV.check_total} verificări trecute - recomandată verificare manuală`)
-                        : (isEn ? `${DELIV.check_score} of ${DELIV.check_total} campaign rules verified` : `${DELIV.check_score} din ${DELIV.check_total} cerințe din brief bifate`));
+                        ? (isEn ? 'STEP 2 & 3 OF 4 - MANUAL REVIEW' : 'PASUL 2 & 3 DIN 4 - VERIFICARE MANUALĂ')
+                        : (isEn ? 'STEP 2 & 3 OF 4 - REVIEW & SEND' : 'PASUL 2 & 3 DIN 4 - VERIFICARE & TRIMITERE'));
+                bTitle.textContent = bsFail
+                    ? (needsAgencyPre
+                        ? (isEn ? 'Brand submission blocked (rival detected) — send draft to Agency or upload clean V2' : 'Trimiterea la Brand este blocată (rival detectat) — poți trimite draftul la Agenție sau încărca V2 curat')
+                        : (isEn ? 'Submission blocked: rival brand detected in frame — upload clean cut (V2)' : 'Trimiterea la Brand este blocată: produs concurent detectat — încarcă V2 curat'))
+                    : ((st === 'changes_requested')
+                        ? (isEn ? 'Brand requested a quick adjustment - upload new cut' : 'Brandul a cerut o ajustare - încarcă versiunea revizuită')
+                        : (isManualRev
+                            ? (isEn ? `${DELIV.check_score} of ${DELIV.check_total} checks passed - manual review advised` : `${DELIV.check_score} din ${DELIV.check_total} verificări trecute - recomandată verificare manuală`)
+                            : (isEn ? `${DELIV.check_score} of ${DELIV.check_total} campaign rules verified` : `${DELIV.check_score} din ${DELIV.check_total} cerințe din brief bifate`)));
 
                 pState1.classList.add('ss-hidden');
                 pSplit.classList.remove('ss-hidden');
@@ -1168,6 +1187,34 @@
                 repWrap.classList.remove('ss-hidden');
                 bottomBar.classList.remove('ss-hidden');
 
+                if (bsBanner) {
+                    if (bsFail) {
+                        const bsSec = Math.max(0, parseInt(bsFail.timestamp_sec || 0, 10));
+                        const bsTsStr = `${String(Math.floor(bsSec / 60)).padStart(2, '0')}:${String(bsSec % 60).padStart(2, '0')}`;
+                        document.getElementById('bs-block-title').textContent = needsAgencyPre
+                            ? (isEn ? `Send to Brand Blocked · Send to Agency for Pre-Approval (${bsTsStr})` : `Trimiterea la Brand blocată · Trimite la Agenție pentru pre-aprobare (${bsTsStr})`)
+                            : (isEn ? `Send to Brand Blocked · Brand Safety Conflict (${bsTsStr})` : `Trimiterea la Brand este blocată · Conflict Brand Safety (${bsTsStr})`);
+                        document.getElementById('bs-block-desc').textContent =
+                            (bsFail.note || (isEn ? 'Rival brand detected in frame.' : 'Produs concurent detectat în cadru.')) +
+                            (needsAgencyPre
+                                ? (isEn ? ' You can send this draft to the Agency for feedback, or upload a clean version (V2) without rival products.' : ' Poți trimite draftul către Agenție pentru feedback sau poți încărca direct o versiune curată (V2) fără branduri concurente.')
+                                : (isEn ? ' Upload a clean version (V2) without rival products to unlock submission.' : ' Încarcă o versiune nouă (V2) fără branduri concurente pentru a debloca trimiterea.'));
+                        const jBtn = document.getElementById('bs-block-jump-btn');
+                        if (jBtn) {
+                            if (bsSec > 0) {
+                                jBtn.textContent = (isEn ? 'Jump to ' : 'Vezi la ') + bsTsStr;
+                                jBtn.dataset.ts = String(bsSec);
+                                jBtn.classList.remove('ss-hidden');
+                            } else {
+                                jBtn.classList.add('ss-hidden');
+                            }
+                        }
+                        bsBanner.classList.remove('ss-hidden');
+                    } else {
+                        bsBanner.classList.add('ss-hidden');
+                    }
+                }
+
                 if (st === 'changes_requested') {
                     setCrNode(1, 'active', isEn ? 'Upload revised cut' : 'Re-încarcă clipul');
                     setCrNode(2, 'done', isEn ? 'Previous check' : 'Verificat anterior');
@@ -1176,28 +1223,54 @@
 
                     btnUp.classList.remove('ss-hidden');
                     btnSub.classList.remove('ss-hidden');
+                    btnSub.disabled = bsHardBlock;
+                    btnSub.setAttribute('aria-disabled', bsHardBlock ? 'true' : 'false');
                     btnSub.classList.add('ss-btn-locked');
                     document.getElementById('cr-step4-warn-txt').textContent = isEn
                         ? 'Upload your revised video cut first, resend to Brand, and wait for Brand sign-off to unlock Step 4.'
                         : 'Încarcă mai întâi versiunea revizuită a videoclipului, retrimite la Brand și așteaptă semnarea recepției.';
-                    document.getElementById('bottom-hint-text').textContent = isEn ? 'Upload V2 first to unlock Send' : 'Încarcă V2 mai întâi pt. a debloca Trimiterea';
+                    hintEl.textContent = isEn ? 'Upload V2 first to unlock Send' : 'Încarcă V2 mai întâi pt. a debloca Trimiterea';
+                    hintEl.style.color = 'var(--ss-terra)';
+                } else if (bsHardBlock) {
+                    setCrNode(1, 'active', isEn ? 'Upload clean V2' : 'Încarcă V2 curat');
+                    setCrNode(2, 'done', isEn ? 'Rival detected' : 'Conflict rival');
+                    setCrNode(3, 'locked', isEn ? 'Blocked (Brand Safety)' : 'Blocat (Brand Safety)');
+                    setCrNode(4, 'locked', isEn ? 'Locked' : 'Blocat');
+
+                    btnUp.classList.remove('ss-hidden');
+                    btnSub.classList.remove('ss-hidden');
+                    btnSub.disabled = true;
+                    btnSub.setAttribute('aria-disabled', 'true');
+                    btnSub.classList.add('ss-btn-locked');
+                    document.getElementById('cr-step4-warn-txt').textContent = isEn
+                        ? 'Brand Safety conflict detected: upload a clean video cut (V2) without rival brands before sending to Brand.'
+                        : 'Conflict Brand Safety detectat: încarcă o versiune curată (V2) fără produsul rival pentru a putea trimite la Brand.';
+                    hintEl.textContent = isEn
+                        ? 'Blocked: Brand Safety failed (rival in frame) — upload clean V2'
+                        : 'Blocat: Brand Safety picat (rival în cadru) — încarcă V2 curat';
+                    hintEl.style.color = 'var(--ss-terra)';
                 } else {
                     setCrNode(1, 'done', isEn ? 'Completed' : 'Completat');
-                    setCrNode(2, 'done', isEn ? 'Verified' : 'Verificat');
+                    setCrNode(2, bsFail ? 'active' : 'done', bsFail ? (isEn ? 'Rival alert' : 'Alertă rival') : (isEn ? 'Verified' : 'Verificat'));
                     setCrNode(3, 'active', isEn ? 'Active now' : 'Activ acum');
                     setCrNode(4, 'locked', isEn ? 'Locked (do Step 3)' : 'Blocat (fă Pasul 3)');
 
-                    btnUp.classList.add('ss-hidden');
+                    btnUp.classList.toggle('ss-hidden', !bsFail);
                     btnSub.classList.remove('ss-hidden');
+                    btnSub.disabled = false;
+                    btnSub.removeAttribute('aria-disabled');
                     btnSub.classList.remove('ss-btn-locked');
                     document.getElementById('cr-step4-warn-txt').textContent = isEn
-                        ? 'Step 4 Locked: click Send to Brand (Step 3) below and wait for the Sponsor to sign approval.'
-                        : 'Pasul 4 Blocat: apasă mai întâi Trimite la Brand (Pasul 3) și așteaptă semnarea aprobării de către Sponsor.';
-                    document.getElementById('bottom-hint-text').textContent = `V${DELIV.version_number} | Scor ${DELIV.check_score}/${DELIV.check_total}`;
+                        ? 'Step 4 Locked: click Send (Step 3) below and wait for the Sponsor to sign approval.'
+                        : 'Pasul 4 Blocat: apasă mai întâi Trimite (Pasul 3) și așteaptă semnarea aprobării de către Sponsor.';
+                    hintEl.textContent = `V${DELIV.version_number} | Scor ${DELIV.check_score}/${DELIV.check_total}`;
+                    hintEl.style.color = bsFail ? 'var(--ss-terra)' : '';
                 }
                 ensurePlayerSourceLoaded();
                 renderCheckResultsList();
             } else if (st === 'submitted_to_brand' || st === 'submitted_to_agency') {
+                const bsBannerSub = document.getElementById('brand-safety-block-banner');
+                if (bsBannerSub) bsBannerSub.classList.add('ss-hidden');
                 const isAgencyWait = (st === 'submitted_to_agency');
                 banner.classList.add('ss-state-submitted');
                 bBadge.textContent = isAgencyWait
@@ -1229,6 +1302,8 @@
                 ensurePlayerSourceLoaded();
                 renderCheckResultsList();
             } else if (st === 'approved') {
+                const bsBannerApp = document.getElementById('brand-safety-block-banner');
+                if (bsBannerApp) bsBannerApp.classList.add('ss-hidden');
                 banner.classList.add('ss-state-approved');
                 bBadge.textContent = isEn ? 'STEP 4 OF 4 - APPROVED' : 'PASUL 4 DIN 4 - RECEPȚIE APROBATĂ';
                 bTitle.textContent = isEn ? 'Deliverable approved and ready to publish!' : 'Livrabil aprobat oficial - gata de publicare!';
@@ -1270,6 +1345,30 @@
             renderCreatorChat();
         }
 
+        function getFailedBrandSafetyCheck() {
+            const list = (DELIV && Array.isArray(DELIV.check_results)) ? DELIV.check_results : [];
+            return list.find(it => {
+                if (!it) return false;
+                const cat = String(it.category || '').toLowerCase();
+                return (cat === 'safety' || cat === 'brand_safety') && !it.passed;
+            }) || null;
+        }
+
+        function isBrandSafetyHardBlocked() {
+            return !!getFailedBrandSafetyCheck() && !(DELIV && DELIV.require_agency_preapproval);
+        }
+
+        function jumpToBrandSafetyTs() {
+            const btn = document.getElementById('bs-block-jump-btn');
+            const sec = parseInt((btn && btn.dataset.ts) || '0', 10);
+            if (typeof seekCreatorPlayer === 'function') {
+                seekCreatorPlayer(sec);
+            } else {
+                const v = document.getElementById('creator-video-player');
+                if (v) { v.currentTime = Math.max(0, sec); v.play().catch(() => {}); }
+            }
+        }
+
         function guardCreatorSubmitClick() {
             const st = DELIV.status || 'waiting_upload';
             if (st === 'waiting_upload') {
@@ -1289,6 +1388,17 @@
                     : 'Pasul 3 este blocat: încarcă mai întâi versiunea revizuită a videoclipului cerută de Brand.';
                 if (window.SponsorSyncUI && window.SponsorSyncUI.nudgeLockedStep) {
                     window.SponsorSyncUI.nudgeLockedStep('brand-feedback-card', msg, '');
+                } else {
+                    showToast(msg);
+                }
+                return;
+            }
+            if (isBrandSafetyHardBlocked()) {
+                const msg = currentLang === 'en'
+                    ? 'Send to Brand is blocked: Brand Safety conflict (rival detected in frame). Upload a clean V2 first.'
+                    : 'Trimiterea la Brand este blocată: conflict Brand Safety (rival detectat în cadru). Încarcă mai întâi V2 curat.';
+                if (window.SponsorSyncUI && window.SponsorSyncUI.nudgeLockedStep) {
+                    window.SponsorSyncUI.nudgeLockedStep('brand-safety-block-banner', msg, '');
                 } else {
                     showToast(msg);
                 }
@@ -1342,8 +1452,21 @@
         function renderCheckResultsList() {
             const box = document.getElementById('check-results-list');
             const badge = document.getElementById('score-summary-badge');
+            const engBadge = document.getElementById('ai-engine-badge');
             badge.textContent = `${DELIV.check_score}/${DELIV.check_total}`;
             badge.className = (DELIV.check_score === DELIV.check_total && DELIV.check_total > 0) ? 'ss-pill-olive' : 'ss-pill-amber';
+            if (engBadge) {
+                const src = String(DELIV.analysis_source || '').trim();
+                if (src === 'gemini_multimodal') {
+                    engBadge.textContent = 'Gemini AI Live';
+                    engBadge.className = 'ss-pill-olive';
+                } else if (src === 'offline_fallback_local' || src === 'offline_resilient' || src === 'manual_review_required') {
+                    engBadge.textContent = currentLang === 'en' ? 'Local Fallback' : 'Fallback Local';
+                    engBadge.className = 'ss-pill-amber';
+                } else {
+                    engBadge.className = 'ss-pill-olive ss-hidden';
+                }
+            }
 
             const items = DELIV.check_results || [];
             renderCreatorCinemaScrubber(items.filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));
@@ -1683,7 +1806,7 @@
             } finally {
                 progCard.classList.add('ss-hidden');
                 btnUp.disabled = false;
-                btnSub.disabled = false;
+                btnSub.disabled = isBrandSafetyHardBlocked();
                 releaseWakeLock();
             }
         }
@@ -1738,7 +1861,7 @@
             } catch (e) {
                 showToast('Eroare de rețea.');
             } finally {
-                btn.disabled = false;
+                btn.disabled = isBrandSafetyHardBlocked();
             }
         }
 
@@ -1875,12 +1998,17 @@
         }
 
         let creatorPollBusy = false;
-        // Auto-poll every 4s while submitted so Creator phone flips live!
-        setInterval(async () => {
+        // Auto-poll every 4s while submitted so Creator phone flips live (stops cleanly on 404/410)
+        const creatorPollTimer = setInterval(async () => {
             if (creatorPollBusy || document.hidden) return;
             creatorPollBusy = true;
             try {
                 const res = await fetch(`/api/sponsorsync/public-state/${CREATOR_TOKEN}?mode=creator`);
+                if (res.status === 404 || res.status === 410) {
+                    clearInterval(creatorPollTimer);
+                    return;
+                }
+                if (!res.ok) return;
                 const data = await res.json();
                 if (data.success && data.deliverable) {
                     const msgChanged = (data.deliverable.messages || []).length !== (DELIV.messages || []).length;

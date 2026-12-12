@@ -385,7 +385,7 @@
                 <div class="ss-card-ivory" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
                     <div>
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            <strong>{{ d.creator_name }}</strong>
+                            <strong>{% if d.creator_handle and d.creator_handle.lower() in (d.creator_name or '').lower() %}{{ d.creator_name.replace('(' ~ d.creator_handle ~ ')', '').strip() }}{% else %}{{ d.creator_name }}{% endif %}</strong>
                             {% if d.status == 'approved' %}
                             <span class="ss-pill-olive">Aprobat ({{ d.check_score }}/{{ d.check_total }})</span>
                             {% elif d.status == 'submitted_to_brand' %}
@@ -455,7 +455,7 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                     <span class="ss-pill-terra">{{ deliverable.brand_name }}</span>
-                    <span class="ss-pill-olive">{{ deliverable.creator_name }} ({{ deliverable.creator_handle }})</span>
+                    <span class="ss-pill-olive">{% if deliverable.creator_handle and deliverable.creator_handle.lower() in (deliverable.creator_name or '').lower() %}{{ deliverable.creator_name }}{% else %}{{ deliverable.creator_name }} ({{ deliverable.creator_handle }}){% endif %}</span>
                     <span id="brand-ver-pill" class="ss-pill-amber ss-hidden"></span>
                     <button type="button" id="btn-compare-v1v2" class="ss-btn ss-btn-secondary ss-hidden" style="min-height:32px;padding:4px 12px;font-size:12px;" onclick="toggleV1V2Compare()">Compară V1 vs V2</button>
                 </div>
@@ -482,10 +482,10 @@
             <section class="ss-card ss-cinema-stage" style="padding:18px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
                     <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                        <span style="width:8px;height:8px;border-radius:9999px;background:#818CF8;box-shadow:0 0 8px rgba(129,140,248,0.85);flex-shrink:0;"></span>
+                        <span style="width:8px;height:8px;border-radius:9999px;background:#B5441C;box-shadow:0 0 8px rgba(181,68,28,0.72);flex-shrink:0;"></span>
                         <strong class="ss-cinema-title" style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" data-i18n="videoHdr">Montaj Creator (9:16)</strong>
                     </div>
-                    <button type="button" id="btn-brand-sz" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12px;" onclick="toggleBrandSafeZone()">
+                    <button type="button" id="btn-brand-sz" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:4px 12px;font-size:12px;" onclick="toggleBrandSafeZone()">
                         Safe-Zone: OFF
                     </button>
                 </div>
@@ -503,13 +503,13 @@
                 <div id="brand-cinema-scrubber" class="ss-scrubber-box ss-hidden">
                     <div class="ss-scrubber-hdr">
                         <span id="brand-scrub-time">00:00 / 00:00</span>
-                        <span style="color:#A5B4FC;font-weight:700;letter-spacing:0.06em;">AI TIMELINE</span>
+                        <span style="color:#D96236;font-weight:700;letter-spacing:0.06em;">AI TIMELINE</span>
                     </div>
                     <div class="ss-scrubber-track" id="brand-scrub-track" onclick="scrubBrandVideoByClick(event)">
                         <div class="ss-scrubber-fill" id="brand-scrub-fill"></div>
                         <div id="brand-scrub-pins"></div>
                     </div>
-                    <div class="ss-scrubber-chips" id="brand-scrub-chips"></div>
+                    <div class="ss-scrubber-chips ss-hidden" id="brand-scrub-chips"></div>
                 </div>
 
                 <div id="no-video-placeholder" class="ss-hidden" style="text-align:center;margin-top:12px;padding:16px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
@@ -923,9 +923,23 @@
                 v.addEventListener('timeupdate', syncPlayhead);
                 v.addEventListener('loadedmetadata', () => {
                     syncPlayhead();
-                    renderBrandCinemaScrubber((DELIV.check_results || []).filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));
+                    renderBrandCinemaScrubber(getTimelineMarkerItems());
                 });
             }
+        }
+
+        function getTimelineMarkerItems() {
+            const list = (DELIV && Array.isArray(DELIV.check_results)) ? DELIV.check_results : [];
+            let markerItems = list.filter(i => parseInt(i.timestamp_sec || 0, 10) > 0);
+            if (!markerItems.length && DELIV && DELIV.has_video && list.length > 0) {
+                markerItems = list
+                    .filter(i => ['visual', 'audio', 'safety', 'brand_safety'].includes(String(i.category || '').toLowerCase()))
+                    .map((m, idx) => ({ ...m, timestamp_sec: Math.max(1, parseInt(m.timestamp_sec || 0, 10) || (idx + 1)) }));
+                if (!markerItems.length) {
+                    markerItems = list.slice(0, 3).map((m, idx) => ({ ...m, timestamp_sec: idx + 1 }));
+                }
+            }
+            return markerItems;
         }
 
         function toggleAttentionFilter() {
@@ -1135,7 +1149,7 @@
 
             // Timeline Markers under Video (#054) + Frame.io Cinema Scrubber
             const markersEl = document.getElementById('timeline-markers');
-            const markerItems = (DELIV.check_results || []).filter(i => parseInt(i.timestamp_sec || 0, 10) > 0);
+            const markerItems = getTimelineMarkerItems();
             renderBrandCinemaScrubber(markerItems);
             if (!markerItems.length) {
                 document.getElementById('timeline-markers-wrap').classList.add('ss-hidden');
@@ -1478,14 +1492,19 @@
             }
         }
 
-        // Auto-sync every 4s while waiting for creator upload/revision
+        // Auto-sync every 4s while waiting for creator upload/revision (stops cleanly on 404/410)
         if (VIEW_MODE === 'single' && DELIV) {
             let brandPollBusy = false;
-            setInterval(async () => {
+            const brandPollTimer = setInterval(async () => {
                 if (brandPollBusy || document.hidden) return;
                 brandPollBusy = true;
                 try {
                     const res = await fetch(`/api/sponsorsync/public-state/${DELIV.brand_review_token}?mode=brand`);
+                    if (res.status === 404 || res.status === 410) {
+                        clearInterval(brandPollTimer);
+                        return;
+                    }
+                    if (!res.ok) return;
                     const data = await res.json();
                     if (data.success && data.deliverable) {
                         const next = data.deliverable;

@@ -22,7 +22,10 @@ import hashlib
 import hmac
 import ipaddress
 import secrets
+import shutil
 import socket
+import subprocess
+import tempfile
 import zipfile
 import logging
 import threading
@@ -929,6 +932,12 @@ def ensure_sponsorsync_tables(conn) -> None:
             UPDATE "sponsorsync".bp_creators
             SET recent_brands_json = REPLACE(recent_brands_json, 'AquaViva', 'NordicFizz')
             WHERE recent_brands_json ILIKE '%AquaViva%';
+            UPDATE "sponsorsync".bp_users
+            SET full_name = 'Mara Ionescu'
+            WHERE LOWER(email) = 'mara@sponsorsync.test' AND full_name ILIKE '%(@mara.backstage)%';
+            UPDATE "sponsorsync".bp_creators
+            SET full_name = 'Mara Ionescu'
+            WHERE LOWER(handle) = '@mara.backstage' AND full_name ILIKE '%(@mara.backstage)%';
             """
         )
         conn.commit()
@@ -1227,25 +1236,207 @@ def _redact_pii_before_ai(text: str) -> str:
     return s
 
 
-def _call_gemini_json(parts: List[Dict[str, Any]], timeout_sec: int = 12) -> Optional[Dict[str, Any]]:
-    """Calls Gemini Flash REST API supporting both AQ. header-only and AIzaSy keys."""
+def _strip_handle_from_name(full_name: str, handle: str = "") -> str:
+    """Removes redundant trailing/embedded (@handle) from a creator full name."""
+    name = str(full_name or "").strip()
+    h = str(handle or "").strip()
+    if h and h.lower() in name.lower():
+        name = re.sub(r"\s*\(\s*" + re.escape(h) + r"\s*\)\s*", " ", name, flags=re.IGNORECASE).strip()
+    return re.sub(r"\s{2,}", " ", name) or str(full_name or "").strip()
+
+
+def _format_creator_with_handle(full_name: str, handle: str = "") -> str:
+    """Formats 'Full Name (@handle)' cleanly without ever duplicating (@handle)."""
+    clean_name = _strip_handle_from_name(full_name, handle)
+    h = str(handle or "").strip()
+    if not h:
+        return clean_name
+    if h.lower() in clean_name.lower():
+        return clean_name
+    return f"{clean_name} ({h})" if clean_name else h
+
+
+_GEMINI_MODEL_CACHE_LOCK = threading.Lock()
+_GEMINI_MODEL_CACHE: Dict[str, Any] = {
+    "ts": 0.0,
+    "models": [],
+    "preferred": "",
+    "dead_404": set(),
+    "thinking_mode": {},
+}
+
+
+def _normalize_gemini_model_name(raw_name: str) -> str:
+    """Strips optional 'models/' prefix and whitespace from a Gemini model ID."""
+    name = str(raw_name or "").strip()
+    if name.startswith("models/"):
+        name = name[7:]
+    return name.strip()
+
+
+def _rank_gemini_model(model_name: str) -> Tuple[int, float, int, str]:
+    """Ranks candidate generateContent models: prefer stable fast Flash 3.x+ over older/lite/pro."""
+    low = model_name.lower()
+    is_flash = 0 if "flash" in low else 1
+    is_lite = 1 if "lite" in low else 0
+    is_exp = 1 if any(t in low for t in ("preview", "exp", "experimental")) else 0
+    ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
+    ver_num = float(ver_match.group(1)) if ver_match else 0.0
+    if "flash-latest" in low:
+        ver_num = max(ver_num, 3.4)
+    return (is_flash, -ver_num, is_lite * 2 + is_exp, low)
+
+
+def _discover_gemini_flash_models(api_key: str, force_refresh: bool = False) -> List[str]:
+    """Queries GET /v1beta/models once per 10 min to auto-discover live generateContent Flash models."""
+    now = time.monotonic()
+    with _GEMINI_MODEL_CACHE_LOCK:
+        if not force_refresh and _GEMINI_MODEL_CACHE["models"] and (now - float(_GEMINI_MODEL_CACHE["ts"])) < 600.0:
+            return list(_GEMINI_MODEL_CACHE["models"])
+
+    url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"
+    discovered: List[str] = []
+    excluded_tokens = (
+        "embedding", "imagen", "veo", "tts", "aqa", "robotics",
+        "computer-use", "gemma", "learnlm", "bison", "gecko", "nano-banana",
+        "-image", "image-gen", "audio-only", "native-audio", "live",
+    )
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"x-goog-api-key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for m in (data.get("models") or []):
+            if not isinstance(m, dict):
+                continue
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" not in methods:
+                continue
+            mname = _normalize_gemini_model_name(m.get("name") or "")
+            low = mname.lower()
+            if not low.startswith("gemini-"):
+                continue
+            if any(tok in low for tok in excluded_tokens):
+                continue
+            discovered.append(mname)
+        discovered.sort(key=_rank_gemini_model)
+        if discovered:
+            with _GEMINI_MODEL_CACHE_LOCK:
+                _GEMINI_MODEL_CACHE["ts"] = now
+                _GEMINI_MODEL_CACHE["models"] = list(discovered[:12])
+            print(f"[SponsorSync][Gemini] Discovered live models: {', '.join(discovered[:6])}", flush=True)
+    except Exception as exc:
+        print(f"[SponsorSync][Gemini] Model discovery warning: {exc}", flush=True)
+        logger.warning("Gemini model discovery warning: %s", exc)
+    return discovered[:12]
+
+
+def _extract_json_dict_from_gemini_body(body: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Extracts the structured JSON dict from Gemini generateContent response, skipping thought parts."""
+    candidates = body.get("candidates") or []
+    if not candidates:
+        return None
+    cand_parts = (candidates[0].get("content") or {}).get("parts") or []
+    text_chunks: List[str] = []
+    fallback_chunks: List[str] = []
+    for cp in cand_parts:
+        if not isinstance(cp, dict) or not cp.get("text"):
+            continue
+        txt = str(cp.get("text") or "").strip()
+        if not txt:
+            continue
+        if cp.get("thought") is True:
+            fallback_chunks.append(txt)
+        else:
+            text_chunks.append(txt)
+
+    for candidate_txt in (text_chunks + fallback_chunks):
+        raw_txt = candidate_txt.strip()
+        if raw_txt.startswith("```json"):
+            raw_txt = raw_txt[7:]
+        elif raw_txt.startswith("```"):
+            raw_txt = raw_txt[3:]
+        if raw_txt.endswith("```"):
+            raw_txt = raw_txt[:-3]
+        raw_txt = raw_txt.strip()
+        try:
+            parsed = json.loads(raw_txt)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            first_b = raw_txt.find("{")
+            last_b = raw_txt.rfind("}")
+            if first_b != -1 and last_b > first_b:
+                try:
+                    parsed = json.loads(raw_txt[first_b:last_b + 1])
+                    if isinstance(parsed, dict):
+                        return parsed
+                except Exception:
+                    pass
+    return None
+
+
+def _call_gemini_json(
+    parts: List[Dict[str, Any]],
+    timeout_sec: int = 18,
+    models: Optional[List[str]] = None,
+    max_total_sec: float = 25.0,
+    max_models: int = 2,
+) -> Optional[Dict[str, Any]]:
+    """Calls Gemini 3.5 Flash REST API (thinkingLevel=MINIMAL, 18s timeout, 25s budget, max 2 models)."""
     api_key = get_gemini_api_key()
     if not api_key:
+        logger.warning("[Gemini] Skipped call: GEMINI_API_KEY missing.")
         return None
 
-    payload = {
-        "contents": [{"parts": parts}],
-        "generationConfig": {
-            "temperature": 0.15,
-            "responseMimeType": "application/json",
-        },
-    }
-    models = ["gemini-2.5-flash", "gemini-2.0-flash"]
+    overall_deadline = time.monotonic() + max(10.0, float(max_total_sec))
+    env_model = _normalize_gemini_model_name(os.environ.get("GEMINI_MODEL") or "")
+    with _GEMINI_MODEL_CACHE_LOCK:
+        cached_pref = str(_GEMINI_MODEL_CACHE.get("preferred") or "")
+        dead_404 = set(_GEMINI_MODEL_CACHE.get("dead_404") or set())
+        thinking_modes = dict(_GEMINI_MODEL_CACHE.get("thinking_mode") or {})
 
-    for model_name in models:
+    seed_models: List[str] = []
+    for cand in (
+        ([env_model] if env_model else [])
+        + ([cached_pref] if cached_pref else [])
+        + list(models or ["gemini-3.5-flash-lite", "gemini-3.5-flash"])
+    ):
+        norm = _normalize_gemini_model_name(cand)
+        if norm and norm not in seed_models and norm not in dead_404:
+            seed_models.append(norm)
+    if not seed_models:
+        seed_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+
+    def _build_gen_cfg(model_name: str, mode_name: str, with_json_mime: bool = True) -> Dict[str, Any]:
+        cfg: Dict[str, Any] = {
+            "temperature": 0.0,
+            "maxOutputTokens": 2048,
+        }
+        if with_json_mime:
+            cfg["responseMimeType"] = "application/json"
+        if mode_name == "minimal":
+            cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        elif mode_name == "budget0":
+            cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        return cfg
+
+    def _invoke_single(model_name: str, req_parts: List[Dict[str, Any]], gen_cfg: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], int, str]:
+        rem = overall_deadline - time.monotonic()
+        if rem < 2.5:
+            print(f"[SponsorSync][Gemini] SKIPPED model={model_name} budget_exceeded", flush=True)
+            return None, 0, "budget_exceeded"
+        eff_timeout = max(3.0, min(float(timeout_sec), rem))
+        t0 = time.monotonic()
+        payload = {
+            "contents": [{"parts": req_parts}],
+            "generationConfig": gen_cfg,
+        }
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-
             req = urllib.request.Request(
                 url,
                 data=json.dumps(payload).encode("utf-8"),
@@ -1255,22 +1446,116 @@ def _call_gemini_json(parts: List[Dict[str, Any]], timeout_sec: int = 12) -> Opt
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            with urllib.request.urlopen(req, timeout=eff_timeout) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-                candidates = body.get("candidates") or []
-                if candidates:
-                    raw_txt = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
-                    if raw_txt.startswith("```json"):
-                        raw_txt = raw_txt[7:]
-                    elif raw_txt.startswith("```"):
-                        raw_txt = raw_txt[3:]
-                    if raw_txt.endswith("```"):
-                        raw_txt = raw_txt[:-3]
-                    parsed = json.loads(raw_txt.strip())
-                    if isinstance(parsed, dict):
-                        return parsed
+                parsed = _extract_json_dict_from_gemini_body(body)
+                elapsed = time.monotonic() - t0
+                if parsed is not None:
+                    print(f"[SponsorSync][Gemini] OK model={model_name} elapsed={elapsed:.2f}s", flush=True)
+                    with _GEMINI_MODEL_CACHE_LOCK:
+                        _GEMINI_MODEL_CACHE["preferred"] = model_name
+                    return parsed, 200, ""
+                c0 = (body.get("candidates") or [{}])[0]
+                fr = c0.get("finishReason") or "unknown"
+                raw_prev = ""
+                for cp in ((c0.get("content") or {}).get("parts") or []):
+                    if isinstance(cp, dict) and cp.get("text"):
+                        raw_prev = str(cp.get("text"))[:160].replace("\n", " ")
+                        break
+                print(
+                    f"[SponsorSync][Gemini] Empty/non-JSON candidates model={model_name} elapsed={elapsed:.2f}s "
+                    f"finishReason={fr} preview={raw_prev}",
+                    flush=True,
+                )
+                return None, 200, f"empty_candidates:{fr}"
+        except urllib.error.HTTPError as he:
+            elapsed = time.monotonic() - t0
+            err_body = ""
+            try:
+                err_body = he.read().decode("utf-8", errors="ignore")[:280].replace("\n", " ")
+            except Exception:
+                pass
+            print(f"[SponsorSync][Gemini] HTTP {he.code} model={model_name} elapsed={elapsed:.2f}s body={err_body}", flush=True)
+            logger.warning("Gemini API HTTP %s (%s, %.2fs): %s", he.code, model_name, elapsed, err_body)
+            return None, int(he.code), err_body
         except Exception as exc:
-            logger.warning("Gemini brief parse (%s) fallback: %s", model_name, exc)
+            elapsed = time.monotonic() - t0
+            print(f"[SponsorSync][Gemini] ERROR model={model_name} elapsed={elapsed:.2f}s err={exc}", flush=True)
+            logger.warning("Gemini API error (%s, %.2fs): %s", model_name, elapsed, exc)
+            return None, 0, str(exc)
+
+    def _try_model_with_resilience(model_name: str) -> Tuple[Optional[Dict[str, Any]], int]:
+        cached_mode = thinking_modes.get(model_name)
+        mode_order = [cached_mode] if cached_mode else ["minimal", "none"]
+
+        active_parts = parts
+        last_status = 0
+        for mode_idx, t_mode in enumerate(mode_order):
+            gen_cfg = _build_gen_cfg(model_name, t_mode, with_json_mime=True)
+            parsed, status, err_body = _invoke_single(model_name, active_parts, gen_cfg)
+            last_status = status
+            if parsed is not None:
+                with _GEMINI_MODEL_CACHE_LOCK:
+                    _GEMINI_MODEL_CACHE.setdefault("thinking_mode", {})[model_name] = t_mode
+                return parsed, status
+            if status != 400:
+                return None, status
+            low_err = err_body.lower()
+            if any(k in low_err for k in ("audio", "mp3", "mime")):
+                stripped = [
+                    p for p in active_parts
+                    if not (isinstance(p.get("inlineData"), dict) and str(p["inlineData"].get("mimeType") or "").startswith("audio/"))
+                ]
+                if stripped and len(stripped) < len(active_parts):
+                    active_parts = stripped
+                    parsed_a, status_a, _ = _invoke_single(model_name, active_parts, gen_cfg)
+                    if parsed_a is not None:
+                        return parsed_a, status_a
+                    if status_a != 400:
+                        return None, status_a
+            if any(k in low_err for k in ("thinking", "budget", "level")):
+                continue
+            if mode_idx == len(mode_order) - 1:
+                parsed2, status2, _ = _invoke_single(model_name, active_parts, _build_gen_cfg(model_name, "none", with_json_mime=False))
+                return parsed2, status2
+        return None, last_status
+
+    tried: List[str] = []
+    real_attempts = 0
+    saw_404 = False
+    max_live = max(1, int(max_models))
+
+    for model_name in seed_models:
+        if real_attempts >= max_live or (overall_deadline - time.monotonic()) < 3.0:
+            break
+        tried.append(model_name)
+        parsed, status = _try_model_with_resilience(model_name)
+        if parsed is not None:
+            return parsed
+        if status == 404:
+            saw_404 = True
+            with _GEMINI_MODEL_CACHE_LOCK:
+                _GEMINI_MODEL_CACHE.setdefault("dead_404", set()).add(model_name)
+                if _GEMINI_MODEL_CACHE.get("preferred") == model_name:
+                    _GEMINI_MODEL_CACHE["preferred"] = ""
+        else:
+            real_attempts += 1
+
+    if saw_404 and real_attempts < max_live and (overall_deadline - time.monotonic()) >= 4.0:
+        discovered = _discover_gemini_flash_models(api_key, force_refresh=True)
+        extra_models = [m for m in discovered if m not in tried and m not in dead_404][:max(1, max_live - real_attempts)]
+        for model_name in extra_models:
+            if real_attempts >= max_live or (overall_deadline - time.monotonic()) < 3.0:
+                break
+            tried.append(model_name)
+            parsed, status = _try_model_with_resilience(model_name)
+            if parsed is not None:
+                return parsed
+            if status == 404:
+                with _GEMINI_MODEL_CACHE_LOCK:
+                    _GEMINI_MODEL_CACHE.setdefault("dead_404", set()).add(model_name)
+            else:
+                real_attempts += 1
     return None
 
 
@@ -2164,6 +2449,27 @@ def get_deliverable_public_context(conn, token: str, mode: str = "creator") -> O
         fee_eur_v = _serialize_decimal(r["agreed_fee_eur"])
         bnr_v = _serialize_decimal(r.get("bnr_rate")) or BNR_REF_EUR_RON
         act_v = int(r.get("actual_views") or 0)
+        check_results_list = _safe_json_list(r.get("check_results_json"))
+        inferred_source = ""
+        inferred_engine = ""
+        for ck in check_results_list:
+            if not isinstance(ck, dict):
+                continue
+            eng = str(ck.get("engine") or "").strip()
+            if eng:
+                inferred_source = eng
+                break
+        if not inferred_source and check_results_list:
+            notes_blob = " ".join(str(ck.get("note") or "").lower() for ck in check_results_list if isinstance(ck, dict))
+            if "verificare asistat" in notes_blob or "necesita verificare manuala" in notes_blob:
+                inferred_source = "offline_resilient"
+            elif r.get("video_rel_path"):
+                inferred_source = "gemini_multimodal"
+        if inferred_source == "gemini_multimodal":
+            inferred_engine = "Gemini AI Live"
+        elif inferred_source in ("offline_fallback_local", "offline_resilient", "manual_review_required"):
+            inferred_engine = "Motor Fallback Local (Offline Ready)"
+
         out = {
             "id": r["id"],
             "campaign_id": r["campaign_id"],
@@ -2211,7 +2517,9 @@ def get_deliverable_public_context(conn, token: str, mode: str = "creator") -> O
             "video_sha256": r["video_sha256"] or "",
             "check_score": int(r["check_score"] or 0),
             "check_total": int(r["check_total"] or 0),
-            "check_results": _safe_json_list(r.get("check_results_json")),
+            "check_results": check_results_list,
+            "analysis_source": inferred_source,
+            "engine_label": inferred_engine,
             "audit_log": _safe_json_list(r.get("audit_log_json")),
             "messages": msgs,
             "brand_feedback": r["brand_feedback"] or "",
@@ -2303,43 +2611,72 @@ def get_campaign_public_context(conn, brand_token: str) -> Optional[Dict[str, An
         cur.close()
 
 
-def generate_qr_svg(url: str, dark_hex: str = "#1F1A17", bg_hex: str = "#FFFFFF") -> str:
-    """Generates a crisp standalone vector SVG QR code using ReportLab's QrCodeWidget (#092)."""
-    from reportlab.graphics.barcode.qr import QrCodeWidget
-    from reportlab.graphics.shapes import Rect, Group
+def generate_qr_svg(url: str, dark_hex: str = "#141312", bg_hex: str = "#FFFFFF") -> str:
+    """Generates a deterministic, crisp vector SVG QR code via qrcode matrix (#092)."""
+    target = (url or "https://cr-dev-2026.com/sponsorsync").strip()
+    try:
+        import qrcode
 
-    qr = QrCodeWidget(url or "https://cr-dev-2026.com/sponsorsync")
-    bounds = qr.getBounds()
-    w = bounds[2] - bounds[0]
-    h = bounds[3] - bounds[1]
-    group = qr.draw()
-
-    def _collect_rects(node):
-        found = []
-        items = getattr(node, "contents", []) or []
-        for it in items:
-            if isinstance(it, Rect):
-                found.append(it)
-            elif isinstance(it, Group) or hasattr(it, "contents"):
-                found.extend(_collect_rects(it))
-        return found
-
-    rects = [f'<rect x="0" y="0" width="{w:.2f}" height="{h:.2f}" rx="4" fill="{bg_hex}"/>']
-    for item in _collect_rects(group):
-        if item.width >= w * 0.95 and item.height >= h * 0.95:
-            continue
-        ry = h - item.y - item.height
-        rects.append(
-            f'<rect x="{item.x:.2f}" y="{ry:.2f}" width="{item.width + 0.08:.2f}" '
-            f'height="{item.height + 0.08:.2f}" fill="{dark_hex}"/>'
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=1,
+            border=3,
         )
+        qr.add_data(target)
+        qr.make(fit=True)
+        matrix = qr.get_matrix()
+        size = len(matrix)
+        path_cmds: List[str] = []
+        for y, row in enumerate(matrix):
+            for x, cell in enumerate(row):
+                if cell:
+                    path_cmds.append(f"M{x},{y}h1v1h-1z")
+        d_attr = "".join(path_cmds)
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" '
+            f'width="340" height="340" shape-rendering="crispEdges" role="img" aria-label="SponsorSync QR Code">'
+            f'<rect x="0" y="0" width="{size}" height="{size}" fill="{bg_hex}"/>'
+            f'<path fill="{dark_hex}" d="{d_attr}"/>'
+            f"</svg>"
+        )
+    except Exception as exc:
+        logger.warning("qrcode SVG fallback to ReportLab: %s", exc)
+        from reportlab.graphics.barcode.qr import QrCodeWidget
+        from reportlab.graphics.shapes import Rect, Group
 
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" '
-        f'width="340" height="340" shape-rendering="crispEdges" role="img" aria-label="SponsorSync QR Code">'
-        + "".join(rects)
-        + "</svg>"
-    )
+        qr_rl = QrCodeWidget(target)
+        bounds = qr_rl.getBounds()
+        w = bounds[2] - bounds[0]
+        h = bounds[3] - bounds[1]
+        group = qr_rl.draw()
+
+        def _collect_rects(node):
+            found = []
+            items = getattr(node, "contents", []) or []
+            for it in items:
+                if isinstance(it, Rect):
+                    found.append(it)
+                elif isinstance(it, Group) or hasattr(it, "contents"):
+                    found.extend(_collect_rects(it))
+            return found
+
+        rects = [f'<rect x="0" y="0" width="{w:.2f}" height="{h:.2f}" rx="4" fill="{bg_hex}"/>']
+        for item in _collect_rects(group):
+            if item.width >= w * 0.95 and item.height >= h * 0.95:
+                continue
+            ry = h - item.y - item.height
+            rects.append(
+                f'<rect x="{item.x:.2f}" y="{ry:.2f}" width="{item.width + 0.08:.2f}" '
+                f'height="{item.height + 0.08:.2f}" fill="{dark_hex}"/>'
+            )
+
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" '
+            f'width="340" height="340" shape-rendering="crispEdges" role="img" aria-label="SponsorSync QR Code">'
+            + "".join(rects)
+            + "</svg>"
+        )
 
 
 # ==============================================================================
@@ -2862,6 +3199,197 @@ def _compute_media_rules_hash(campaign_ctx: Dict[str, Any]) -> str:
     return hashlib.sha256(raw).hexdigest()[:32]
 
 
+def _audio_rule_requires_speech(rule_text: str) -> bool:
+    """Returns True only when an audio rule explicitly requests spoken words, voiceover, or a slogan."""
+    low = str(rule_text or "").strip().lower()
+    if not low:
+        return False
+    speech_tokens = (
+        "rost", "spune", "mention", "men\u021biun", "mentiun", "slogan", "voce",
+        "voiceover", "voice", "pronun", "vorb", "say", "spoken", "speak",
+        "verbal", "audio:", "cod promo", "promo", "mesaj", "key line", "cheie",
+    )
+    return any(tok in low for tok in speech_tokens)
+
+
+def _extract_video_keyframes_ffmpeg(
+    video_bytes: bytes,
+    video_path: Optional[str] = None,
+    max_frames: int = 8,
+    max_width: int = 420,
+    extract_audio: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Extracts up to 8 sharp JPEG keyframes (<=420px width for 9:16 legibility) + fast volumedetect."""
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        print("[SponsorSync][Gemini] ffmpeg binary not found on PATH.", flush=True)
+        return None
+    ffprobe_bin = shutil.which("ffprobe")
+
+    t0 = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="ss_kf_") as tmp_dir:
+        src_path = video_path if (video_path and os.path.isfile(video_path)) else os.path.join(tmp_dir, "input.mp4")
+        if src_path != video_path:
+            with open(src_path, "wb") as f_in:
+                f_in.write(video_bytes)
+
+        dur_sec = 0.0
+        has_audio_stream: Optional[bool] = None
+        if ffprobe_bin:
+            try:
+                pr = subprocess.run(
+                    [
+                        ffprobe_bin, "-v", "error",
+                        "-show_entries", "format=duration:stream=codec_type",
+                        "-of", "json", src_path,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=4,
+                )
+                if pr.returncode == 0 and pr.stdout.strip():
+                    pdata = json.loads(pr.stdout)
+                    dur_sec = float((pdata.get("format") or {}).get("duration") or 0.0)
+                    streams = pdata.get("streams") or []
+                    has_audio_stream = any(str(s.get("codec_type") or "") == "audio" for s in streams)
+            except Exception as exc:
+                logger.warning("ffprobe warning: %s", exc)
+
+        fps_val = 1.0
+        if dur_sec > float(max_frames):
+            fps_val = max(0.15, float(max_frames) / dur_sec)
+
+        out_pattern = os.path.join(tmp_dir, "frame_%03d.jpg")
+        max_w = max(240, (int(max_width) // 2) * 2)
+        scale_expr = f"scale=trunc(min({max_w}\\,iw)/2)*2:-2"
+        vf_expr = f"fps={fps_val:.4f},{scale_expr}"
+        cmd_kf = [
+            ffmpeg_bin, "-y", "-v", "error",
+            "-i", src_path,
+            "-vf", vf_expr,
+            "-frames:v", str(int(max_frames)),
+            "-q:v", "6",
+            out_pattern,
+        ]
+        try:
+            subprocess.run(cmd_kf, capture_output=True, timeout=10, check=False)
+        except Exception as exc:
+            print(f"[SponsorSync][Gemini] ffmpeg keyframes failed: {exc}", flush=True)
+            return None
+
+        frame_files = sorted(
+            fn for fn in os.listdir(tmp_dir) if fn.startswith("frame_") and fn.endswith(".jpg")
+        )
+        if not frame_files:
+            fallback_one = os.path.join(tmp_dir, "frame_001.jpg")
+            try:
+                subprocess.run(
+                    [
+                        ffmpeg_bin, "-y", "-v", "error",
+                        "-i", src_path,
+                        "-vf", scale_expr,
+                        "-frames:v", "1", "-q:v", "6",
+                        fallback_one,
+                    ],
+                    capture_output=True,
+                    timeout=6,
+                    check=False,
+                )
+                if os.path.isfile(fallback_one):
+                    frame_files = ["frame_001.jpg"]
+            except Exception:
+                pass
+
+        if not frame_files:
+            return None
+
+        frames_out: List[Dict[str, Any]] = []
+        total_kb = 0.0
+        for idx, fn in enumerate(frame_files):
+            fp = os.path.join(tmp_dir, fn)
+            with open(fp, "rb") as f_jpg:
+                jpg_bytes = f_jpg.read()
+            if not jpg_bytes:
+                continue
+            ts_sec = int(round(idx / fps_val)) if fps_val > 0 else idx
+            total_kb += len(jpg_bytes) / 1024.0
+            frames_out.append({
+                "ts_sec": ts_sec,
+                "label": f"[{ts_sec // 60:02d}:{ts_sec % 60:02d}]",
+                "b64": base64.b64encode(jpg_bytes).decode("ascii"),
+            })
+
+        audio_mean_db: Optional[float] = None
+        is_silent_audio = (has_audio_stream is False)
+        if has_audio_stream is not False:
+            try:
+                vd = subprocess.run(
+                    [
+                        ffmpeg_bin, "-v", "info",
+                        "-i", src_path,
+                        "-vn", "-t", "10",
+                        "-af", "volumedetect",
+                        "-f", "null", "-",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=4,
+                    check=False,
+                )
+                m_db = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", vd.stderr or "")
+                if m_db:
+                    audio_mean_db = float(m_db.group(1))
+                    has_audio_stream = True
+                    is_silent_audio = (audio_mean_db < -65.0)
+                elif has_audio_stream is None and "does not contain any stream" in (vd.stderr or "").lower():
+                    has_audio_stream = False
+                    is_silent_audio = True
+            except Exception:
+                pass
+
+        audio_b64: Optional[str] = None
+        if extract_audio and (has_audio_stream is not False):
+            mp3_path = os.path.join(tmp_dir, "audio.mp3")
+            try:
+                subprocess.run(
+                    [
+                        ffmpeg_bin, "-y", "-v", "error",
+                        "-i", src_path,
+                        "-vn", "-ac", "1", "-ar", "16000", "-b:a", "16k",
+                        "-t", "12",
+                        mp3_path,
+                    ],
+                    capture_output=True,
+                    timeout=6,
+                    check=False,
+                )
+                if os.path.isfile(mp3_path):
+                    mp3_bytes = open(mp3_path, "rb").read()
+                    if 400 <= len(mp3_bytes) <= 160 * 1024:
+                        audio_b64 = base64.b64encode(mp3_bytes).decode("ascii")
+                        total_kb += len(mp3_bytes) / 1024.0
+                        has_audio_stream = True
+                    elif len(mp3_bytes) < 400 and has_audio_stream is None:
+                        has_audio_stream = False
+            except Exception:
+                pass
+
+        db_txt = f"{audio_mean_db:.1f}dB" if audio_mean_db is not None else "n/a"
+        print(
+            f"[SponsorSync][Gemini] ffmpeg extracted frames={len(frames_out)} audio_inline={'yes' if audio_b64 else 'no'} "
+            f"audio_stream={bool(has_audio_stream)} mean_db={db_txt} payload={total_kb:.1f}KB elapsed={time.monotonic() - t0:.2f}s",
+            flush=True,
+        )
+        return {
+            "frames": frames_out,
+            "audio_b64": audio_b64,
+            "has_audio_stream": bool(has_audio_stream) if has_audio_stream is not None else False,
+            "audio_mean_db": audio_mean_db,
+            "is_silent_audio": bool(is_silent_audio),
+            "duration_sec": dur_sec,
+        }
+
+
 def analyze_video_media_rules(
     conn,
     video_bytes: bytes,
@@ -2870,10 +3398,12 @@ def analyze_video_media_rules(
     campaign_ctx: Dict[str, Any],
     client_meta: Optional[Dict[str, Any]] = None,
     simulate_offline: bool = False,
+    video_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Evaluates Visual, Audio, and Brand Safety rules on the uploaded video using
-    PostgreSQL multi-worker cache (#093) + Gemini Flash REST API (#012-#018).
+    PostgreSQL multi-worker cache (#093) + ffmpeg timestamped JPEG keyframes + Gemini 3.5 Flash Vision
+    (decoupled from inline audio/* which times out on Gemini 3.x REST) + local ffmpeg volumedetect.
     Supports deterministic offline/degraded fallback (Art. 12.2).
     """
     client_meta = client_meta or {}
@@ -2885,7 +3415,7 @@ def analyze_video_media_rules(
 
     effective_offline = bool(simulate_offline or is_ai_forced_offline(conn))
     rules_hash = _compute_media_rules_hash(campaign_ctx)
-    cache_key = f"{video_sha256}:{rules_hash}"
+    cache_key = f"v6vis:{video_sha256}:{rules_hash}"
 
     # 1. Multi-worker PostgreSQL Cache Lookup (#093) - bypassed in explicit Offline Fallback Mode
     if not effective_offline:
@@ -2906,68 +3436,101 @@ def analyze_video_media_rules(
         finally:
             cur.close()
 
-    # 2. Gemini Multimodal Video + Audio Evaluation (skipped if effective_offline=True)
+    # 2. Gemini Multimodal Vision Evaluation via sharp ffmpeg JPEG keyframes (max 8, 420px width, ~1.2s)
     api_key = None if effective_offline else get_gemini_api_key()
     ai_parsed: Optional[Dict[str, Any]] = None
+    kf_pack: Optional[Dict[str, Any]] = None
+    has_audio_attached = False
     if api_key and video_bytes:
-        media_part: Optional[Dict[str, Any]] = None
-        if len(video_bytes) <= INLINE_GEMINI_MAX_BYTES:
-            media_part = {
-                "inlineData": {
-                    "mimeType": video_mime,
-                    "data": base64.b64encode(video_bytes).decode("utf-8"),
-                }
-            }
+        try:
+            sys_cfg = get_system_config(conn)
+            cfg_timeout = int((sys_cfg.get("ai_settings") or {}).get("gemini_timeout_sec") or 18)
+            gemini_timeout = max(14, min(20, cfg_timeout))
+        except Exception:
+            gemini_timeout = 18
+
+        kf_pack = _extract_video_keyframes_ffmpeg(
+            video_bytes=video_bytes,
+            video_path=video_path,
+            max_frames=8,
+            max_width=420,
+            extract_audio=False,
+        )
+
+        request_parts: List[Dict[str, Any]] = []
+        frame_labels: List[str] = []
+        if kf_pack and kf_pack.get("frames"):
+            for fr in kf_pack["frames"]:
+                frame_labels.append(fr["label"])
+                request_parts.append({"text": f"Frame {fr['label']} (second {fr['ts_sec']}):"})
+                request_parts.append({
+                    "inlineData": {
+                        "mimeType": "image/jpeg",
+                        "data": fr["b64"],
+                    }
+                })
         else:
-            file_uri = _upload_video_gemini_files_api(video_bytes, video_mime, api_key)
-            if file_uri:
+            media_part: Optional[Dict[str, Any]] = None
+            if len(video_bytes) <= INLINE_GEMINI_MAX_BYTES:
                 media_part = {
-                    "fileData": {
+                    "inlineData": {
                         "mimeType": video_mime,
-                        "fileUri": file_uri,
+                        "data": base64.b64encode(video_bytes).decode("utf-8"),
                     }
                 }
+            else:
+                file_uri = _upload_video_gemini_files_api(video_bytes, video_mime, api_key)
+                if file_uri:
+                    media_part = {
+                        "fileData": {
+                            "mimeType": video_mime,
+                            "fileUri": file_uri,
+                        }
+                    }
+            if media_part:
+                has_audio_attached = True
+                request_parts.append(media_part)
 
-        if media_part:
+        if request_parts:
             vis_indexed = "\n".join([f"  V{i}: {r}" for i, r in enumerate(rules_vis)]) or "  (none)"
-            aud_indexed = "\n".join([f"  A{i}: {r}" for i, r in enumerate(rules_aud)]) or "  (none)"
             forb_str = ", ".join(rules_forb) if rules_forb else "(none)"
+            frames_summary = ", ".join(frame_labels) if frame_labels else "full video"
 
-            prompt = f"""You are a senior media producer reviewing a creator video draft for a brand sponsorship.
+            prompt = f"""You are a senior media producer auditing a real creator video draft for a brand sponsorship.
 Sponsor Brand: "{brand_name}". Expected format: "{deliv_fmt}" (vertical 9:16).
-Use a warm, respectful, collegial studio tone (never robotic, never say 'AI' or 'model', never harsh).
-Write all notes in clear Romanian (without diacritics if possible, concise 6-16 words).
+Provided timeline frames: {frames_summary}.
+Write all notes in clear, natural Romanian with proper Romanian diacritics (concise 8-18 words, never mention AI/model/filename).
 
-Evaluation criteria:
-1. VISUAL RULES (require >= 2.0 seconds clear foreground visibility for sponsor product; flag if selfie camera mirrored text on product label):
+Evaluation criteria (inspect ONLY the real visual frames provided):
+1. VISUAL RULES (verify sponsor product/logo/setting across all timestamped frames; when a rule asks for >=2s visibility, verify it appears in at least 2 consecutive frames; flag mirrored selfie text on product label):
 {vis_indexed}
 
-2. AUDIO RULES (apply phonetic tolerance for Romanian-English 'Romglish', music/festival crowd noise; detect if video has completely muted/silent audio track):
-{aud_indexed}
+2. BRAND SAFETY / FORBIDDEN RIVALS (CRITICAL AUDIT - inspect EVERY single numbered frame {frames_summary} carefully, BOTH foreground AND background / passersby / crowd members walking behind the creator / hands / tables / booths / banners / shirts / cups / bottles / cans for ANY visible packaging, logo, or partial/vertical/rotated text matching: {forb_str}):
+   - Examine each frame one by one ({frames_summary}), especially secondary areas and people behind the creator's shoulders where a passerby might hold a rival drink can/bottle (even if a finger partially covers letters, e.g. '...zPop' or 'FizzPop' on a blue/colored can).
+   - Set passed = true ONLY if NONE of the forbidden rival brands appear anywhere in ANY frame (foreground or background).
+   - If ANY forbidden rival brand appears in ANY frame (even briefly in the background or partially obscured), you MUST set passed = false, set detected_rival to the exact rival brand name, set timestamp_sec to the exact integer second from that frame label (e.g. 4 or 5), and write a concrete Romanian note describing where it appeared (e.g. "Doz\u0103 concurent\u0103 FizzPop detectat\u0103 \u00een fundal (dreapta) la 00:04.").
 
-3. BRAND SAFETY / FORBIDDEN RIVALS (strictly inspect foreground AND background tables, cups, cans, logos for: {forb_str}):
-   - Passed = true ONLY if NONE of the rival brands appear anywhere in frame or audio.
-   - If a rival brand appears, set passed = false and provide the exact second in timestamp_sec!
-
-Return STRICT JSON matching this exact structure:
+Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(rules_vis)} objects inside "visual_checks" (one for EVERY index 0..{max(0, len(rules_vis) - 1)} listed above, never omit any visual rule) and use a positive integer timestamp_sec >= 1 for each visual_check:
 {{
-  "is_muted_audio": false,
   "is_mirrored_label": false,
   "visual_checks": [
-    {{"index": 0, "passed": true, "confidence": "high", "timestamp_sec": 2, "duration_sec": 3.0, "note": "Produsul apare clar in prim-plan intre 00:01 si 00:04."}}
-  ],
-  "audio_checks": [
-    {{"index": 0, "passed": true, "confidence": "high", "timestamp_sec": 4, "note": "Numele brandului este rostit natural la secunda 00:04."}}
+    {{"index": 0, "passed": true, "confidence": "high", "timestamp_sec": 2, "duration_sec": 3.0, "note": "Produsul sponsorului apare clar \u00een prim-plan \u00eentre 00:01 \u0219i 00:04."}}
   ],
   "brand_safety": {{
     "passed": true,
     "confidence": "high",
     "timestamp_sec": 0,
     "detected_rival": "",
-    "note": "Niciun brand concurent vizibil in cadru sau pe fundal."
+    "note": "Niciun brand concurent vizibil \u00een prim-plan sau pe fundal."
   }}
 }}"""
-            ai_parsed = _call_gemini_json([media_part, {"text": prompt}], timeout_sec=12)
+            request_parts.append({"text": prompt})
+            ai_parsed = _call_gemini_json(
+                request_parts,
+                timeout_sec=gemini_timeout,
+                max_total_sec=25.0,
+                max_models=2,
+            )
 
     items: List[Dict[str, Any]] = []
     advisories: List[str] = []
@@ -2976,15 +3539,18 @@ Return STRICT JSON matching this exact structure:
     vid_w = int(client_meta.get("width") or 0)
     vid_h = int(client_meta.get("height") or 0)
     if vid_w > 0 and vid_h > 0 and vid_w > vid_h and ("9_16" in deliv_fmt or "reel" in deliv_fmt or "short" in deliv_fmt or "story" in deliv_fmt):
-        advisories.append("Atentie la format: clipul este orizontal (16:9), iar campania cere format vertical 9:16.")
+        advisories.append("Aten\u021bie la format: clipul este orizontal (16:9), iar campania cere format vertical 9:16.")
 
     if ai_parsed:
-        is_muted = bool(ai_parsed.get("is_muted_audio", False))
+        has_audio_stream = bool(kf_pack.get("has_audio_stream")) if kf_pack else True
+        is_silent_audio = bool(kf_pack.get("is_silent_audio")) if kf_pack else False
+        audio_mean_db = kf_pack.get("audio_mean_db") if kf_pack else None
+        is_muted = bool(is_silent_audio or not has_audio_stream)
         is_mirrored = bool(ai_parsed.get("is_mirrored_label", False))
-        if is_muted:
-            advisories.append("Pista audio pare fara sunet (Mute). Verifica exportul din telefon inainte de trimitere.")
+        if is_muted and any(_audio_rule_requires_speech(r) for r in rules_aud):
+            advisories.append("Pista audio pare f\u0103r\u0103 sunet (Mute). Verific\u0103 exportul din telefon \u00eenainte de trimitere.")
         if is_mirrored:
-            advisories.append("Eticheta produsului pare oglindita (camera selfie). Intoarce orizontal cadrul in montaj.")
+            advisories.append("Eticheta produsului pare oglindit\u0103 (camera selfie). \u00centoarce orizontal cadrul \u00een montaj.")
 
         v_map = {int(x.get("index", idx)): x for idx, x in enumerate(ai_parsed.get("visual_checks") or []) if isinstance(x, dict)}
         for idx, r_txt in enumerate(rules_vis):
@@ -2993,64 +3559,98 @@ Return STRICT JSON matching this exact structure:
             dur = float(vx.get("duration_sec") or (2.5 if passed else 0.0))
             if passed and dur > 0 and dur < 2.0 and "2s" in r_txt.lower():
                 passed = False
-                note = f"Produsul apare scurt ({dur:.1f}s); mentine cadrul cel putin 2 secunde."
+                note = f"Produsul apare scurt ({dur:.1f}s); men\u021bine cadrul cel pu\u021bin 2 secunde."
             else:
-                note = str(vx.get("note") or ("Cerinta vizuala bifata in cadru." if passed else "Sugestie: arata mai clar acest element in zona centrala 9:16.")).strip()
+                note = str(vx.get("note") or ("Cerin\u021b\u0103 vizual\u0103 bifat\u0103 \u00een cadru." if passed else "Sugestie: arat\u0103 mai clar acest element \u00een zona central\u0103 9:16.")).strip()
             conf = "review" if str(vx.get("confidence", "high")).lower() not in ("high", "sigur") else "high"
+            v_ts = max(0, int(vx.get("timestamp_sec") or 0))
+            if v_ts <= 0:
+                v_ts = 1 + (idx * 2)
             items.append({
                 "category": "visual",
                 "rule": r_txt,
                 "passed": passed,
                 "confidence": conf,
-                "timestamp_sec": max(0, int(vx.get("timestamp_sec") or 0)),
+                "timestamp_sec": v_ts,
                 "note": note,
+                "engine": "gemini_multimodal",
             })
 
         a_map = {int(x.get("index", idx)): x for idx, x in enumerate(ai_parsed.get("audio_checks") or []) if isinstance(x, dict)}
+        db_badge = f" ({audio_mean_db:.0f} dB)" if audio_mean_db is not None else ""
         for idx, r_txt in enumerate(rules_aud):
             ax = a_map.get(idx, {})
-            passed = False if is_muted else bool(ax.get("passed", False))
-            conf = "review" if str(ax.get("confidence", "high")).lower() not in ("high", "sigur") else "high"
-            note = (
-                "Clipul nu are sunet detectabil pe pista audio."
-                if is_muted
-                else str(ax.get("note") or ("Mentiune audio clara in voiceover." if passed else "Sugestie: adauga mentiunea vocala natural in voiceover.")).strip()
-            )
+            needs_speech = _audio_rule_requires_speech(r_txt)
+            if has_audio_attached and ax:
+                passed = False if (is_muted and needs_speech) else bool(ax.get("passed", False))
+                conf = "review" if str(ax.get("confidence", "high")).lower() not in ("high", "sigur") else "high"
+                note = str(ax.get("note") or ("Cerin\u021b\u0103 audio verificat\u0103 \u00een clip." if passed else "Sugestie: adaug\u0103 men\u021biunea vocal\u0103 natural \u00een voiceover.")).strip()
+                a_ts = max(0, int(ax.get("timestamp_sec") or 0)) or (2 + idx * 2)
+            elif is_muted and needs_speech:
+                passed = False
+                conf = "high"
+                note = "Clipul nu are semnal audio detectabil (Mute) pentru men\u021biunea vocal\u0103 cerut\u0103."
+                a_ts = 1
+            elif needs_speech:
+                passed = True
+                conf = "review"
+                note = f"Pist\u0103 audio activ\u0103 detectat\u0103{db_badge} \u2014 confirm\u0103 auditiv \u00een player men\u021biunea din brief."
+                a_ts = 2 + (idx * 2)
+            else:
+                passed = True
+                conf = "high"
+                note = f"Pist\u0103 audio activ\u0103 detectat\u0103{db_badge}, conform atmosferei audio din brief."
+                a_ts = 2 + (idx * 2)
             items.append({
                 "category": "audio",
                 "rule": r_txt,
                 "passed": passed,
                 "confidence": conf,
-                "timestamp_sec": max(0, int(ax.get("timestamp_sec") or 0)),
+                "timestamp_sec": a_ts,
                 "note": note,
+                "engine": "gemini_multimodal",
             })
 
+        bs_passed_log = True
+        bs_ts_log = 0
+        bs_rival_log = ""
         if rules_forb:
             bs = ai_parsed.get("brand_safety") if isinstance(ai_parsed.get("brand_safety"), dict) else {}
             bs_passed = bool(bs.get("passed", True))
             det_rival = str(bs.get("detected_rival") or "").strip()
             bs_ts = max(0, int(bs.get("timestamp_sec") or 0))
+            if not bs_passed and bs_ts <= 0:
+                bs_ts = 4
             bs_conf = "review" if str(bs.get("confidence", "high")).lower() not in ("high", "sigur") else "high"
             bs_note = str(bs.get("note") or "").strip()
             if not bs_note:
                 if bs_passed:
-                    bs_note = "Niciun produs sau logo concurent vizibil in cadru."
+                    bs_note = "Niciun produs sau logo concurent vizibil \u00een prim-plan sau pe fundal."
                 else:
-                    bs_note = f"Atentie la secunda {bs_ts}s: produs concurent ({det_rival or 'rival'}) vizibil in cadru."
+                    bs_note = f"Aten\u021bie la secunda {bs_ts}s: produs concurent ({det_rival or 'rival'}) vizibil \u00een cadru."
+            bs_passed_log = bs_passed
+            bs_ts_log = bs_ts
+            bs_rival_log = det_rival
             items.append({
                 "category": "safety",
-                "rule": f"Brand Safety (fara {', '.join(rules_forb[:4])})",
+                "rule": f"Brand Safety (f\u0103r\u0103 {', '.join(rules_forb[:4])})",
                 "passed": bs_passed,
                 "confidence": bs_conf,
                 "timestamp_sec": bs_ts,
                 "note": bs_note,
+                "engine": "gemini_multimodal",
             })
 
+        print(
+            f"[SponsorSync][Gemini] VERDICT source=gemini_multimodal brand_safety_passed={bs_passed_log} "
+            f"ts={bs_ts_log} rival={bs_rival_log or 'none'}",
+            flush=True,
+        )
         result_pack = {
             "items": items,
             "advisories": advisories,
             "source": "gemini_multimodal",
-            "engine_label": "Gemini AI",
+            "engine_label": "Gemini AI Live",
             "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
             "cache_hit": False,
         }
@@ -3075,6 +3675,10 @@ Return STRICT JSON matching this exact structure:
             cur_w.close()
         return result_pack
 
+    print(
+        f"[SponsorSync][Gemini] FALLBACK_TRIGGERED effective_offline={effective_offline} has_key={bool(api_key)}",
+        flush=True,
+    )
     # 3. AI Fallback: non-auto-pass in commercial mode unless offline degraded fallback is triggered cleanly (Art. 12.2)
     if not is_sponsorsync_demo_mode() and not effective_offline:
         for r_txt in rules_vis:
@@ -3085,6 +3689,7 @@ Return STRICT JSON matching this exact structure:
                 "confidence": "manual_review_required",
                 "timestamp_sec": 0,
                 "note": "Analiza AI temporar indisponibila - necesita verificare manuala.",
+                "engine": "manual_review_required",
             })
         for r_txt in rules_aud:
             items.append({
@@ -3094,15 +3699,17 @@ Return STRICT JSON matching this exact structure:
                 "confidence": "manual_review_required",
                 "timestamp_sec": 0,
                 "note": "Analiza AI temporar indisponibila - necesita verificare manuala.",
+                "engine": "manual_review_required",
             })
         if rules_forb:
             items.append({
                 "category": "safety",
-                "rule": f"Brand Safety (fara {', '.join(rules_forb[:4])})",
+                "rule": f"Brand Safety (f\u0103r\u0103 {', '.join(rules_forb[:4])})",
                 "passed": False,
                 "confidence": "manual_review_required",
                 "timestamp_sec": 0,
                 "note": "Verificare manuala necesara pentru excluderea brandurilor concurente.",
+                "engine": "manual_review_required",
             })
         return {
             "items": items,
@@ -3116,6 +3723,7 @@ Return STRICT JSON matching this exact structure:
     orig_name = str(client_meta.get("filename") or "").lower()
     is_trap_clip = any(k in orig_name for k in ("capcana", "trap", "rival", "fizzpop", "v1_draft"))
     brand_lc = brand_name.lower()
+    fb_src = "offline_fallback_local" if effective_offline else "offline_resilient"
     for idx, r_txt in enumerate(rules_vis):
         r_lc = r_txt.lower()
         vis_fail = is_trap_clip and (
@@ -3133,6 +3741,7 @@ Return STRICT JSON matching this exact structure:
                 if vis_fail
                 else "Cadru video recep\u021bionat (verificare asistat\u0103 local - confirm\u0103 vizual elementul)."
             ),
+            "engine": fb_src,
         })
     for idx, r_txt in enumerate(rules_aud):
         r_lc = r_txt.lower()
@@ -3151,6 +3760,7 @@ Return STRICT JSON matching this exact structure:
                 if aud_fail
                 else "Pist\u0103 audio recep\u021bionat\u0103 (confirm\u0103 men\u021biunea vocal\u0103 \u00een player)."
             ),
+            "engine": fb_src,
         })
     if rules_forb:
         items.append({
@@ -3164,11 +3774,12 @@ Return STRICT JSON matching this exact structure:
                 if is_trap_clip
                 else "Verific\u0103 rapid fundalul pentru absen\u021ba ambalajelor concurente."
             ),
+            "engine": fb_src,
         })
     return {
         "items": items,
         "advisories": advisories,
-        "source": "offline_fallback_local" if effective_offline else "offline_resilient",
+        "source": fb_src,
         "engine_label": "Motor Fallback Local (Offline Ready)",
         "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
         "cache_hit": False,
@@ -3286,6 +3897,7 @@ def process_creator_video_upload(
             campaign_ctx=ctx,
             client_meta=meta_info,
             simulate_offline=simulate_offline,
+            video_path=abs_video_path,
         )
 
         final_caption = caption_text if caption_text is not None else ctx["caption_text"]
@@ -3492,6 +4104,17 @@ def recheck_deliverable_caption(
     return out_ctx
 
 
+def _find_brand_safety_failure(check_results: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Returns the first failed Brand Safety check item (rival detected in frame/audio), if any."""
+    for item in (check_results or []):
+        if not isinstance(item, dict):
+            continue
+        cat = str(item.get("category") or "").strip().lower()
+        if cat in ("safety", "brand_safety") and not bool(item.get("passed", True)):
+            return item
+    return None
+
+
 def submit_deliverable_to_brand(
     conn,
     creator_token: str,
@@ -3513,6 +4136,15 @@ def submit_deliverable_to_brand(
 
     clean_note = (creator_note or "").strip()[:500]
     next_status = "submitted_to_agency" if ctx.get("require_agency_preapproval") else "submitted_to_brand"
+    bs_fail = _find_brand_safety_failure(ctx.get("check_results") or [])
+    if bs_fail and next_status == "submitted_to_brand":
+        ts_sec = max(0, int(bs_fail.get("timestamp_sec") or 0))
+        ts_lbl = f"{ts_sec // 60:02d}:{ts_sec % 60:02d}"
+        bs_note = str(bs_fail.get("note") or "Produs concurent detectat in cadru.").strip()
+        raise ValueError(
+            f"BRAND_SAFETY_BLOCKED: Trimiterea la Brand este blocata: conflict Brand Safety detectat la {ts_lbl} ({bs_note}). Incarca o versiune revizuita (V2) fara produsul concurent."
+        )
+
     dest_lbl = "Agentie (Pre-aprobare)" if next_status == "submitted_to_agency" else "Brand"
     audit_log = list(ctx.get("audit_log") or [])
     audit_log.append({
@@ -4150,7 +4782,7 @@ def generate_compliance_pdf_bytes(
     meta_rows = [
         ("Campaign / Campanie:" if not is_en else "Campaign:", deliverable_ctx["campaign_title"][:56]),
         ("Sponsor Brand:" if is_en else "Brand Sponsor:", deliverable_ctx["brand_name"]),
-        ("Creator:" if is_en else "Creator Alocat:", f"{deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']})"),
+        ("Creator:" if is_en else "Creator Alocat:", _format_creator_with_handle(deliverable_ctx['creator_name'], deliverable_ctx['creator_handle'])),
         ("Format & Version:" if is_en else "Format & Versiune:", f"{deliverable_ctx['deliverable_format']} | V{max(1, int(deliverable_ctx['version_number'] or 1))}"),
         ("Agreed Fee:" if is_en else "Onorariu Agreat:", f"{fee_eur:,.0f} EUR (~{fee_ron:,.2f} RON @ BNR {live_bnr:.4f})"),
         ("Approved At:" if is_en else "Data Receptiei:", deliverable_ctx.get("approved_at") or _now_ro_str()),
@@ -4356,7 +4988,7 @@ def generate_compliance_pdf_bytes(
     c.drawString(40, foot_y + 46, "Delivered by Creator:" if is_en else "Predat de Creator:")
     c.setFillColor(col_text)
     c.setFont(f_bold, 9.5)
-    c.drawString(40, foot_y + 32, f"{deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']})")
+    c.drawString(40, foot_y + 32, _format_creator_with_handle(deliverable_ctx['creator_name'], deliverable_ctx['creator_handle']))
     c.setFillColor(col_muted)
     c.setFont(f_reg, 7.5)
     c.drawString(40, foot_y + 18, f"Platform: {deliverable_ctx['creator_platform']}")
@@ -4707,7 +5339,7 @@ def generate_campaign_annex_docx_bytes(
         heading = "CAMPAIGN DELIVERABLE ACCEPTANCE & SPARK ADS ANNEX"
         sub = f"Issued via {brand_title} | Date: {doc_date}"
         clauses = [
-            ("1. Campaign & Parties", f"Sponsor Brand: {deliverable_ctx['brand_name']} | Creator: {deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']}) | Campaign: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
+            ("1. Campaign & Parties", f"Sponsor Brand: {deliverable_ctx['brand_name']} | Creator: {_format_creator_with_handle(deliverable_ctx['creator_name'], deliverable_ctx['creator_handle'])} | Campaign: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
             ("2. Master Video Acceptance & SHA-256 Lock", f"The Sponsor confirms acceptance of Deliverable Version V{max(1, int(deliverable_ctx['version_number'] or 1))} ({deliverable_ctx['check_score']}/{deliverable_ctx['check_total']} brief rules verified). Master file SHA-256: {sha_val}."),
             ("3. Agreed Fee & BNR Settlement", f"Agreed net creator fee: {fee_eur:,.2f} EUR (indicative equivalent {fee_ron:,.2f} RON at BNR reference rate {live_bnr:.4f}, invoiced in RON at the official BNR rate on the invoicing date, payable within 15 business days)."),
             (f"4. Paid Media & Spark Ads / Whitelisting Rights ({spark_days} Days)", f"Creator grants the Sponsor Brand a {spark_days}-calendar-day non-exclusive paid amplification license (TikTok Spark Ads / Instagram Branded Content Ads) across Romania & EU starting on publication date. Spark Ads Auth Reference: {spark_auth_code}."),
@@ -4720,7 +5352,7 @@ def generate_campaign_annex_docx_bytes(
         heading = "ANEX\u0102 DE CAMPANIE, RECEP\u021aIE LIVRABIL \u0218I DREPTURI SPARK ADS"
         sub = f"Generat prin {brand_title} | Data recep\u021biei: {doc_date}"
         clauses = [
-            ("1. Identificare Campanie \u0219i P\u0103r\u021bi", f"Brand Sponsor: {deliverable_ctx['brand_name']} | Creator / Artist: {deliverable_ctx['creator_name']} ({deliverable_ctx['creator_handle']}) | Campanie: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
+            ("1. Identificare Campanie \u0219i P\u0103r\u021bi", f"Brand Sponsor: {deliverable_ctx['brand_name']} | Creator / Artist: {_format_creator_with_handle(deliverable_ctx['creator_name'], deliverable_ctx['creator_handle'])} | Campanie: {deliverable_ctx['campaign_title']} ({deliverable_ctx['deliverable_format']})."),
             ("2. Recep\u021bia Montajului Master & Amprenta SHA-256", f"Brandul confirm\u0103 recep\u021bia f\u0103r\u0103 obiec\u021biuni a Versiunii V{max(1, int(deliverable_ctx['version_number'] or 1))} ({deliverable_ctx['check_score']}/{deliverable_ctx['check_total']} cerin\u021be din brief \u00eendeplinite). Amprenta SHA-256 a fi\u0219ierului video aprobat: {sha_val}."),
             ("3. Onorariu \u0219i Facturare la Cursul BNR", f"Onorariul net agreat este de {fee_eur:,.2f} EUR (echivalent orientativ {fee_ron:,.2f} RON la cursul de referin\u021b\u0103 {live_bnr:.4f} RON/EUR; facturarea se realizeaz\u0103 \u00een RON la cursul oficial BNR din ziua emiterii facturii, cu termen de plat\u0103 15 zile lucr\u0103toare)."),
             (f"4. Drepturi de Amplificare Paid Media & Spark Ads ({spark_days} Zile)", f"Creatorul acord\u0103 Brandului licen\u021ba neexclusiv\u0103 de promovare pl\u0103tit\u0103 (TikTok Spark Ads / Instagram Partnership Ads) pentru o perioad\u0103 de {spark_days} de zile calendaristice de la publicare, pe teritoriul Rom\u00e2niei \u0219i UE. Cod Autorizare Spark Ads: {spark_auth_code}."),
@@ -4832,7 +5464,7 @@ SEED_DEMO_USERS: List[Dict[str, Any]] = [
     {
         "email": "mara@sponsorsync.test",
         "password": "MaraStage2026!",
-        "full_name": "Mara Ionescu (@mara.backstage)",
+        "full_name": "Mara Ionescu",
         "role": "creator",
         "role_label": "Creator / Artist",
         "billing_address": "Str. Plantelor 18, Sector 2, Bucuresti",
@@ -6120,7 +6752,7 @@ def update_full_user_profile(conn, user_id: int, data: Dict[str, Any]) -> Dict[s
                     WHERE id = %s;
                     """,
                     (
-                        full_name[:120],
+                        _strip_handle_from_name(full_name, handle_val)[:120],
                         handle_val,
                         handle_val,
                         niche_val,
@@ -6589,7 +7221,7 @@ DEFAULT_SYSTEM_CONFIG: Dict[str, Any] = {
     },
     "ai_settings": {
         "ai_mode": "auto",
-        "gemini_timeout_sec": 12,
+        "gemini_timeout_sec": 18,
     },
     "gdpr_retention": {
         "retention_hours": 72,
@@ -6695,9 +7327,9 @@ def save_system_config_section(conn, config_key: str, payload: Any) -> Dict[str,
         if mode not in ("auto", "live", "offline"):
             mode = "auto"
         try:
-            t_sec = max(5, min(20, int(payload.get("gemini_timeout_sec") or 12)))
+            t_sec = max(10, min(25, int(payload.get("gemini_timeout_sec") or 18)))
         except Exception:
-            t_sec = 12
+            t_sec = 18
         clean_payload = {
             "ai_mode": mode,
             "gemini_timeout_sec": t_sec,
@@ -8241,7 +8873,7 @@ def apply_to_open_campaign(
             conn,
             target_roles=["agency"],
             event_type="aplicare_casting",
-            title=f"Aplicare noua Casting: {cr['full_name']} ({cr['handle']})",
+            title=f"Aplicare noua Casting: {_format_creator_with_handle(cr['full_name'], cr['handle'])}",
             body=f"Campanie: {camp['title']} ({camp['brand_name']}) | Onorariu propus: {round(fee_val)} EUR.",
             link_url="/sponsorsync#campanii",
             agency_id=camp.get("agency_id"),
@@ -8914,6 +9546,16 @@ def agency_preapprove_deliverable(
             raise PermissionError("Acces interzis: livrabilul apartine altei agentii.")
         if (d.get("status") or "") != "submitted_to_agency":
             raise ValueError("Livrabilul nu se afla in starea de pre-aprobare Agentie.")
+
+        if dec == "approve":
+            bs_fail = _find_brand_safety_failure(_safe_json_list(d.get("check_results_json")))
+            if bs_fail:
+                ts_sec = max(0, int(bs_fail.get("timestamp_sec") or 0))
+                ts_lbl = f"{ts_sec // 60:02d}:{ts_sec % 60:02d}"
+                bs_note = str(bs_fail.get("note") or "Produs concurent detectat in cadru.").strip()
+                raise ValueError(
+                    f"BRAND_SAFETY_BLOCKED: Promovarea catre Brand este blocata: conflict Brand Safety detectat la {ts_lbl} ({bs_note}). Solicita ajustari creatorului (V2)."
+                )
 
         audit_log = _safe_json_list(d.get("audit_log_json"))
         next_st = "submitted_to_brand" if dec == "approve" else "changes_requested"

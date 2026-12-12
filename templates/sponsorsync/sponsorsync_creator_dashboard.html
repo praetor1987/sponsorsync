@@ -313,32 +313,28 @@
             <div class="ss-social-strip" id="cr-social-strip"></div>
         </section>
 
-        <!-- Valul 2 (012): Audience & Talent Growth Insights -->
-        <section id="ss-creator-growth-insights" class="ss-card" style="max-width:100%;box-sizing:border-box;"></section>
-
         <!-- TAB 1: MY CAMPAIGNS & RESULTS TABLE (Rule 5) -->
-        <div id="view-cr-my" style="display:flex;flex-direction:column;gap:20px;">
+        <div id="view-cr-my" style="display:flex;flex-direction:column;gap:18px;">
             <section class="ss-card">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
-                        <h2 class="ss-section-title">Campaniile Mele &amp; Rezultate Casting</h2>
+                    <h2 class="ss-section-title">Campaniile Mele &amp; Rezultate Casting</h2>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
                         <label style="font-size:13px;color:var(--ss-muted);display:inline-flex;align-items:center;gap:6px;">
                             <span>Rânduri / pagină:</span>
-                            <select id="cr-page-size" class="ss-select" style="min-height:38px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="crPageSize=parseInt(this.value,10)||10;crPage=1;renderMyCampaignsTable()">
+                            <select id="cr-page-size" class="ss-select" style="min-height:36px;padding:4px 28px 4px 10px;width:auto;font-size:13px;" onchange="crPageSize=parseInt(this.value,10)||10;crPage=1;renderMyCampaignsTable()">
                                 <option value="10" selected>10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                             </select>
                         </label>
-                    </div>
-
-                    <div style="position:relative;">
-                        <button type="button" id="cr-export-btn" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 14px;" aria-expanded="false" aria-controls="cr-export-menu" onclick="toggleExportMenu(event)">
-                            Descarcă Tabel (CSV / PDF) &darr;
-                        </button>
-                        <div id="cr-export-menu" class="ss-hidden" style="position:absolute;right:0;top:46px;z-index:30;background:var(--ss-card);border:1px solid var(--ss-border);border-radius:14px;padding:6px;min-width:170px;box-shadow:0 12px 28px rgba(31,26,23,0.14);">
-                            <button type="button" onclick="exportMyCampaignsCSV()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă CSV (UTF-8)</button>
-                            <button type="button" onclick="document.getElementById('cr-export-menu').classList.add('ss-hidden');window.print()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă PDF (Print)</button>
+                        <div style="position:relative;">
+                            <button type="button" id="cr-export-btn" class="ss-btn ss-btn-secondary ss-btn-compact" aria-expanded="false" aria-controls="cr-export-menu" onclick="toggleExportMenu(event)">
+                                Descarcă Tabel (CSV / PDF) &darr;
+                            </button>
+                            <div id="cr-export-menu" class="ss-hidden" style="position:absolute;right:0;top:42px;z-index:38;background:var(--ss-card);border:1px solid var(--ss-divider);border-radius:10px;padding:6px;min-width:176px;box-shadow:0 14px 34px rgba(20,19,18,0.14);">
+                                <button type="button" onclick="exportMyCampaignsCSV()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:8px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă CSV (UTF-8)</button>
+                                <button type="button" onclick="document.getElementById('cr-export-menu').classList.add('ss-hidden');window.print()" style="width:100%;text-align:left;padding:9px 12px;border:none;background:transparent;border-radius:8px;font-weight:600;cursor:pointer;color:var(--ss-text);">Exportă PDF (Print)</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -402,6 +398,9 @@
                 </div>
             </section>
         </div>
+
+        <!-- Valul 2 (012): Audience & Talent Growth Insights (placed below campaigns table so table sits above the fold) -->
+        <section id="ss-creator-growth-insights" class="ss-card" style="max-width:100%;box-sizing:border-box;padding:16px 20px;"></section>
 
         <!-- TAB 2: OPEN CASTING CAMPAIGNS (#012) -->
         <div id="view-cr-open" class="ss-hidden">

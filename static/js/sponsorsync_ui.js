@@ -35,8 +35,8 @@
             en: "The 6-digit numeric verification code (valid for 15 minutes)."
         },
         "rec-pass-input": {
-            ro: "Noua parolă a contului (minimum 6 caractere).",
-            en: "New account password (at least 6 characters)."
+            ro: "Noua parolă a contului (minimum 10 caractere).",
+            en: "New account password (at least 10 characters)."
         },
         "camp-title": {
             ro: "Denumirea campaniei afișată creatorilor și pe Fișa PDF de conformitate.",
@@ -323,11 +323,13 @@
             "  display: none; position: fixed; z-index: 210; width: 340px; max-width: calc(100vw - 24px);",
             "  background: #FFFFFF; border: 1px solid #DDD5C9; border-radius: 14px; padding: 14px;",
             "  box-shadow: 0 18px 44px rgba(20, 19, 18, 0.16); color: #141312;",
+            "  overflow-x: hidden; box-sizing: border-box;",
             "}",
             "#ss-notif-dropdown.open { display: block; }",
             ".ss-notif-dd-item {",
-            "  padding: 10px 11px; border-radius: 10px; background: #FAF8F4; border: 1px solid #DDD5C9;",
+            "  padding: 10px 11px; border-radius: 10px; background: #FAF8F4; border: 1px solid #EAE3D8;",
             "  display: flex; flex-direction: column; gap: 4px;",
+            "  min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word;",
             "}"
         ].join("\n") + "\n}";
         document.head.appendChild(st);
@@ -558,19 +560,19 @@
             "<button type='button' id='ss-dd-mark-all' style='border:none;background:transparent;color:var(--ss-terra);font-size:12px;font-weight:700;cursor:pointer;'>" +
             (lang === "en" ? "Mark all read" : "Marchează toate") + "</button></div>";
 
-        var listHtml = items.length ? ("<div style='display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;'>" +
+        var listHtml = items.length ? ("<div style='display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;overflow-x:hidden;padding-right:2px;'>" +
             items.slice(0, 8).map(function (n) {
                 var safeNotifUrl = escapeBasic(safeHref(n.link_url, true));
                 var openLbl = (lang === "en") ? "Open &rarr;" : "Deschide &rarr;";
                 var openLink = n.link_url ? ('<a href="' + safeNotifUrl + '" style="color:var(--ss-terra);font-size:11.5px;font-weight:700;text-decoration:none;">' + openLbl + '</a>') : "";
                 return "<div class='ss-notif-dd-item'>" +
-                    "<div style='display:flex;justify-content:space-between;gap:6px;align-items:flex-start;'>" +
-                    "<strong style='font-size:12.5px;color:var(--ss-text);'>" + escapeBasic(n.title) + "</strong>" +
-                    "<span style='font-size:10.5px;color:var(--ss-muted);white-space:nowrap;'>" + escapeBasic(n.created_display) + "</span>" +
+                    "<div style='display:flex;justify-content:space-between;gap:6px;align-items:flex-start;min-width:0;'>" +
+                    "<strong style='font-size:12.5px;color:var(--ss-text);min-width:0;overflow-wrap:anywhere;'>" + escapeBasic(n.title) + "</strong>" +
+                    "<span style='font-size:10.5px;color:var(--ss-muted);white-space:nowrap;flex-shrink:0;'>" + escapeBasic(n.created_display) + "</span>" +
                     "</div>" +
-                    "<div style='font-size:12px;color:var(--ss-muted);'>" + escapeBasic(n.body) + "</div>" +
-                    "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:3px;'>" + openLink +
-                    "<button type='button' data-read-id='" + (parseInt(n.id, 10) || 0) + "' class='ss-dd-read-one' style='border:none;background:transparent;color:var(--ss-olive);font-size:11.5px;font-weight:700;cursor:pointer;'>" +
+                    "<div style='font-size:12px;color:var(--ss-muted);overflow-wrap:anywhere;'>" + escapeBasic(n.body) + "</div>" +
+                    "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:6px;'>" + openLink +
+                    "<button type='button' data-read-id='" + (parseInt(n.id, 10) || 0) + "' class='ss-dd-read-one' style='border:none;background:transparent;color:var(--ss-olive);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;'>" +
                     (lang === "en" ? "Mark read" : "Marchează citit") + "</button></div>" +
                     "</div>";
             }).join("") + "</div>")
@@ -611,25 +613,37 @@
         });
     }
 
+    var activeNotifTrigger = null;
+
+    function positionNotifDropdown() {
+        if (!notifDropEl || !notifDropEl.classList.contains("open") || !activeNotifTrigger) return;
+        var rect = activeNotifTrigger.getBoundingClientRect();
+        var dw = notifDropEl.offsetWidth || 340;
+        var left = Math.max(12, Math.min(window.innerWidth - dw - 12, rect.right - dw));
+        var top = Math.max(12, Math.min(window.innerHeight - 120, rect.bottom + 8));
+        notifDropEl.style.left = Math.round(left) + "px";
+        notifDropEl.style.top = Math.round(top) + "px";
+    }
+
+    window.addEventListener("scroll", positionNotifDropdown, { passive: true });
+    window.addEventListener("resize", positionNotifDropdown, { passive: true });
+
     async function toggleNotifDropdown(triggerBtn) {
         var dd = ensureNotifDropdown();
         if (dd.classList.contains("open")) {
             dd.classList.remove("open");
+            activeNotifTrigger = null;
             if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
             return;
         }
+        activeNotifTrigger = triggerBtn || document.getElementById("ss-notif-bell-btn");
         renderNotifDropdownBody();
         dd.classList.add("open");
         if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
-        if (triggerBtn) {
-            var rect = triggerBtn.getBoundingClientRect();
-            var dw = dd.offsetWidth || 340;
-            var left = Math.max(12, Math.min(window.innerWidth - dw - 12, rect.right - dw));
-            dd.style.left = Math.round(left) + "px";
-            dd.style.top = Math.round(rect.bottom + 8) + "px";
-        }
+        positionNotifDropdown();
         await refreshNotificationsBadge();
         renderNotifDropdownBody();
+        positionNotifDropdown();
     }
 
     function openProfileModal() {
@@ -717,6 +731,7 @@
         mountHeaderControls();
         scanAndMountFieldTooltips();
         syncGuideStateUI();
+        syncThemeToggleUI();
     }
 
     function getCurrentTheme() {
@@ -733,18 +748,11 @@
         var lbl = isDark
             ? (lang === "en" ? "Switch to Light mode" : "Comută în modul Light")
             : (lang === "en" ? "Switch to Dark mode" : "Comută în modul Dark");
-        var txt = isDark
-            ? (lang === "en" ? "Light Mode" : "Mod Light")
-            : (lang === "en" ? "Dark Mode" : "Mod Dark");
         document.querySelectorAll(".ss-theme-toggle-btn").forEach(function (b) {
             b.setAttribute("aria-pressed", isDark ? "true" : "false");
             b.setAttribute("aria-label", lbl);
             b.setAttribute("title", lbl);
-            if (b.classList.contains("ss-icon-btn")) {
-                b.innerHTML = (isDark ? ICON_SUN : ICON_MOON) + "<span class='ss-sr-only'>" + escapeBasic(lbl) + "</span>";
-            } else {
-                b.innerHTML = (isDark ? ICON_SUN : ICON_MOON) + "<span>" + escapeBasic(txt) + "</span>";
-            }
+            b.innerHTML = (isDark ? ICON_SUN : ICON_MOON) + "<span class='ss-sr-only'>" + escapeBasic(lbl) + "</span>";
         });
     }
 
