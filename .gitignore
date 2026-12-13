@@ -30,12 +30,9 @@ data/sponsorsync_media/keyframes/*
 *.tmp
 *.bak
 
-# Logs, local QA artifacts & IDE files
+# Local artifacts & IDE files
 *.log
 *.xlsx
-logs/
-testing/
-.agents/
 .vscode/
 .idea/
 *.code-workspace

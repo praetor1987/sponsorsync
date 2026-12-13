@@ -248,6 +248,8 @@
       }
       .mono {
         font-family: var(--font-mono);
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       .text-accent {
         color: var(--accent-text);
@@ -540,36 +542,58 @@
     }
 
     @layer print {
-      @page {
-        size: landscape;
-        margin: 8mm;
-      }
-      html, body {
-        height: auto;
-        overflow: visible;
-        background-color: #0B0B0E;
-      }
-      .progress-track, .deck-hud, .speaker-notes {
-        display: none !important;
-      }
-      .deck-stage {
-        height: auto;
-        overflow: visible;
-        display: block;
-        padding: 0;
-      }
-      .slide {
-        display: flex !important;
-        width: 100%;
-        min-height: 185mm;
-        page-break-after: always;
-        break-after: page;
-        padding: 10mm 12mm;
-        background-color: var(--bg);
-      }
-      .slide:last-child {
-        page-break-after: auto;
-        break-after: auto;
+      @media print {
+        @page {
+          size: 16in 9in;
+          margin: 0;
+        }
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          animation: none !important;
+          transition: none !important;
+        }
+        html, body {
+          width: 16in;
+          height: auto;
+          overflow: visible;
+          background-color: var(--bg) !important;
+          margin: 0;
+          padding: 0;
+        }
+        .progress-track, .deck-hud, .speaker-notes {
+          display: none !important;
+        }
+        .deck-stage {
+          height: auto;
+          overflow: visible;
+          display: block;
+          padding: 0;
+          margin: 0;
+        }
+        .slide, .slide.is-active {
+          display: flex !important;
+          opacity: 1 !important;
+          transform: none !important;
+          width: 16in;
+          max-width: 16in !important;
+          height: 9in;
+          max-height: 9in;
+          overflow: hidden;
+          page-break-after: always;
+          break-after: page;
+          padding: 0.5in 0.65in;
+          background-color: var(--bg) !important;
+        }
+        .slide:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+        .hero-grid { grid-template-columns: 1.25fr 0.95fr !important; }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+        .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
       }
     }
   </style>
@@ -631,7 +655,7 @@
       </div>
 
       <footer class="slide-foot">
-        <span>CRSS Team · HACKSTAGE 2026</span>
+        <span>SponsorSync Studio · HACKSTAGE 2026</span>
         <span>Slide 1 / 8 · Cue 00:00 - 00:15 · T = Temă · N = Notițe</span>
       </footer>
     </section>
@@ -907,7 +931,7 @@
     </section>
 
     <!-- SLIDE 7: REZILIENTA, SECURITATE & CONFORMITATE -->
-    <section class="slide" data-time="03:25 - 03:35" data-note="Conformitate & Reziliență (10s): „Platforma este construită pentru producție din prima zi: Offline Fallback garantat conform Art. 12.2, transparență EU AI Act, clauză Anti-Deepfake, retenție GDPR 72h, izolare OWASP Anti-IDOR / Anti-XXE și repository privat read-only 12 luni pentru HACKSTAGE.”">
+    <section class="slide" data-time="03:25 - 03:35" data-note="Conformitate & Reziliență (10s): „Platforma este construită pentru producție din prima zi: Offline Fallback garantat conform Art. 12.2, transparență EU AI Act, clauză Anti-Deepfake, retenție GDPR 72h, izolare OWASP Anti-IDOR / Anti-XXE și repository GitHub public, auditat zero-secrete, accesibil direct de juriu fără cont.”">
       <header class="slide-top">
         <div class="brand-lockup">
           <span>06 · Reziliență, Securitate & Conformitate HACKSTAGE</span>
@@ -932,7 +956,7 @@
             <li><strong>EU AI Act (Reg. UE 2024/1689):</strong> Etichetare explicită a evaluărilor AI în interfață, PDF SHA-256 și documentație.</li>
             <li><strong>Clauză Anti-Deepfake (Art. 9.2):</strong> Consimțământ obligatoriu la upload Creator, inserat automat în PDF și Anexa Spark Ads DOCX.</li>
             <li><strong>GDPR 72h & Date Fictive (Art. 9.1 / 9.3):</strong> Expirare media la <span class="mono">72h</span> + curățare 1-click în Admin; 100% branduri sintetice (<span class="mono">CitrusWave</span>, <span class="mono">FizzPop</span>).</li>
-            <li><strong>Repo Privat 12 Luni (Art. 5.2 / 5.5 / 8.4):</strong> Acces <span class="mono">read-only</span> organizator până la <span class="mono">13 Dec 2027</span>.</li>
+            <li><strong>GitHub Public Auditabil (Zero Secrete):</strong> Cod complet pe <span class="mono">main</span>, deschis direct juriului fără cont + jurnal de construcție AI.</li>
           </ul>
         </article>
       </div>
@@ -953,7 +977,7 @@
       </header>
 
       <div class="slide-body" style="align-items:center;text-align:center;">
-        <span class="pill accent">CRSS TEAM · TEMA #03 BRAND PARTNERSHIPS</span>
+        <span class="pill accent">SPONSORSYNC STUDIO · TEMA #03 BRAND PARTNERSHIPS</span>
         <h1 style="max-width:22ch;">Brief PDF în 30s. Rival oprit la <span class="text-danger">00:04</span>. Aprobat cu <span class="text-accent">1-Click QR</span>. Dovedit cu <span class="text-ok">SHA-256</span>.</h1>
         <p class="lead" style="text-align:center;">Platformă live în producție, pregătită pentru utilizare reală din prima zi și complet imună la căderile de rețea.</p>
 
@@ -964,9 +988,9 @@
             <p>Conturi demo 1-click + Public Brand Request fără autentificare.</p>
           </div>
           <div class="card">
-            <span class="step-num">REPOSITORY PRIVAT (ART. 5.2)</span>
+            <span class="step-num">GITHUB PUBLIC (FĂRĂ CONT)</span>
             <h3>github.com/praetor1987/sponsorsync</h3>
-            <p>Branch <span class="mono">main</span> · Acces <span class="mono">read-only</span> 12 luni până la 13 Dec 2027.</p>
+            <p>Branch <span class="mono">main</span> · Cod curat auditat (0 secrete) + AI Build Log complet.</p>
           </div>
           <div class="card-ok">
             <span class="step-num">SESIUNE ÎNTREBĂRI JURIU</span>

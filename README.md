@@ -8,7 +8,7 @@
 - **Live Demo (Productie):** `https://cr-dev-2026.com/sponsorsync` (include `/sponsorsync/brand/briefs` si `/sponsorsync/request` fara cont)
 - **Pitch Deck Offline (8 slide-uri 16:9):** `docs/pitch_deck_sponsorsync.html` (deschidere directa in browser, fonturi locale `../static/fonts/`, tema Editorial Luxury Dark/Light)
 - **Clipuri Demo Pre-Incarcate (`data/demo_clips/`):** `clip_demo_v1_rival.mp4` (`FizzPop` la `00:04`) si `clip_demo_v2_clean.mp4` + contract PDF esantion `static/samples/Brief_Contract_CitrusWave_2026.pdf`
-- **Nota Juridica & Delimitare IP (Art. 8.4):** `NOTICE_IP.md`
+- **Nota Juridica, Licente & Transparenta AI:** `NOTICE_IP.md`, `THIRD_PARTY_NOTICES.md`, `AI_AND_OSS_DISCLOSURE.md`
 
 ---
 
@@ -33,6 +33,7 @@ Daca conexiunea la internet sau API-ul AI extern (`GEMINI_API_KEY`) nu este disp
 ### Cerinte
 - Python `3.11+`
 - PostgreSQL `14+` (orice baza goala, ex. `sponsorsync_db`; aplicatia creeaza automat schema dedicata `"sponsorsync"`, toate cele `22` de tabele `"sponsorsync".bp_*` si datele demo 100% fictive la prima pornire sub `pg_advisory_lock`).
+- `ffmpeg` / `ffprobe` (optional, recomandat pentru extragerea rapida a cadrelor cheie `9:16` si detectia locala `volumedetect`; cand lipseste, aplicatia comuta automat pe fallback).
 
 ### Pasi de instalare
 ```bash
@@ -76,7 +77,6 @@ La pornire, `bootstrap_sponsorsync_db()` / `ensure_sponsorsync_tables()` creeaza
 | `pillow` (`>=10.4.0,<12.0`) | Procesare imagini & inspectie geometrica | HPND / MIT-CMU |
 | `bcrypt` (`>=4.2.0,<5.0`) | Hashing criptografic parole | Apache-2.0 |
 | `requests` (`>=2.32.3,<3.0`) | Client HTTP defensiv cu timeout | Apache-2.0 |
-| `openpyxl` (`>=3.1.5,<4.0`) | Export rapoarte structurate `.xlsx` | MIT |
 | `defusedxml` (`>=0.7.1,<1.0`) | Protectie Anti-XXE pentru e-Factura XML | PSF-2.0 |
 | `pypdf` (`>=4.0.0,<6.0`) | Parsare in-RAM brief-uri PDF | BSD-3-Clause |
 
