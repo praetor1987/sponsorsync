@@ -43,9 +43,11 @@
     </style>
 </head>
 <body>
+    {% set _u_role = (current_user.get('role') or '') if current_user else '' %}
+    {% set _brand_href = '/sponsorsync/admin' if _u_role == 'admin' else ('/sponsorsync/creator-dashboard' if _u_role == 'creator' else ('/sponsorsync/brand/briefs' if _u_role == 'brand' else '/sponsorsync')) %}
     <div class="ss-header-wrap ss-header-wrap-2row">
-        <header class="ss-header ss-header-2row" style="max-width:860px;">
-            <a href="/sponsorsync" class="ss-brand">
+        <header class="ss-header ss-header-2row"{% if not current_user %} style="max-width:860px;--ss-header-pad-x:18px;"{% endif %}>
+            <a href="{{ _brand_href }}" class="ss-brand">
                 <span class="ss-mark" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M5.5 7.5A8 8 0 0 1 18.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
@@ -55,7 +57,17 @@
                 </span>
                 <span class="ss-brand-stack">
                     <span class="ss-brand-wordmark">SponsorSync</span>
+                    {% if _u_role == 'admin' %}
+                    <span class="ss-badge-amber ss-brand-role-pill">Consolă Admin</span>
+                    {% elif _u_role == 'creator' %}
+                    <span class="ss-badge-olive ss-brand-role-pill">Dashboard Creator</span>
+                    {% elif _u_role == 'brand' %}
+                    <span class="ss-badge-neutral ss-brand-role-pill">Portal Brand</span>
+                    {% elif _u_role == 'agency' %}
+                    <span class="ss-badge-neutral ss-brand-role-pill">Studio</span>
+                    {% else %}
                     <span class="ss-badge-neutral ss-brand-role-pill" data-ss-hdr-i18n="roleLegal">Legal &amp; GDPR</span>
+                    {% endif %}
                 </span>
             </a>
 
@@ -68,8 +80,25 @@
             </div>
 
             <nav class="ss-header-nav" aria-label="Navigare Legal">
+                {% if _u_role == 'admin' %}
+                <a href="/sponsorsync/admin" class="ss-tab-btn">Conturi &amp; Campanii</a>
+                <a href="/sponsorsync/admin#analytics" class="ss-tab-btn">Rapoarte &amp; Audit</a>
+                <a href="/sponsorsync/admin#system" class="ss-tab-btn">Sistem &amp; Notificări</a>
+                {% elif _u_role == 'creator' %}
+                <a href="/sponsorsync/creator-dashboard" class="ss-tab-btn">Campaniile Mele</a>
+                <a href="/sponsorsync/creator-dashboard#open" class="ss-tab-btn">Campanii Deschise</a>
+                <a href="/sponsorsync/creator-dashboard#feedback" class="ss-tab-btn">Istoric Feedback</a>
+                {% elif _u_role == 'brand' %}
+                <a href="/sponsorsync/brand/briefs" class="ss-tab-btn">Trimite Brief</a>
+                <a href="/sponsorsync/brand/briefs#list" class="ss-tab-btn">Cereri &amp; Campanii</a>
+                {% elif _u_role == 'agency' %}
+                <a href="/sponsorsync#cereri" class="ss-tab-btn">Cereri Branduri</a>
+                <a href="/sponsorsync#campanii" class="ss-tab-btn">Campanii &amp; Coduri QR</a>
+                <a href="/sponsorsync#brief" class="ss-tab-btn">Campanie Nouă (30s)</a>
+                {% else %}
                 <a href="/sponsorsync" class="ss-tab-btn" data-ss-hdr-i18n="navStudio">Panou Studio</a>
                 <a href="/sponsorsync/despre" class="ss-tab-btn" data-ss-hdr-i18n="navAbout">Despre</a>
+                {% endif %}
             </nav>
 
             <div class="ss-mobile-right">

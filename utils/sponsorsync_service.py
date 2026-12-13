@@ -2228,6 +2228,7 @@ def get_studio_bootstrap(
         "industry_rivals": merged_rivals,
         "templates": BRIEF_TEMPLATES,
         "system_config": sys_cfg,
+        "bnr_eur_ron": round(float(get_live_bnr_eur_ron(conn)), 4),
     }
 
 
@@ -10618,7 +10619,7 @@ def create_brand_brief_and_dispatches(
         # Idempotency check via client_request_id
         if uid and client_req_id:
             cur.execute(
-                'SELECT id, title, budget_eur FROM "sponsorsync".bp_brand_briefs WHERE brand_user_id = %s AND client_request_id = %s LIMIT 1;',
+                'SELECT id, title, budget_eur, spark_days FROM "sponsorsync".bp_brand_briefs WHERE brand_user_id = %s AND client_request_id = %s LIMIT 1;',
                 (uid, client_req_id),
             )
             existing = cur.fetchone()
@@ -10633,6 +10634,7 @@ def create_brand_brief_and_dispatches(
                         "id": int(existing["id"]),
                         "title": existing["title"],
                         "budget_eur": _serialize_decimal(existing["budget_eur"]),
+                        "spark_days": int(existing.get("spark_days") or spark_days),
                     },
                     "dispatches_count": d_cnt,
                     "idempotent_replay": True,
@@ -10731,6 +10733,7 @@ def create_brand_brief_and_dispatches(
             "title": title,
             "brand_name": brand_name,
             "budget_eur": round(budget_eur, 2),
+            "spark_days": spark_days,
             "deadline_display": deadline_val.strftime("%d.%m.%Y"),
         },
         "dispatches": dispatched_agencies,

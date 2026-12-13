@@ -219,7 +219,7 @@
 </head>
 <body>
     <div class="ss-header-wrap ss-header-wrap-2row">
-        <header class="ss-header ss-header-2row">
+        <header class="ss-header ss-header-2row" style="max-width:1120px;--ss-header-pad-x:20px;">
             <a href="/sponsorsync" class="ss-brand">
                 <span class="ss-mark" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -468,7 +468,7 @@
         }
     </script>
     <script>
-        window.SS_CURRENT_USER = {% if current_user %}{{ {'role': current_user.get('role', ''), 'full_name': current_user.get('full_name', '')} | tojson }}{% else %}null{% endif %};
+        window.SS_CURRENT_USER = {{ current_user | default(none, true) | tojson }};
         window.MK_RECENT_BRANDS = {{ kit.recent_brands | default([], true) | tojson }};
         window.addEventListener('DOMContentLoaded', () => {
             const box = document.getElementById('mk-recent-brands-dd');

@@ -155,7 +155,7 @@ def create_app() -> Flask:
     def handle_404(_err):
         if _wants_json_error():
             return jsonify({"success": False, "ok": False, "error": "Resursa solicitata nu a fost gasita."}), 404
-        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261213b"), 404
+        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261213f"), 404
 
     @app.errorhandler(413)
     def handle_413(_err):
@@ -167,7 +167,7 @@ def create_app() -> Flask:
     def handle_500(_err):
         if _wants_json_error():
             return jsonify({"success": False, "ok": False, "message": "Eroare interna a serverului."}), 500
-        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261213b"), 500
+        return render_template("sponsorsync/sponsorsync_404.html", ss_asset_ver="20261213f"), 500
 
     return app
 

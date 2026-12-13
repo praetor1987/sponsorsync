@@ -13,7 +13,7 @@
     var ICON_USER = "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'></path><circle cx='12' cy='7' r='4'></circle></svg>";
     var ICON_SUN = "<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4'></line><line x1='12' y1='20' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.34' y2='6.34'></line><line x1='17.66' y1='17.66' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4' y2='12'></line><line x1='20' y1='12' x2='22' y2='12'></line><line x1='6.34' y1='17.66' x2='4.93' y2='19.07'></line><line x1='19.07' y1='4.93' x2='17.66' y2='6.34'></line></svg>";
     var ICON_MOON = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path></svg>";
-    var ICON_SYNC_PLAY = "<svg width='24' height='24' viewBox='0 0 36 36' fill='none' aria-hidden='true'><path d='M8.5 12C11.2 7.8 18 7.8 21 12.6L23.8 17C26.2 21 29.8 19.8 29.8 15.8C29.8 11.8 25.6 9.5 22 12.6' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M27.5 24C24.8 28.2 18 28.2 15 23.4L12.2 19C9.8 15 6.2 16.2 6.2 20.2C6.2 24.2 10.4 26.5 14 23.4' stroke='#34D399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/><polygon points='15.2,12.8 23.4,18 15.2,23.2' fill='#FFFFFF'/></svg>";
+    var ICON_SYNC_PLAY = "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' aria-hidden='true'><path d='M5.5 7.5A8 8 0 0 1 18.5 7.5' stroke='currentColor' stroke-width='2' stroke-linecap='round' opacity='0.72'/><path d='M18.5 16.5A8 8 0 0 1 5.5 16.5' stroke='currentColor' stroke-width='2' stroke-linecap='round' opacity='0.72'/><polygon points='10,8.2 16.8,12 10,15.8' fill='currentColor'/></svg>";
     var FLAG_RO_SVG = "<svg class='ss-flag-svg' viewBox='0 0 24 16' aria-hidden='true'><rect x='0' y='0' width='8' height='16' fill='#002B7F'/><rect x='8' y='0' width='8' height='16' fill='#FCD116'/><rect x='16' y='0' width='8' height='16' fill='#CE1126'/></svg>";
     var FLAG_US_SVG = "<svg class='ss-flag-svg' viewBox='0 0 24 16' aria-hidden='true'><rect x='0' y='0' width='24' height='16' fill='#FFFFFF'/><rect y='0' width='24' height='2.2' fill='#B22234'/><rect y='4.4' width='24' height='2.2' fill='#B22234'/><rect y='8.8' width='24' height='2.2' fill='#B22234'/><rect y='13.2' width='24' height='2.8' fill='#B22234'/><rect x='0' y='0' width='11' height='8.8' fill='#3C3B6E'/><circle cx='2.5' cy='2.2' r='0.65' fill='#FFFFFF'/><circle cx='5.5' cy='2.2' r='0.65' fill='#FFFFFF'/><circle cx='8.5' cy='2.2' r='0.65' fill='#FFFFFF'/><circle cx='4' cy='4.4' r='0.65' fill='#FFFFFF'/><circle cx='7' cy='4.4' r='0.65' fill='#FFFFFF'/><circle cx='2.5' cy='6.6' r='0.65' fill='#FFFFFF'/><circle cx='5.5' cy='6.6' r='0.65' fill='#FFFFFF'/><circle cx='8.5' cy='6.6' r='0.65' fill='#FFFFFF'/></svg>";
 
@@ -750,6 +750,7 @@
         if (gItem) {
             gItem.addEventListener("click", function () {
                 toggleGuideMode();
+                closeAcctDropdown();
             });
         }
         var outItem = acctDropEl.querySelector(".ss-logout-btn");
@@ -1344,6 +1345,93 @@
         }
     }
 
+    var _dynHeaderRaf = 0;
+    var _dynHeaderResizeObs = null;
+    var _dynHeaderMutObs = null;
+
+    function syncDynamicHeaderLayout() {
+        var headers = document.querySelectorAll(".ss-header.ss-header-2row");
+        if (!headers.length) return;
+        var isMobile = window.innerWidth <= 860;
+        headers.forEach(function (hdr) {
+            var nav = hdr.querySelector(".ss-header-nav");
+            var visNav = [];
+            if (nav) {
+                Array.prototype.forEach.call(nav.children, function (ch) {
+                    var csCh = window.getComputedStyle(ch);
+                    if (csCh.display !== "none" && csCh.visibility !== "hidden" && !ch.hidden) {
+                        visNav.push(ch);
+                    }
+                });
+                nav.classList.toggle("ss-nav-empty", visNav.length === 0);
+            }
+            if (isMobile) {
+                hdr.classList.remove("ss-header-single-row");
+                return;
+            }
+            var csHdr = window.getComputedStyle(hdr);
+            var padL = parseFloat(csHdr.paddingLeft) || 0;
+            var padR = parseFloat(csHdr.paddingRight) || 0;
+            var innerW = hdr.clientWidth - padL - padR;
+            var brand = hdr.querySelector(".ss-brand");
+            var utils = hdr.querySelector(".ss-header-utils");
+            var brandW = brand ? Math.ceil(brand.getBoundingClientRect().width) : 0;
+            var utilsW = utils ? Math.ceil(utils.getBoundingClientRect().width) : 0;
+            var navW = 0;
+            if (visNav.length > 0) {
+                visNav.forEach(function (el) {
+                    navW += Math.ceil(el.getBoundingClientRect().width);
+                });
+                navW += (visNav.length - 1) * 4 + 12;
+            }
+            var wasSingle = hdr.classList.contains("ss-header-single-row");
+            var minGaps = navW > 0 ? 64 : 32;
+            var hyst = wasSingle ? -8 : 8;
+            var neededW = brandW + navW + utilsW + minGaps + hyst;
+            var shouldSingle = innerW >= neededW;
+            if (shouldSingle !== wasSingle) {
+                hdr.classList.toggle("ss-header-single-row", shouldSingle);
+            }
+        });
+    }
+
+    function scheduleDynamicHeaderSync() {
+        if (_dynHeaderRaf) return;
+        _dynHeaderRaf = window.requestAnimationFrame(function () {
+            _dynHeaderRaf = 0;
+            syncDynamicHeaderLayout();
+        });
+    }
+
+    function bindDynamicHeaderObserver() {
+        var headers = document.querySelectorAll(".ss-header.ss-header-2row");
+        if (!headers.length) return;
+        if (!window._ssDynHeaderGlobalBound) {
+            window._ssDynHeaderGlobalBound = true;
+            window.addEventListener("resize", scheduleDynamicHeaderSync);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(scheduleDynamicHeaderSync).catch(function () {});
+            }
+        }
+        if (window.ResizeObserver && !_dynHeaderResizeObs) {
+            _dynHeaderResizeObs = new window.ResizeObserver(scheduleDynamicHeaderSync);
+        }
+        if (window.MutationObserver && !_dynHeaderMutObs) {
+            _dynHeaderMutObs = new window.MutationObserver(scheduleDynamicHeaderSync);
+        }
+        headers.forEach(function (hdr) {
+            if (hdr.getAttribute("data-dyn-hdr-bound") === "1") return;
+            hdr.setAttribute("data-dyn-hdr-bound", "1");
+            if (_dynHeaderResizeObs) _dynHeaderResizeObs.observe(hdr);
+            if (_dynHeaderMutObs) {
+                var u = hdr.querySelector(".ss-header-utils");
+                var n = hdr.querySelector(".ss-header-nav");
+                if (u) _dynHeaderMutObs.observe(u, { childList: true, subtree: true, characterData: true });
+                if (n) _dynHeaderMutObs.observe(n, { childList: true, subtree: true, characterData: true });
+            }
+        });
+    }
+
     window.SponsorSyncUI = {
         refresh: function () {
             injectSharedStyles();
@@ -1352,7 +1440,10 @@
             scanAndMountFieldTooltips();
             syncGuideStateUI();
             syncThemeToggleUI();
+            bindDynamicHeaderObserver();
+            syncDynamicHeaderLayout();
         },
+        syncDynamicHeaderLayout: syncDynamicHeaderLayout,
         toggleTheme: handleThemeToggle,
         syncThemeToggleUI: syncThemeToggleUI,
         logout: performSponsorSyncLogout,

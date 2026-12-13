@@ -157,7 +157,7 @@ def _is_crawler_or_prefetch(req) -> bool:
 
 @sponsorsync_bp.context_processor
 def _inject_sponsorsync_asset_version():
-    return {"ss_asset_ver": "20261213b"}
+    return {"ss_asset_ver": "20261213f"}
 
 
 @sponsorsync_bp.before_request
@@ -1612,11 +1612,12 @@ def sponsorsync_mediakit_view(slug):
     if not conn:
         return 'Database unavailable', 500
     try:
-        from utils.sponsorsync_service import get_creator_media_kit_by_slug
+        from utils.sponsorsync_service import get_creator_media_kit_by_slug, get_sponsorsync_user_by_id
         kit = get_creator_media_kit_by_slug(conn, slug)
         if not kit:
             return render_template('sponsorsync/sponsorsync_404.html'), 404
-        curr_user = _read_sponsorsync_user_cookie()
+        ss_cookie = _read_sponsorsync_user_cookie()
+        curr_user = get_sponsorsync_user_by_id(conn, ss_cookie['uid']) if (ss_cookie and ss_cookie.get('uid')) else None
         return render_template(
             'sponsorsync/sponsorsync_mediakit.html',
             kit=kit,
@@ -1981,14 +1982,28 @@ def api_sponsorsync_verify_hash():
         conn.close()
 
 
+def _resolve_optional_current_user():
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return None
+    conn = get_db_connection()
+    if not conn:
+        return None
+    try:
+        from utils.sponsorsync_service import get_sponsorsync_user_by_id
+        return get_sponsorsync_user_by_id(conn, ss_cookie['uid'])
+    finally:
+        conn.close()
+
+
 @sponsorsync_bp.route('/sponsorsync/legal')
 def sponsorsync_legal_page():
-    return render_template('sponsorsync/sponsorsync_legal.html')
+    return render_template('sponsorsync/sponsorsync_legal.html', current_user=_resolve_optional_current_user())
 
 
 @sponsorsync_bp.route('/sponsorsync/despre')
 def sponsorsync_despre():
-    return render_template('sponsorsync/sponsorsync_despre.html')
+    return render_template('sponsorsync/sponsorsync_despre.html', current_user=_resolve_optional_current_user())
 
 
 @sponsorsync_bp.route('/sponsorsync/c/<creator_token>')
