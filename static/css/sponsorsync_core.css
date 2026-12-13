@@ -2759,6 +2759,428 @@
         animation: ssPulseOk 1.4s ease-out 2;
     }
 
+    /* Consolidated Account Dropdown & Horizontal Overflow Guards (Sprint v5) */
+    .ss-acct-menu-btn {
+        min-height: 36px;
+        padding: 5px 11px;
+        border-radius: 8px !important;
+        border: 1px solid #DDD5C9 !important;
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        color: #141312 !important;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: all 0.16s ease;
+    }
+    .ss-acct-menu-btn:hover,
+    .ss-acct-menu-btn[aria-expanded="true"] {
+        background-color: #EFE9DF !important;
+        background: #EFE9DF !important;
+        border-color: #B5441C !important;
+        color: #141312 !important;
+    }
+    .ss-acct-menu-name {
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .ss-acct-menu-caret {
+        font-size: 10px;
+        opacity: 0.72;
+    }
+    .ss-acct-dropdown {
+        display: none;
+        position: fixed;
+        z-index: 215;
+        width: 256px;
+        max-width: calc(100vw - 24px);
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        color: #141312 !important;
+        border: 1px solid #DDD5C9 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 18px 40px rgba(20, 19, 18, 0.16), 0 0 0 1px rgba(156, 146, 132, 0.22);
+        overflow: hidden;
+    }
+    .ss-acct-dropdown.open {
+        display: block;
+    }
+    .ss-acct-dd-head {
+        padding: 12px 14px 10px;
+        background-color: #FAF8F4 !important;
+        border-bottom: 1px solid #EAE3D8;
+    }
+    .ss-acct-dd-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #141312;
+        line-height: 1.25;
+    }
+    .ss-acct-dd-email {
+        font-size: 11.5px;
+        color: #5C564E;
+        margin-top: 2px;
+        word-break: break-all;
+    }
+    .ss-acct-dd-group {
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .ss-acct-dd-sep {
+        height: 1px;
+        background-color: #EAE3D8;
+        margin: 0 8px;
+    }
+    .ss-acct-dd-item {
+        width: 100%;
+        min-height: 36px;
+        padding: 7px 10px;
+        border: none !important;
+        border-radius: 8px !important;
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        color: #141312 !important;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: left;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-start;
+        transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .ss-acct-dd-item:hover {
+        background-color: #F7F3EC !important;
+        background: #F7F3EC !important;
+        color: #B5441C !important;
+    }
+    .ss-acct-dd-item.ss-guide-toggle-instance.active {
+        background-color: #141312 !important;
+        background: #141312 !important;
+        color: #FFFFFF !important;
+    }
+    .ss-acct-dd-item.ss-acct-dd-danger {
+        color: #B5441C !important;
+        font-weight: 700;
+    }
+    .ss-acct-dd-item.ss-acct-dd-danger:hover {
+        background-color: #B5441C !important;
+        background: #B5441C !important;
+        color: #FFFFFF !important;
+    }
+    html[data-theme="dark"] .ss-acct-menu-btn {
+        background-color: #1D1B1F !important;
+        background: #1D1B1F !important;
+        border-color: #2B282E !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-acct-menu-btn:hover,
+    html[data-theme="dark"] .ss-acct-menu-btn[aria-expanded="true"] {
+        background-color: #2B282E !important;
+        background: #2B282E !important;
+        border-color: #D96236 !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-acct-dropdown {
+        background-color: #141316 !important;
+        background: #141316 !important;
+        border-color: #2B282E !important;
+        color: #F7F3EC !important;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56);
+    }
+    html[data-theme="dark"] .ss-acct-dd-head {
+        background-color: #1D1B1F !important;
+        border-bottom-color: #2B282E;
+    }
+    html[data-theme="dark"] .ss-acct-dd-name {
+        color: #F7F3EC;
+    }
+    html[data-theme="dark"] .ss-acct-dd-email {
+        color: #A8A095;
+    }
+    html[data-theme="dark"] .ss-acct-dd-sep {
+        background-color: #2B282E;
+    }
+    html[data-theme="dark"] .ss-acct-dd-item {
+        background-color: #141316 !important;
+        background: #141316 !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-acct-dd-item:hover {
+        background-color: #1D1B1F !important;
+        background: #1D1B1F !important;
+        color: #E5784E !important;
+    }
+    html[data-theme="dark"] .ss-acct-dd-item.ss-acct-dd-danger {
+        color: #FB7185 !important;
+    }
+    html[data-theme="dark"] .ss-acct-dd-item.ss-acct-dd-danger:hover {
+        background-color: #B5441C !important;
+        background: #B5441C !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Global Flex/Table Containment Guards (Fixes right-side table clipping at 1440px) */
+    .ss-main,
+    .ss-main > *,
+    .ss-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .ss-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .ss-sheet {
+        max-height: 86vh;
+        overflow-y: auto;
+    }
+
+    /* Hide duplicate header RO/EN pill when consolidated inside #ss-acct-dropdown */
+    body.ss-has-acct-menu .ss-header-utils > .ss-flag-switch {
+        display: none;
+    }
+    .ss-acct-dd-lang-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 10px 4px;
+    }
+    .ss-acct-dd-lang-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: #5C564E;
+    }
+    .ss-acct-dd-lang-btns {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px;
+        border-radius: 8px;
+        background-color: #EFE9DF;
+        border: 1px solid #DDD5C9;
+    }
+    .ss-acct-dd-lang-btn {
+        border: 0;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        background-color: #EFE9DF !important;
+        color: #141312 !important;
+        transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .ss-acct-dd-lang-btn.active {
+        background-color: #B5441C !important;
+        color: #FFFFFF !important;
+    }
+    html[data-theme="dark"] .ss-acct-dd-lang-lbl {
+        color: #A8A095;
+    }
+    html[data-theme="dark"] .ss-acct-dd-lang-btns {
+        background-color: #1D1B1F;
+        border-color: #2B282E;
+    }
+    html[data-theme="dark"] .ss-acct-dd-lang-btn {
+        background-color: #1D1B1F !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-acct-dd-lang-btn.active {
+        background-color: #B5441C !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Compact ... Card Overflow Popover (Campaign & Deliverable Cards) */
+    .ss-card-more-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .ss-card-more-btn {
+        min-width: 34px;
+        min-height: 32px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        border: 1px solid #DDD5C9;
+        background-color: #FAF8F4 !important;
+        color: #141312 !important;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+    .ss-card-more-btn:hover,
+    .ss-card-more-btn[aria-expanded="true"] {
+        border-color: #B5441C;
+        color: #963513 !important;
+        background-color: #F2EFE8 !important;
+    }
+    .ss-card-more-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 224px;
+        max-width: calc(100vw - 32px);
+        padding: 6px;
+        border-radius: 12px;
+        background-color: #FFFFFF !important;
+        border: 1px solid #DDD5C9;
+        box-shadow: 0 18px 40px rgba(20, 19, 18, 0.16);
+        z-index: 38;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .ss-card-more-menu.ss-hidden {
+        display: none !important;
+    }
+    .ss-card-more-item {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background-color: #FFFFFF !important;
+        color: #141312 !important;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+    .ss-card-more-item:hover {
+        background-color: #F2EFE8 !important;
+        color: #963513 !important;
+    }
+    .ss-card-more-item.ss-card-more-warn {
+        color: #963513 !important;
+    }
+    html[data-theme="dark"] .ss-card-more-btn {
+        background-color: #1D1B1F !important;
+        border-color: #2B282E;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-card-more-btn:hover,
+    html[data-theme="dark"] .ss-card-more-btn[aria-expanded="true"] {
+        border-color: #D96236;
+        background-color: #2B282E !important;
+        color: #E5784E !important;
+    }
+    html[data-theme="dark"] .ss-card-more-menu {
+        background-color: #141316 !important;
+        border-color: #2B282E;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.56);
+    }
+    html[data-theme="dark"] .ss-card-more-item {
+        background-color: #141316 !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-card-more-item:hover {
+        background-color: #1D1B1F !important;
+        color: #E5784E !important;
+    }
+    html[data-theme="dark"] .ss-card-more-item.ss-card-more-warn {
+        color: #E5784E !important;
+    }
+
+    /* Admin Contextual Sub-Navigation Bar (Under 3-Tab Header) */
+    .ss-admin-subnav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background-color: #FAF8F4;
+        border: 1px solid #DDD5C9;
+        margin-bottom: 14px;
+    }
+    .ss-admin-subtab {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 7px 14px;
+        background-color: #FAF8F4 !important;
+        color: #5C564E !important;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .ss-admin-subtab:hover {
+        background-color: #EFE9DF !important;
+        color: #141312 !important;
+    }
+    .ss-admin-subtab.active {
+        background-color: #B5441C !important;
+        border-color: #B5441C;
+        color: #FFFFFF !important;
+    }
+    html[data-theme="dark"] .ss-admin-subnav {
+        background-color: #141316;
+        border-color: #2B282E;
+    }
+    html[data-theme="dark"] .ss-admin-subtab {
+        background-color: #141316 !important;
+        color: #A8A095 !important;
+    }
+    html[data-theme="dark"] .ss-admin-subtab:hover {
+        background-color: #1D1B1F !important;
+        color: #F7F3EC !important;
+    }
+    html[data-theme="dark"] .ss-admin-subtab.active {
+        background-color: #B5441C !important;
+        border-color: #B5441C;
+        color: #FFFFFF !important;
+    }
+
+    /* Auto-Shortlist Top-3 Rank Pill (Editorial Style 3B) */
+    .ss-badge-terracotta {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background-color: #F2EFE8 !important;
+        color: #963513 !important;
+        border: 1px solid #DFD8CC;
+        white-space: nowrap;
+    }
+    html[data-theme="dark"] .ss-badge-terracotta {
+        background-color: #241714 !important;
+        color: #E5784E !important;
+        border-color: #5E3427;
+    }
+
     @keyframes ssPulseOk {
         0% { box-shadow: 0 0 0 0 rgba(22, 101, 52, 0.55); }
         100% { box-shadow: 0 0 0 18px rgba(22, 101, 52, 0); }

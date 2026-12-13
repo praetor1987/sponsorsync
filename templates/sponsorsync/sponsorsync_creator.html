@@ -66,24 +66,34 @@
 
             /* Main Shell & Desktop Split-View (Cap. 1.4) */
             .ss-shell {
+                width: 100%;
                 max-width: 1120px;
                 margin: 18px auto 0;
                 padding: 0 16px;
                 display: flex;
                 flex-direction: column;
                 gap: 16px;
+                overflow-x: clip;
             }
             .ss-split {
                 display: grid;
-                grid-template-columns: 360px 1fr;
+                grid-template-columns: 360px minmax(0, 1fr);
                 gap: 20px;
                 align-items: start;
+                width: 100%;
+                max-width: 100%;
+            }
+            .ss-split > * {
+                min-width: 0;
+                max-width: 100%;
             }
             @media (max-width: 880px) {
-                .ss-split { grid-template-columns: 1fr; }
+                .ss-split { grid-template-columns: minmax(0, 1fr); }
             }
 
             .ss-card {
+                min-width: 0;
+                max-width: 100%;
                 background: var(--ss-card);
                 border: 1px solid var(--ss-border);
                 border-radius: 22px;
@@ -480,6 +490,49 @@
 
         @layer utilities {
             .ss-hidden { display: none !important; }
+            .ss-rival-bbox-layer {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 12;
+                overflow: hidden;
+            }
+            .ss-rival-bbox-rect {
+                position: absolute;
+                border: 2.5px solid #EF4444;
+                background: rgba(239, 68, 68, 0.16);
+                border-radius: 6px;
+                box-shadow: 0 0 0 2px rgba(11, 11, 14, 0.65), 0 0 18px rgba(239, 68, 68, 0.65);
+                animation: ssRivalPulse 1.3s ease-in-out infinite;
+                transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+            }
+            .ss-rival-bbox-tag {
+                position: absolute;
+                top: -24px;
+                left: -2px;
+                background: #DC2626;
+                color: #FFFFFF;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                padding: 2px 7px;
+                border-radius: 5px;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            }
+            @keyframes ssRivalPulse {
+                0%, 100% { box-shadow: 0 0 0 2px rgba(11,11,14,0.65), 0 0 14px rgba(239,68,68,0.55); }
+                50% { box-shadow: 0 0 0 3px rgba(239,68,68,0.4), 0 0 24px rgba(239,68,68,0.9); }
+            }
+            .ss-hook-sug-card {
+                background: var(--ss-card);
+                border: 1px solid var(--ss-divider);
+                border-radius: 10px;
+                padding: 12px 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
         }
     </style>
 </head>
@@ -664,6 +717,14 @@
                 </div>
             </div>
             {% endif %}
+
+            <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--ss-divider);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="ss-muted" style="font-size:12.5px;">Test rapid pe scenă (fără fișier local):</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" id="btn-s1-demo-v1" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12.5px;" onclick="loadStageDemoClip('v1')">Clip Demo V1 (Rival)</button>
+                    <button type="button" id="btn-s1-demo-v2" class="ss-btn ss-btn-secondary" style="min-height:36px;padding:5px 12px;font-size:12.5px;" onclick="loadStageDemoClip('v2')">Clip Demo V2 (Curat)</button>
+                </div>
+            </div>
         </section>
 
         <!-- ================================================================= -->
@@ -699,6 +760,11 @@
 
                     <div class="ss-player-frame">
                         <video id="creator-video-player" controls playsinline preload="metadata"></video>
+                        <div id="creator-rival-bbox-layer" class="ss-rival-bbox-layer ss-hidden" aria-hidden="true">
+                            <div id="creator-rival-bbox-rect" class="ss-rival-bbox-rect">
+                                <span id="creator-rival-bbox-tag" class="ss-rival-bbox-tag">RIVAL</span>
+                            </div>
+                        </div>
                         <div id="safezone-layer" class="ss-safezone-overlay ss-hidden">
                             <div class="ss-sz-top">INTERFAȚĂ SUPERIOARĂ</div>
                             <div class="ss-sz-right">BUTOANE SOCIAL</div>
@@ -719,10 +785,14 @@
                         <div class="ss-scrubber-chips" id="creator-scrub-chips"></div>
                     </div>
 
-                    <div id="replace-video-wrap" style="margin-top:12px;text-align:center;">
+                    <div id="replace-video-wrap" style="margin-top:12px;text-align:center;display:flex;flex-direction:column;gap:8px;">
                         <button type="button" class="ss-btn ss-btn-secondary" style="width:100%;" onclick="triggerCreatorFilePicker()">
                             <span data-i18n="btnReplaceClip">Înlocuiește clipul cu o versiune nouă</span>
                         </button>
+                        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" onclick="loadStageDemoClip('v1')">Clip Demo V1 (Rival)</button>
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" onclick="loadStageDemoClip('v2')">Clip Demo V2 (Curat)</button>
+                        </div>
                     </div>
                 </div>
 
@@ -753,6 +823,21 @@
                         </div>
                         <div id="check-results-list"></div>
                         <div id="creator-eu-ai-act-notice" data-i18n="euAiActNotice" style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-size:12px;color:var(--ss-muted);">Verificare asistată AI (Gemini / Motor Fallback Local) · Conținut analizat automat conform Regulamentului (UE) 2024/1689 (EU AI Act). Decizia finală aparține operatorului uman.</div>
+                    </section>
+
+                    <!-- 3-Second Hook Coach & Playbook Suggestions -->
+                    <section id="creator-hook-coach-card" class="ss-card-ivory ss-hidden" style="border-left:3px solid var(--ss-olive);">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                            <div>
+                                <h2 class="ss-h2" style="font-size:16px;">Analiză Hook (Primele 3 secunde)</h2>
+                                <span id="hook-coach-status-lbl" class="ss-muted" style="font-size:12px;">Evaluare retenție TikTok / Reels</span>
+                            </div>
+                            <span id="hook-coach-score-pill" class="ss-pill-olive">Hook 3s: --/100</span>
+                        </div>
+                        <p id="hook-coach-diagnosis" style="font-size:13.5px;font-weight:600;color:var(--ss-text);margin-bottom:8px;"></p>
+                        <ul id="hook-coach-weak-list" class="ss-hidden" style="padding-left:18px;margin-bottom:10px;font-size:12.5px;color:var(--ss-crimson);display:flex;flex-direction:column;gap:3px;"></ul>
+                        <div id="hook-coach-suggestions-hdr" style="font-size:12px;font-weight:700;color:var(--ss-muted);text-transform:uppercase;letter-spacing:0.04em;margin:8px 0 6px;">Hook-uri alternative recomandate (Playbook validat)</div>
+                        <div id="hook-coach-suggestions" style="display:flex;flex-direction:column;gap:8px;"></div>
                     </section>
                 </div>
             </div>
@@ -851,10 +936,10 @@
                 MP4 / MOV &middot; max 25 MB
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end;">
-                <button type="button" id="btn-primary-upload" class="ss-btn ss-btn-primary" style="min-width:190px;" onclick="triggerCreatorFilePicker()">
+                <button type="button" id="btn-primary-upload" class="ss-btn ss-btn-primary" style="min-width:170px;" onclick="triggerCreatorFilePicker()">
                     <span data-i18n="btnUploadDraft">Încarcă clipul draft</span>
                 </button>
-                <button type="button" id="btn-primary-submit" class="ss-btn ss-btn-olive ss-btn-locked" style="min-width:190px;" onclick="guardCreatorSubmitClick()">
+                <button type="button" id="btn-primary-submit" class="ss-btn ss-btn-olive ss-btn-locked" style="min-width:170px;" onclick="guardCreatorSubmitClick()">
                     <span data-i18n="btnSendToBrand">Trimite la Brand</span> &rarr;
                 </button>
             </div>
@@ -1360,12 +1445,183 @@
 
         function jumpToBrandSafetyTs() {
             const btn = document.getElementById('bs-block-jump-btn');
-            const sec = parseInt((btn && btn.dataset.ts) || '0', 10);
-            if (typeof seekCreatorPlayer === 'function') {
-                seekCreatorPlayer(sec);
+            const sec = parseInt((btn && btn.dataset.ts) || (DELIV && DELIV.rival_bbox && DELIV.rival_bbox.timestamp_sec) || '4', 10);
+            seekPlayerTo(sec, true);
+        }
+
+        function syncCreatorRivalBbox(forceShow) {
+            const layer = document.getElementById('creator-rival-bbox-layer');
+            const rectEl = document.getElementById('creator-rival-bbox-rect');
+            const tagEl = document.getElementById('creator-rival-bbox-tag');
+            const v = document.getElementById('creator-video-player');
+            if (!layer || !rectEl || !tagEl || !v) return;
+            const rb = (DELIV && DELIV.rival_bbox) ? DELIV.rival_bbox : null;
+            const failedBs = getFailedBrandSafetyCheck();
+            if (!failedBs || !rb || !Array.isArray(rb.box) || rb.box.length !== 4) {
+                layer.classList.add('ss-hidden');
+                return;
+            }
+            const targetTs = Number(rb.timestamp_sec || failedBs.timestamp_sec || 4);
+            const curT = Number(v.currentTime || 0);
+            const visibleNow = !!forceShow || Math.abs(curT - targetTs) <= 1.6;
+            if (!visibleNow) {
+                layer.classList.add('ss-hidden');
+                return;
+            }
+            const cw = v.clientWidth || 1;
+            const ch = v.clientHeight || 1;
+            const vw = v.videoWidth || 9;
+            const vh = v.videoHeight || 16;
+            const vidRatio = vw / Math.max(1, vh);
+            const boxRatio = cw / Math.max(1, ch);
+            let rw = cw, rh = ch, ox = 0, oy = 0;
+            if (vidRatio > boxRatio) {
+                rw = cw;
+                rh = cw / vidRatio;
+                oy = (ch - rh) / 2;
             } else {
-                const v = document.getElementById('creator-video-player');
-                if (v) { v.currentTime = Math.max(0, sec); v.play().catch(() => {}); }
+                rh = ch;
+                rw = ch * vidRatio;
+                ox = (cw - rw) / 2;
+            }
+            const ymin = rb.box[0] / 1000, xmin = rb.box[1] / 1000, ymax = rb.box[2] / 1000, xmax = rb.box[3] / 1000;
+            const leftPx = Math.max(4, (v.offsetLeft || 0) + ox + xmin * rw);
+            const topPx = Math.max(28, (v.offsetTop || 0) + oy + ymin * rh);
+            const wPx = Math.max(36, (xmax - xmin) * rw);
+            const hPx = Math.max(36, (ymax - ymin) * rh);
+            rectEl.style.left = leftPx.toFixed(1) + 'px';
+            rectEl.style.top = topPx.toFixed(1) + 'px';
+            rectEl.style.width = Math.min(cw - (leftPx - (v.offsetLeft || 0)) - 4, wPx).toFixed(1) + 'px';
+            rectEl.style.height = Math.min(ch - (topPx - (v.offsetTop || 0)) - 4, hPx).toFixed(1) + 'px';
+            if (xmin > 0.48) {
+                tagEl.style.left = 'auto';
+                tagEl.style.right = '0px';
+            } else {
+                tagEl.style.left = '0px';
+                tagEl.style.right = 'auto';
+            }
+            tagEl.textContent = `RIVAL: ${rb.rival_label || 'Concurent'} · ${formatSec(targetTs)}`;
+            layer.classList.remove('ss-hidden');
+        }
+
+        function renderCreatorHookCoach() {
+            const card = document.getElementById('creator-hook-coach-card');
+            if (!card) return;
+            const hk = (DELIV && DELIV.hook_analysis && typeof DELIV.hook_analysis === 'object') ? DELIV.hook_analysis : null;
+            if (!hk || typeof hk.score === 'undefined') {
+                card.classList.add('ss-hidden');
+                return;
+            }
+            card.classList.remove('ss-hidden');
+            const score = parseInt(hk.score || 0, 10);
+            const isWeak = score < 55;
+            const isMed = score >= 55 && score < 75;
+            card.style.borderLeftColor = isWeak ? '#B5441C' : (isMed ? '#92400E' : '#166534');
+            const pill = document.getElementById('hook-coach-score-pill');
+            if (pill) {
+                pill.textContent = `Hook 3s: ${score}/100`;
+                pill.className = isWeak ? 'ss-pill-crimson' : (isMed ? 'ss-pill-amber' : 'ss-pill-olive');
+            }
+            const stLbl = document.getElementById('hook-coach-status-lbl');
+            if (stLbl) stLbl.textContent = hk.status_label || (score >= 75 ? 'Hook puternic' : 'Poate fi îmbunătățit');
+            const diagEl = document.getElementById('hook-coach-diagnosis');
+            if (diagEl) diagEl.textContent = hk.diagnosis || '';
+
+            const weakUl = document.getElementById('hook-coach-weak-list');
+            const reasons = Array.isArray(hk.weak_reasons) ? hk.weak_reasons : [];
+            if (weakUl) {
+                if (reasons.length) {
+                    weakUl.innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+                    weakUl.classList.remove('ss-hidden');
+                } else {
+                    weakUl.classList.add('ss-hidden');
+                }
+            }
+
+            const hdr = document.getElementById('hook-coach-suggestions-hdr');
+            if (hdr) {
+                hdr.textContent = score < 75
+                    ? 'Atenție: Hook slab/mediu — încearcă un hook nou din Playbook (gata de filmat):'
+                    : 'Variante alternative de Hook din Playbook (pentru A/B testing):';
+            }
+            const sugs = Array.isArray(hk.suggested_hooks) ? hk.suggested_hooks : [];
+            const box = document.getElementById('hook-coach-suggestions');
+            if (box) {
+                box.innerHTML = sugs.map((s, idx) => `
+                    <div class="ss-hook-sug-card">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+                            <strong style="font-size:13px;color:var(--ss-text);">${idx + 1}. ${escapeHtml(s.pattern || 'Tipar Hook 3s')}</strong>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span class="ss-pill-olive" style="font-size:11px;padding:2px 8px;">${escapeHtml(s.estimated_lift || '+25% retenție')}</span>
+                                <button type="button" class="ss-btn ss-btn-secondary" style="min-height:28px;padding:3px 9px;font-size:11.5px;" onclick="copyHookSuggestion(${idx})">Copiază</button>
+                            </div>
+                        </div>
+                        <div style="font-size:12.5px;color:var(--ss-muted);"><strong>Vizual (0–3s):</strong> ${escapeHtml(s.visual_action || '')}</div>
+                        <div style="font-size:13px;color:var(--ss-terra);font-weight:600;"><strong>Replică:</strong> „${escapeHtml(s.spoken_line || '')}”</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function copyHookSuggestion(idx) {
+            const sugs = (DELIV && DELIV.hook_analysis && DELIV.hook_analysis.suggested_hooks) || [];
+            const s = sugs[idx];
+            if (!s) return;
+            const txt = `[${s.pattern}]\nVizual 0-3s: ${s.visual_action}\nReplică: "${s.spoken_line}"`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => showToast('Scenariul Hook a fost copiat!'));
+            } else {
+                showToast('Hook selectat: ' + s.spoken_line);
+            }
+        }
+
+        async function loadStageDemoClip(variant) {
+            if (DELIV.status === 'approved') {
+                showToast('Livrabilul este deja aprobat și înghețat.');
+                return;
+            }
+            const cChk = document.getElementById('creator-rights-antideepfake');
+            if (cChk && !cChk.checked) {
+                cChk.checked = true;
+            }
+            const progCard = document.getElementById('upload-progress-card');
+            const stageLbl = document.getElementById('upload-stage-lbl');
+            const pctLbl = document.getElementById('upload-pct-lbl');
+            const bar = document.getElementById('upload-progress-bar');
+            const metaLbl = document.getElementById('upload-meta-lbl');
+            if (progCard) progCard.classList.remove('ss-hidden');
+            if (stageLbl) stageLbl.textContent = variant === 'v1' ? 'Se analizează Clip Demo V1 (cu rival) cu Gemini AI Live...' : 'Se analizează Clip Demo V2 (curat) cu Gemini AI Live...';
+            if (pctLbl) pctLbl.textContent = '55%';
+            if (bar) bar.style.width = '55%';
+            if (metaLbl) metaLbl.textContent = 'Audit vizual 9:16 + detecție chenar rival + analiză Hook primele 3s...';
+            try {
+                const cap = (document.getElementById('creator-caption-input')?.value || '').trim();
+                const res = await fetch(`/api/sponsorsync/upload-demo-clip/${CREATOR_TOKEN}/${variant}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        accept_rights_antideepfake: true,
+                        caption_text: cap
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.message || 'Nu s-a putut încărca clipul demo.');
+                    return;
+                }
+                localObjectUrl = null;
+                DELIV = data.deliverable;
+                if (pctLbl) pctLbl.textContent = '100%';
+                if (bar) bar.style.width = '100%';
+                renderCreatorState();
+                showToast(variant === 'v1' ? 'V1 analizat: verifică chenarul pe rival și Hook Coach!' : 'V2 analizat: verifică scorul conform și trimite la Brand!');
+                if (variant === 'v1' && DELIV.rival_bbox && DELIV.rival_bbox.timestamp_sec) {
+                    setTimeout(() => seekPlayerTo(Number(DELIV.rival_bbox.timestamp_sec), true), 550);
+                }
+            } catch (e) {
+                showToast('Eroare de conexiune la încărcarea clipului demo.');
+            } finally {
+                if (progCard) setTimeout(() => progCard.classList.add('ss-hidden'), 450);
             }
         }
 
@@ -1470,6 +1726,8 @@
 
             const items = DELIV.check_results || [];
             renderCreatorCinemaScrubber(items.filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));
+            renderCreatorHookCoach();
+            syncCreatorRivalBbox(false);
             if (!items.length) {
                 box.innerHTML = `<p class="ss-muted">Încarcă un clip pentru verificarea automată a cerințelor.</p>`;
                 return;
@@ -1498,12 +1756,21 @@
             }).join('');
         }
 
-        function seekPlayerTo(sec) {
+        function seekPlayerTo(sec, pauseForInspection) {
             const v = document.getElementById('creator-video-player');
             if (!v) return;
             vibrateTap();
             v.currentTime = Math.max(0, sec);
-            v.play().catch(() => {});
+            const rb = DELIV && DELIV.rival_bbox;
+            const isRivalSec = !!(pauseForInspection || (rb && rb.detected && Math.abs(sec - Number(rb.timestamp_sec || -99)) <= 1));
+            if (isRivalSec) {
+                v.pause();
+                syncCreatorRivalBbox(true);
+                v.addEventListener('seeked', () => syncCreatorRivalBbox(true), { once: true });
+            } else {
+                v.play().catch(() => {});
+                syncCreatorRivalBbox(false);
+            }
             v.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
@@ -1554,8 +1821,11 @@
                     const c = v.currentTime || 0;
                     if (fill && d > 0) fill.style.width = Math.min(100, (c / d) * 100).toFixed(1) + '%';
                     if (lbl) lbl.textContent = `${formatSec(c)} / ${formatSec(d)}`;
+                    syncCreatorRivalBbox(false);
                 };
                 v.addEventListener('timeupdate', syncPlayhead);
+                v.addEventListener('seeked', () => syncCreatorRivalBbox(false));
+                window.addEventListener('resize', () => syncCreatorRivalBbox(false));
                 v.addEventListener('loadedmetadata', () => {
                     syncPlayhead();
                     renderCreatorCinemaScrubber((DELIV.check_results || []).filter(i => parseInt(i.timestamp_sec || 0, 10) > 0));

@@ -68,10 +68,12 @@
             .ss-tab-btn.active { background: var(--ss-terra); color: #FFFFFF; }
 
             .ss-main {
-                max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px;
+                width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px;
                 display: flex; flex-direction: column; gap: 22px;
             }
+            .ss-main > * { min-width: 0; max-width: 100%; width: 100%; }
             .ss-card {
+                min-width: 0; max-width: 100%; width: 100%;
                 background: var(--ss-card); border: 1px solid var(--ss-divider);
                 border-radius: var(--ss-radius); padding: 24px; box-shadow: var(--ss-shadow);
             }
@@ -243,8 +245,8 @@
             .ss-backdrop.open { display: flex; }
             .ss-sheet {
                 width: 100%; max-width: 520px; background: var(--ss-card);
-                border: 1px solid var(--ss-border); border-radius: 26px; padding: 24px;
-                max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(31, 26, 23, 0.25);
+                border: 1px solid var(--ss-border); border-radius: 26px; padding: 20px 22px 26px;
+                max-height: 85vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(31, 26, 23, 0.25);
             }
             .ss-sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--ss-border); margin: 0 auto 14px; }
             .ss-toast {
@@ -268,7 +270,7 @@
 </head>
 <body>
     <div class="ss-header-wrap ss-header-wrap-2row">
-        <header class="ss-header ss-header-2row ss-header-wide-nav">
+        <header class="ss-header ss-header-2row">
             <a href="/sponsorsync/admin" class="ss-brand">
                 <span class="ss-brand-mark" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -292,13 +294,9 @@
             </div>
 
             <nav class="ss-header-nav" aria-label="Navigație Admin">
-                <button type="button" id="adm-tab-agencies" class="ss-tab-btn active" onclick="switchAdminTab('agencies')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
-                <button type="button" id="adm-tab-config" class="ss-tab-btn" onclick="switchAdminTab('config')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
-                <button type="button" id="adm-tab-monitor" class="ss-tab-btn" onclick="switchAdminTab('monitor')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
-                <button type="button" id="adm-tab-reports" class="ss-tab-btn" onclick="switchAdminTab('reports')" data-adm-i18n="tabReports">Rapoarte</button>
-                <button type="button" id="adm-tab-notif" class="ss-tab-btn" onclick="switchAdminTab('notifications')" data-adm-i18n="tabNotif">Reguli Notificări</button>
-                <button type="button" id="adm-tab-audit" class="ss-tab-btn" onclick="switchAdminTab('audit')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
-                <a href="/sponsorsync/despre" class="ss-tab-btn" data-adm-i18n="navAbout">Despre</a>
+                <button type="button" id="adm-grp-accounts" class="ss-tab-btn active" onclick="switchAdminGroup('accounts')" data-adm-i18n="grpAccounts">Conturi &amp; Campanii</button>
+                <button type="button" id="adm-grp-analytics" class="ss-tab-btn" onclick="switchAdminGroup('analytics')" data-adm-i18n="grpAnalytics">Rapoarte &amp; Audit</button>
+                <button type="button" id="adm-grp-system" class="ss-tab-btn" onclick="switchAdminGroup('system')" data-adm-i18n="grpSystem">Sistem &amp; Notificări</button>
             </nav>
 
             <div class="ss-mobile-right">
@@ -326,6 +324,16 @@
             </div>
             <div class="ss-kpi-grid" id="adm-kpi-grid"></div>
         </section>
+
+        <!-- Contextual Sub-Navigation Bar (Paired Under the 3 Header Groups) -->
+        <div class="ss-admin-subnav" role="tablist" aria-label="Sub-secțiuni Admin">
+            <button type="button" id="adm-tab-agencies" role="tab" data-parent-group="accounts" class="ss-admin-subtab active" onclick="switchAdminTab('agencies')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
+            <button type="button" id="adm-tab-monitor" role="tab" data-parent-group="accounts" class="ss-admin-subtab" onclick="switchAdminTab('monitor')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
+            <button type="button" id="adm-tab-reports" role="tab" data-parent-group="analytics" class="ss-admin-subtab ss-hidden" onclick="switchAdminTab('reports')" data-adm-i18n="tabReports">Rapoarte</button>
+            <button type="button" id="adm-tab-audit" role="tab" data-parent-group="analytics" class="ss-admin-subtab ss-hidden" onclick="switchAdminTab('audit')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
+            <button type="button" id="adm-tab-config" role="tab" data-parent-group="system" class="ss-admin-subtab ss-hidden" onclick="switchAdminTab('config')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
+            <button type="button" id="adm-tab-notif" role="tab" data-parent-group="system" class="ss-admin-subtab ss-hidden" onclick="switchAdminTab('notifications')" data-adm-i18n="tabNotif">Reguli Notificări</button>
+        </div>
 
         <!-- TAB 1: AGENCIES & USER ACCOUNTS -->
         <div id="view-adm-agencies" style="display:flex;flex-direction:column;gap:20px;">
@@ -960,16 +968,20 @@
     <div id="mobile-nav-sheet" class="ss-backdrop" onclick="if(event.target===this)closeSheet('mobile-nav-sheet')">
         <div class="ss-sheet">
             <div class="ss-sheet-handle"></div>
-            <h3 class="ss-serif" style="font-size:20px;margin-bottom:14px;">Meniu Consolă Admin</h3>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-                <button type="button" class="ss-btn ss-btn-primary" onclick="switchAdminTab('agencies');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('config');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('monitor');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('reports');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabReports">Rapoarte</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('notifications');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabNotif">Reguli Notificări</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchAdminTab('audit');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
-                <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary" data-adm-i18n="navAbout">Despre</a>
-                <a href="/sponsorsync/legal" class="ss-btn ss-btn-secondary" data-ss-hdr-i18n="navLegal">Termeni &amp; GDPR</a>
+            <h3 class="ss-serif" style="font-size:19px;margin-bottom:12px;">Meniu Consolă Admin</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" class="ss-btn ss-btn-primary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('agencies');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAgencies">Agenții &amp; Conturi</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('config');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabConfig">Câmpuri &amp; Pagini</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('monitor');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabMonitor">Campanii &amp; Creatori</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('reports');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabReports">Rapoarte</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('notifications');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabNotif">Reguli Notificări</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" onclick="switchAdminTab('audit');closeSheet('mobile-nav-sheet')" data-adm-i18n="tabAudit">Audit &amp; Mentenanță</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" data-adm-i18n="navAbout">Despre</a>
+                    <a href="/sponsorsync/legal" class="ss-btn ss-btn-secondary ss-btn-compact" style="min-height:40px;" data-ss-hdr-i18n="navLegal">Termeni &amp; GDPR</a>
+                </div>
                 <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
                 <div class="ss-mob-lang-row">
                     <button type="button" class="ss-flag-btn" data-flag="ro" onclick="setAdminLang('ro');closeSheet('mobile-nav-sheet')"><span class="ss-sr-only">RO</span></button>
@@ -1071,6 +1083,9 @@
         const ADMIN_I18N = {
             ro: {
                 adminBadge: "Consolă Admin",
+                grpAccounts: "Conturi & Campanii",
+                grpAnalytics: "Rapoarte & Audit",
+                grpSystem: "Sistem & Notificări",
                 tabAgencies: "Agenții & Conturi",
                 tabConfig: "Câmpuri & Pagini",
                 tabMonitor: "Campanii & Creatori",
@@ -1084,6 +1099,9 @@
             },
             en: {
                 adminBadge: "Admin Console",
+                grpAccounts: "Accounts & Campaigns",
+                grpAnalytics: "Reports & Audit",
+                grpSystem: "System & Alerts",
                 tabAgencies: "Agencies & Accounts",
                 tabConfig: "Fields & Pages",
                 tabMonitor: "Campaigns & Creators",
@@ -1115,6 +1133,19 @@
             if (window.SponsorSyncUI) window.SponsorSyncUI.refresh();
         }
 
+        const ADMIN_TAB_GROUPS = {
+            accounts: ['agencies', 'monitor'],
+            analytics: ['reports', 'audit'],
+            system: ['config', 'notifications']
+        };
+        let activeAdminTab = 'agencies';
+
+        function switchAdminGroup(grp) {
+            const list = ADMIN_TAB_GROUPS[grp] || ADMIN_TAB_GROUPS.accounts;
+            const target = list.indexOf(activeAdminTab) !== -1 ? activeAdminTab : list[0];
+            switchAdminTab(target);
+        }
+
         function switchAdminTab(tab) {
             const views = {
                 agencies: 'view-adm-agencies',
@@ -1132,8 +1163,30 @@
                 notifications: 'adm-tab-notif',
                 audit: 'adm-tab-audit'
             };
+            if (!views[tab]) tab = 'agencies';
+            activeAdminTab = tab;
+            const grpBtns = {
+                accounts: 'adm-grp-accounts',
+                analytics: 'adm-grp-analytics',
+                system: 'adm-grp-system'
+            };
+            let activeGrp = 'accounts';
+            Object.keys(ADMIN_TAB_GROUPS).forEach(g => {
+                if (ADMIN_TAB_GROUPS[g].indexOf(tab) !== -1) activeGrp = g;
+            });
+            Object.keys(grpBtns).forEach(g => {
+                const gb = document.getElementById(grpBtns[g]);
+                if (gb) gb.classList.toggle('active', g === activeGrp);
+            });
             Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('ss-hidden', k !== tab));
-            Object.keys(tabs).forEach(k => document.getElementById(tabs[k]).classList.toggle('active', k === tab));
+            Object.keys(tabs).forEach(k => {
+                const tb = document.getElementById(tabs[k]);
+                if (!tb) return;
+                tb.classList.toggle('active', k === tab);
+                const pGrp = tb.getAttribute('data-parent-group') || 'accounts';
+                tb.classList.toggle('ss-hidden', pGrp !== activeGrp);
+            });
+            try { history.replaceState(null, '', '#' + tab); } catch (e) {}
             if (tab === 'config') renderAllConfigBuilders();
             if (tab === 'monitor') { renderMonitorCampaignsTable(); renderCreatorGroupingAccordion(); }
             if (tab === 'reports') renderReportTable();
@@ -2144,6 +2197,12 @@
             renderNotifSettingsTable();
             renderReportTable();
             setAdminLang(localStorage.getItem('ss_lang') || 'ro');
+            const initialHash = (window.location.hash || '').replace('#', '').trim();
+            if (['agencies', 'monitor', 'reports', 'audit', 'config', 'notifications'].indexOf(initialHash) !== -1) {
+                switchAdminTab(initialHash);
+            } else {
+                switchAdminTab('agencies');
+            }
         })();
     </script>
     <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>

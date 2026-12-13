@@ -63,24 +63,34 @@
             /* Unified 2-row header rules live in sponsorsync_core.css */
 
             .ss-shell {
+                width: 100%;
                 max-width: 1180px;
                 margin: 18px auto 0;
                 padding: 0 16px;
                 display: flex;
                 flex-direction: column;
                 gap: 16px;
+                overflow-x: clip;
             }
             .ss-split {
                 display: grid;
-                grid-template-columns: 370px 1fr;
+                grid-template-columns: 370px minmax(0, 1fr);
                 gap: 20px;
                 align-items: start;
+                width: 100%;
+                max-width: 100%;
+            }
+            .ss-split > * {
+                min-width: 0;
+                max-width: 100%;
             }
             @media (max-width: 900px) {
-                .ss-split { grid-template-columns: 1fr; }
+                .ss-split { grid-template-columns: minmax(0, 1fr); }
             }
 
             .ss-card {
+                min-width: 0;
+                max-width: 100%;
                 background: var(--ss-card);
                 border: 1px solid var(--ss-border);
                 border-radius: 22px;
@@ -271,6 +281,40 @@
 
         @layer utilities {
             .ss-hidden { display: none !important; }
+            .ss-rival-bbox-layer {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 12;
+                overflow: hidden;
+            }
+            .ss-rival-bbox-rect {
+                position: absolute;
+                border: 2.5px solid #EF4444;
+                background: rgba(239, 68, 68, 0.16);
+                border-radius: 6px;
+                box-shadow: 0 0 0 2px rgba(11, 11, 14, 0.65), 0 0 18px rgba(239, 68, 68, 0.65);
+                animation: ssRivalPulse 1.3s ease-in-out infinite;
+                transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+            }
+            .ss-rival-bbox-tag {
+                position: absolute;
+                top: -24px;
+                left: -2px;
+                background: #DC2626;
+                color: #FFFFFF;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                padding: 2px 7px;
+                border-radius: 5px;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            }
+            @keyframes ssRivalPulse {
+                0%, 100% { box-shadow: 0 0 0 2px rgba(11, 11, 14, 0.65), 0 0 14px rgba(239, 68, 68, 0.55); }
+                50% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.4), 0 0 24px rgba(239, 68, 68, 0.9); }
+            }
         }
     </style>
 </head>
@@ -299,10 +343,12 @@
             </div>
 
             <nav class="ss-header-nav" aria-label="Opțiuni brand">
+                {% if current_user and current_user.role == 'brand' %}
+                <a href="/sponsorsync/brand/briefs" class="ss-tab-btn">Adaugă Brief</a>
+                {% endif %}
                 {% if view_mode == 'single' and deliverable and deliverable.brand_token %}
                 <a href="/sponsorsync/b/{{ deliverable.brand_token }}" class="ss-tab-btn" data-i18n="allCreatorsLink">Toți creatorii campaniei</a>
                 {% endif %}
-                <a href="/sponsorsync/despre" class="ss-tab-btn" data-i18n="aboutLink">Despre Studio</a>
             </nav>
 
             <div class="ss-mobile-right">
@@ -492,6 +538,11 @@
 
                 <div class="ss-player-frame" id="brand-player-wrap">
                     <video id="brand-video-player" controls playsinline preload="metadata"></video>
+                    <div id="brand-rival-bbox-layer" class="ss-rival-bbox-layer ss-hidden" aria-hidden="true">
+                        <div id="brand-rival-bbox-rect" class="ss-rival-bbox-rect">
+                            <span id="brand-rival-bbox-tag" class="ss-rival-bbox-tag">RIVAL</span>
+                        </div>
+                    </div>
                     <div id="brand-sz-layer" class="ss-safezone-overlay ss-hidden">
                         <div class="ss-sz-top">INTERFAȚĂ SUPERIOARĂ</div>
                         <div class="ss-sz-right">BUTOANE SOCIAL</div>
@@ -543,7 +594,11 @@
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
                         <div>
                             <h2 class="ss-h2" data-i18n="chkTitle">Raport conformitate brief</h2>
-                            <span id="brand-score-pill" class="ss-pill-olive" style="margin-top:4px;">0/0</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;">
+                                <span id="brand-score-pill" class="ss-pill-olive">0/0</span>
+                                <span id="brand-ai-engine-pill" class="ss-pill-olive ss-hidden">Gemini AI Live</span>
+                                <span id="brand-hook-score-pill" class="ss-pill-olive ss-hidden">Hook 3s: --/100</span>
+                            </div>
                         </div>
                         <button type="button" id="btn-filter-attention" class="ss-btn ss-btn-secondary" style="min-height:40px;padding:6px 14px;font-size:13px;" onclick="toggleAttentionFilter()">
                             <span data-i18n="btnAttentionOnly">Doar puncte de atenție</span>
@@ -695,6 +750,9 @@
             <h3 class="ss-h2" style="margin-bottom:12px;">SponsorSync</h3>
             <div style="display:flex;flex-direction:column;gap:10px;">
                 <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                {% if current_user and current_user.role == 'brand' %}
+                <a href="/sponsorsync/brand/briefs" class="ss-btn ss-btn-primary">Adaugă Brief Nou</a>
+                {% endif %}
                 {% if view_mode == 'single' and deliverable and deliverable.brand_token %}
                 <a href="/sponsorsync/b/{{ deliverable.brand_token }}" class="ss-btn ss-btn-secondary">Toți creatorii campaniei</a>
                 {% endif %}
@@ -919,8 +977,11 @@
                     const c = v.currentTime || 0;
                     if (fill && d > 0) fill.style.width = Math.min(100, (c / d) * 100).toFixed(1) + '%';
                     if (lbl) lbl.textContent = `${formatSec(c)} / ${formatSec(d)}`;
+                    syncBrandRivalBbox(false);
                 };
                 v.addEventListener('timeupdate', syncPlayhead);
+                v.addEventListener('seeked', () => syncBrandRivalBbox(false));
+                window.addEventListener('resize', () => syncBrandRivalBbox(false));
                 v.addEventListener('loadedmetadata', () => {
                     syncPlayhead();
                     renderBrandCinemaScrubber(getTimelineMarkerItems());
@@ -970,13 +1031,14 @@
             const hasV2 = ver >= 2 && prevScore !== null && !isNaN(prevScore);
             const prevPct = hasV2 ? Math.round((prevScore / total) * 100) : curPct;
             const deltaPts = curPct - prevPct;
-            const badgeTxt = hasV2
+            const hasRealGain = hasV2 && deltaPts > 0;
+            const badgeTxt = hasRealGain
                 ? (isEn ? 'Compliance Delta V1 → V2 & Impact' : 'Delta Conformitate V1 → V2 & Impact')
                 : (isEn ? 'Pre-Publish AI Audit Summary' : 'Sumar Audit AI Pre-Publicare');
-            const titleTxt = hasV2
+            const titleTxt = hasRealGain
                 ? (isEn ? `Pre-publish AI caught gaps in V1 → upgraded to V${ver}` : `Auditul pre-publicare a corectat V1 → îmbunătățit în V${ver}`)
                 : (isEn ? `Version V${ver}: Verified ${curScore}/${total} brief requirements (${curPct}%)` : `Versiunea V${ver}: ${curScore}/${total} cerințe din brief verificate (${curPct}%)`);
-            const beforeLbl = hasV2 ? `V1 (${prevScore}/${total})` : '';
+            const beforeLbl = hasRealGain ? `V1 (${prevScore}/${total})` : '';
             const afterLbl = `V${ver} (${curScore}/${total})`;
             const arcLen = 138;
             const dashOff = Math.round(arcLen - (arcLen * Math.max(0, Math.min(100, curPct))) / 100);
@@ -994,10 +1056,10 @@
                             <h2 class="ss-h2" style="margin-top:6px;">${titleTxt}</h2>
                         </div>
                     </div>
-                    <span class="ss-pill-olive" style="font-weight:800;">${hasV2 ? `+${Math.max(0, deltaPts)}% ${isEn ? 'compliance gain' : 'câștig conformitate'}` : `${curPct}% ${isEn ? 'verified' : 'verificat'}`}</span>
+                    <span class="ss-pill-olive" style="font-weight:800;">${hasRealGain ? `+${deltaPts}% ${isEn ? 'compliance gain' : 'câștig conformitate'}` : `${curPct}% ${isEn ? 'verified' : 'verificat'}`}</span>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;max-width:100%;">
-                    ${hasV2 ? `<div class="ss-card-ivory" style="padding:12px 14px;">
+                    ${hasRealGain ? `<div class="ss-card-ivory" style="padding:12px 14px;">
                         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ss-err, #FB7185);margin-bottom:6px;">
                             <span>${isEn ? 'BEFORE' : 'ÎNAINTE'}: ${beforeLbl}</span>
                             <span>${prevPct}%</span>
@@ -1008,7 +1070,7 @@
                     </div>` : ''}
                     <div class="ss-card-ivory" style="padding:12px 14px;">
                         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ss-olive);margin-bottom:6px;">
-                            <span>${hasV2 ? (isEn ? 'AFTER' : 'DUPĂ') : (isEn ? 'CURRENT CUT' : 'VERSIUNEA CURENTĂ')}: ${afterLbl}</span>
+                            <span>${hasRealGain ? (isEn ? 'AFTER' : 'DUPĂ') : (isEn ? 'CURRENT CUT' : 'VERSIUNEA CURENTĂ')}: ${afterLbl}</span>
                             <span>${curPct}%</span>
                         </div>
                         <div style="height:8px;border-radius:999px;background:var(--ss-divider);overflow:hidden;">
@@ -1024,12 +1086,63 @@
             `;
         }
 
+        function syncBrandRivalBbox(forceShow) {
+            const layer = document.getElementById('brand-rival-bbox-layer');
+            const rectEl = document.getElementById('brand-rival-bbox-rect');
+            const tagEl = document.getElementById('brand-rival-bbox-tag');
+            const v = document.getElementById('brand-video-player');
+            if (!layer || !rectEl || !tagEl || !v) return;
+            const rb = (DELIV && DELIV.rival_bbox) ? DELIV.rival_bbox : null;
+            const list = (DELIV && Array.isArray(DELIV.check_results)) ? DELIV.check_results : [];
+            const failedBs = list.find(it => it && ['safety','brand_safety'].includes(String(it.category||'').toLowerCase()) && !it.passed);
+            if (!failedBs || !rb || !Array.isArray(rb.box) || rb.box.length !== 4) {
+                layer.classList.add('ss-hidden');
+                return;
+            }
+            const targetTs = Number(rb.timestamp_sec || failedBs.timestamp_sec || 4);
+            const curT = Number(v.currentTime || 0);
+            if (!forceShow && Math.abs(curT - targetTs) > 1.6) {
+                layer.classList.add('ss-hidden');
+                return;
+            }
+            const cw = v.clientWidth || 1, ch = v.clientHeight || 1;
+            const vw = v.videoWidth || 9, vh = v.videoHeight || 16;
+            const vidRatio = vw / Math.max(1, vh), boxRatio = cw / Math.max(1, ch);
+            let rw = cw, rh = ch, ox = 0, oy = 0;
+            if (vidRatio > boxRatio) { rw = cw; rh = cw / vidRatio; oy = (ch - rh) / 2; }
+            else { rh = ch; rw = ch * vidRatio; ox = (cw - rw) / 2; }
+            const [ymin, xmin, ymax, xmax] = rb.box.map(n => n / 1000);
+            const leftPx = Math.max(4, (v.offsetLeft || 0) + ox + xmin * rw);
+            const topPx = Math.max(28, (v.offsetTop || 0) + oy + ymin * rh);
+            rectEl.style.left = leftPx.toFixed(1) + 'px';
+            rectEl.style.top = topPx.toFixed(1) + 'px';
+            rectEl.style.width = Math.min(cw - (leftPx - (v.offsetLeft || 0)) - 4, Math.max(36, (xmax - xmin) * rw)).toFixed(1) + 'px';
+            rectEl.style.height = Math.min(ch - (topPx - (v.offsetTop || 0)) - 4, Math.max(36, (ymax - ymin) * rh)).toFixed(1) + 'px';
+            if (xmin > 0.48) {
+                tagEl.style.left = 'auto';
+                tagEl.style.right = '0px';
+            } else {
+                tagEl.style.left = '0px';
+                tagEl.style.right = 'auto';
+            }
+            tagEl.textContent = `RIVAL: ${rb.rival_label || 'Concurent'} · ${formatSec(targetTs)}`;
+            layer.classList.remove('ss-hidden');
+        }
+
         function seekBrandPlayer(sec) {
             const v = document.getElementById('brand-video-player');
             if (!v) return;
             vibrateTap();
             v.currentTime = Math.max(0, sec);
-            v.play().catch(() => {});
+            const rb = DELIV && DELIV.rival_bbox;
+            if (rb && rb.detected && Math.abs(sec - Number(rb.timestamp_sec || -99)) <= 1) {
+                v.pause();
+                syncBrandRivalBbox(true);
+                v.addEventListener('seeked', () => syncBrandRivalBbox(true), { once: true });
+            } else {
+                v.play().catch(() => {});
+                syncBrandRivalBbox(false);
+            }
             v.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
@@ -1104,10 +1217,35 @@
                 noteBox.classList.add('ss-hidden');
             }
 
-            // Score & Priority Attention Sorting (#053)
+            // Score & Priority Attention Sorting (#053) + AI Engine & Hook 3s Badges
             const scorePill = document.getElementById('brand-score-pill');
             scorePill.textContent = `${DELIV.check_score}/${DELIV.check_total} cerințe îndeplinite`;
             scorePill.className = (DELIV.check_score === DELIV.check_total && DELIV.check_total > 0) ? 'ss-pill-olive' : 'ss-pill-amber';
+            const engPill = document.getElementById('brand-ai-engine-pill');
+            if (engPill) {
+                const src = String(DELIV.analysis_source || '').trim();
+                if (src === 'gemini_multimodal') {
+                    engPill.textContent = '● Gemini AI Live';
+                    engPill.className = 'ss-pill-olive';
+                } else if (src === 'offline_fallback_local' || src === 'offline_resilient' || src === 'manual_review_required') {
+                    engPill.textContent = 'Fallback Local';
+                    engPill.className = 'ss-pill-amber';
+                } else {
+                    engPill.className = 'ss-pill-olive ss-hidden';
+                }
+            }
+            const hkPill = document.getElementById('brand-hook-score-pill');
+            if (hkPill) {
+                const hk = DELIV.hook_analysis;
+                if (hk && typeof hk.score !== 'undefined') {
+                    const hs = parseInt(hk.score || 0, 10);
+                    hkPill.textContent = `Hook 3s: ${hs}/100`;
+                    hkPill.className = hs >= 75 ? 'ss-pill-olive' : (hs >= 55 ? 'ss-pill-amber' : 'ss-pill-crimson');
+                } else {
+                    hkPill.className = 'ss-pill-olive ss-hidden';
+                }
+            }
+            syncBrandRivalBbox(false);
 
             let items = [...(DELIV.check_results || [])];
             // Sort attention items (failed or manual review) to the top (#053)

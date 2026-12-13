@@ -575,6 +575,87 @@
         @layer utilities {
             .ss-hidden { display: none !important; }
             .ss-cell-error { background: var(--ss-crimson-soft) !important; color: var(--ss-crimson) !important; }
+            .ss-locked-from-brand input:not([type="checkbox"]),
+            .ss-locked-from-brand select,
+            .ss-locked-from-brand textarea {
+                background: var(--ss-ivory) !important;
+                pointer-events: none;
+                opacity: 0.92;
+            }
+            .ss-locked-from-brand .ss-chip button,
+            .ss-locked-from-brand #studio-tpl-grid,
+            .ss-locked-from-brand #studio-brief-upload-lbl,
+            .ss-locked-from-brand #btn-parse-text,
+            .ss-locked-from-brand .ss-tag-box input {
+                display: none !important;
+            }
+            .ss-adv-details {
+                margin-top: 10px;
+                border: 1px solid var(--ss-divider);
+                border-radius: 10px;
+                background: var(--ss-ivory);
+                padding: 8px 12px;
+            }
+            .ss-adv-details > summary {
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--ss-muted);
+                list-style: none;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .ss-adv-details > summary::-webkit-details-marker { display: none; }
+            .ss-inbox-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 20px;
+                height: 20px;
+                padding: 0 6px;
+                border-radius: 999px;
+                background: #B5441C;
+                color: #FFFFFF;
+                font-size: 11px;
+                font-weight: 800;
+                margin-left: 5px;
+            }
+            .ss-tab-btn.active .ss-inbox-badge {
+                background: #FFFFFF;
+                color: #B5441C;
+            }
+            .ss-demo-dd-wrap { position: relative; display: inline-block; }
+            .ss-demo-dd-menu {
+                position: absolute;
+                right: 0;
+                top: calc(100% + 6px);
+                min-width: 230px;
+                background: var(--ss-card);
+                border: 1px solid var(--ss-border);
+                border-radius: 12px;
+                box-shadow: 0 14px 32px rgba(20, 19, 18, 0.16);
+                padding: 8px;
+                z-index: 65;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .ss-demo-dd-item {
+                width: 100%;
+                text-align: left;
+                padding: 8px 10px;
+                border-radius: 8px;
+                border: none;
+                background: transparent;
+                color: var(--ss-text);
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: none;
+                display: block;
+            }
+            .ss-demo-dd-item:hover { background: var(--ss-sand); }
         }
     </style>
 </head>
@@ -597,6 +678,22 @@
             </a>
 
             <div class="ss-header-utils">
+                <div class="ss-demo-dd-wrap">
+                    <button type="button" id="btn-demo-tools-dd" class="ss-btn ss-btn-ghost ss-btn-compact" aria-expanded="false" aria-controls="studio-demo-dd-menu" onclick="toggleStudioDemoMenu(event)" style="min-height:32px;padding:4px 10px;font-size:12px;">
+                        Instrumente Demo &#9662;
+                    </button>
+                    <div id="studio-demo-dd-menu" class="ss-demo-dd-menu ss-hidden">
+                        <button type="button" id="btn-jury-demo-mode" data-testid="jury-demo-toggle" class="ss-demo-dd-item" onclick="toggleStudioDemoMenu();toggleJuryDemoMode()">
+                            <span data-i18n="btnJuryDemo">Mod Demo Juriu (4 min)</span>
+                        </button>
+                        <a href="/api/sponsorsync/jury-onepager.pdf" target="_blank" rel="noopener" class="ss-demo-dd-item" data-testid="jury-onepager-btn" onclick="toggleStudioDemoMenu()">
+                            <span data-i18n="btnOnePagerPdf">Executive Jury One-Pager PDF</span>
+                        </a>
+                        <a href="/sponsorsync/request" target="_blank" rel="noopener" class="ss-demo-dd-item" onclick="toggleStudioDemoMenu()">
+                            Link Public Brief Brand (fără cont)
+                        </a>
+                    </div>
+                </div>
                 <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
                 <div class="ss-flag-switch" role="group" aria-label="Limba interfata">
                     <button type="button" id="btn-lang-ro" class="ss-flag-btn active" data-flag="ro" onclick="setStudioLang('ro')"><span class="ss-sr-only">RO</span></button>
@@ -605,13 +702,15 @@
             </div>
 
             <nav class="ss-header-nav" aria-label="Meniu principal">
-                <button type="button" id="nav-builder" class="ss-tab-btn active" onclick="switchStudioView('builder')" data-i18n="navBuilder">
-                    Campanie Nouă (30s)
+                <button type="button" id="nav-inbox" class="ss-tab-btn" onclick="switchStudioView('inbox')">
+                    Cereri Branduri <span id="inbox-pending-badge" class="ss-inbox-badge ss-hidden">0</span>
                 </button>
                 <button type="button" id="nav-campaigns" class="ss-tab-btn" onclick="switchStudioView('campaigns')" data-i18n="navCampaigns">
-                    Campanii &amp; Coduri QR
+                    Campanii Active
                 </button>
-                <a href="/sponsorsync/despre" class="ss-tab-btn" style="text-decoration:none;" data-i18n="navAbout">Despre</a>
+                <button type="button" id="nav-builder" class="ss-tab-btn active" onclick="switchStudioView('builder')" data-i18n="navBuilder">
+                    + Brief Direct
+                </button>
             </nav>
 
             <!-- Mobile Hamburger Menu Button (Rule 7.1, 7.2, 8.1) -->
@@ -635,45 +734,62 @@
     </div>
 
     <main class="ss-main">
+        <!-- Valul 2 (010): Live Jury Demo Mode (4-Min Guided Stage Bar, accessible from any Studio tab) -->
+        <section id="ss-jury-demo-bar" class="ss-card ss-hidden" style="border:2px solid var(--ss-terra);max-width:100%;box-sizing:border-box;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                <div>
+                    <span class="ss-badge-amber" data-i18n="juryDemoBadge">Prezentare Live Juriu · 4 Minute</span>
+                    <h2 class="ss-section-title" style="margin-top:6px;" data-i18n="juryDemoTitle">Traseu Ghidat Demo (1-Click per Etapă)</h2>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <div style="padding:6px 14px;border-radius:999px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-weight:800;font-size:15px;color:var(--ss-text);font-variant-numeric:tabular-nums;" id="ss-demo-timer">04:00</div>
+                    <button type="button" id="btn-demo-timer-toggle" class="ss-btn ss-btn-primary ss-btn-compact" onclick="toggleDemoTimer()">Start 4:00</button>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="resetDemoTimer()">Reset</button>
+                    <button type="button" id="btn-demo-offline-toggle" data-testid="demo-offline-toggle" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleDemoOfflineMode()">Simulează Offline (Art. 12.2)</button>
+                    <span id="ss-demo-offline-badge" class="ss-hidden ss-badge-olive">Motor Fallback Local Activ</span>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleJuryDemoMode(false)" aria-label="Închide">&times;</button>
+                </div>
+            </div>
+            <div id="ss-jury-demo-stages" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;max-width:100%;"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 0: INCOMING BRAND REQUESTS INBOX & AUTO-SHORTLIST            -->
+        <!-- ================================================================= -->
+        <div id="view-inbox" class="ss-hidden" style="display:flex;flex-direction:column;gap:16px;">
+            <section class="ss-card" style="padding:20px 22px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                    <div>
+                        <span class="ss-badge-olive">Inbox Branduri &middot; Procesate Automat AI</span>
+                        <h1 class="ss-section-title" style="margin-top:6px;">Cereri primite de la Branduri</h1>
+                        <p class="ss-muted">Fiecare brief este deja structurat (buget, reguli vizuale/audio, rivali interziși) cu <strong>Auto-Shortlist de creatori fără conflicte</strong>. Apasă <em>Preia &amp; Alocă Creator</em> pentru a lansa campania în 2 click-uri.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="refreshBrandBriefsInbox(true)">Sincronizează Cereri</button>
+                        <button type="button" class="ss-btn ss-btn-primary ss-btn-compact" onclick="switchStudioView('builder')">+ Brief Direct</button>
+                    </div>
+                </div>
+            </section>
+            <div id="studio-inbox-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
         <!-- ================================================================= -->
         <!-- VIEW 1: CAMPAIGN BRIEF IN 30S & CREATOR ALLOCATION (CAP. 4 & 5)   -->
         <!-- ================================================================= -->
         <div id="view-builder" style="display:flex;flex-direction:column;gap:14px;">
 
-            <!-- Valul 2 (010, 011, 015): Compact Executive Utility Ribbon -->
-            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;padding:6px 12px;gap:8px;">
-                <button type="button" id="ss-system-status-pill" onclick="refreshSystemStatusPill(true)" data-testid="system-status-pill" style="display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;border:1px solid var(--ss-divider);background:var(--ss-ivory);color:var(--ss-text);font-size:12px;font-weight:700;cursor:pointer;max-width:100%;">
-                    <span id="ss-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ss-olive);display:inline-block;flex-shrink:0;box-shadow:0 0 0 3px rgba(16,185,129,0.22);"></span>
-                    <span id="ss-status-text">Studio Live Ready</span>
-                </button>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;">
-                    <button type="button" id="btn-jury-demo-mode" data-testid="jury-demo-toggle" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="toggleJuryDemoMode()">
-                        <span data-i18n="btnJuryDemo">Mod Demo Juriu (4 min)</span>
+            <!-- Ultra-compact Status & Brand Brief Quick-Select -->
+            <div class="ss-utility-ribbon" style="max-width:100%;box-sizing:border-box;padding:6px 12px;gap:8px;justify-content:space-between;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <button type="button" id="ss-system-status-pill" onclick="refreshSystemStatusPill(true)" data-testid="system-status-pill" style="display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;border:1px solid var(--ss-divider);background:var(--ss-ivory);color:var(--ss-text);font-size:12px;font-weight:700;cursor:pointer;max-width:100%;">
+                        <span id="ss-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ss-olive);display:inline-block;flex-shrink:0;box-shadow:0 0 0 3px rgba(16,185,129,0.22);"></span>
+                        <span id="ss-status-text">Studio Live Ready</span>
                     </button>
-                    <a href="/api/sponsorsync/jury-onepager.pdf" target="_blank" rel="noopener" class="ss-btn ss-btn-ghost ss-btn-compact" data-testid="jury-onepager-btn">
-                        <span data-i18n="btnOnePagerPdf">Executive Jury One-Pager PDF</span>
-                    </a>
+                    <select id="studio-brand-brief-select" class="ss-select" style="min-height:34px;padding:4px 28px 4px 10px;width:auto;max-width:290px;font-size:12.5px;" onchange="if(this.value) takeBrandBriefToAllocate(parseInt(this.value,10))">
+                        <option value="">Preia Brief de la Brand...</option>
+                    </select>
                 </div>
             </div>
-
-            <!-- Valul 2 (010): Live Jury Demo Mode (4-Min Guided Stage Bar) -->
-            <section id="ss-jury-demo-bar" class="ss-card ss-hidden" style="border:2px solid var(--ss-terra);max-width:100%;box-sizing:border-box;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-                    <div>
-                        <span class="ss-badge-amber" data-i18n="juryDemoBadge">Prezentare Live Juriu · 4 Minute</span>
-                        <h2 class="ss-section-title" style="margin-top:6px;" data-i18n="juryDemoTitle">Traseu Ghidat Demo (1-Click per Etapă)</h2>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                        <div style="padding:6px 14px;border-radius:999px;background:var(--ss-ivory);border:1px solid var(--ss-divider);font-weight:800;font-size:15px;color:var(--ss-text);font-variant-numeric:tabular-nums;" id="ss-demo-timer">04:00</div>
-                        <button type="button" id="btn-demo-timer-toggle" class="ss-btn ss-btn-primary ss-btn-compact" onclick="toggleDemoTimer()">Start 4:00</button>
-                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="resetDemoTimer()">Reset</button>
-                        <button type="button" id="btn-demo-offline-toggle" data-testid="demo-offline-toggle" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleDemoOfflineMode()">Simulează Offline (Art. 12.2)</button>
-                        <span id="ss-demo-offline-badge" class="ss-hidden ss-badge-olive">Motor Fallback Local Activ</span>
-                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="toggleJuryDemoMode(false)" aria-label="Închide">&times;</button>
-                    </div>
-                </div>
-                <div id="ss-jury-demo-stages" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;max-width:100%;"></div>
-            </section>
 
             <!-- Visual 3-Step Consecutive Progress Bar -->
             <div class="ss-stepper-bar" id="studio-stepper-bar" style="margin-bottom:0;">
@@ -702,6 +818,13 @@
 
             <!-- Step 1: 1-Click Templates & Brief Parser -->
             <section class="ss-card" id="studio-step-1-card" style="padding:20px 22px;">
+                <div id="brand-locked-banner" class="ss-card-ivory ss-hidden" style="margin-bottom:14px;border-left:4px solid var(--ss-olive);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
+                    <div>
+                        <strong style="color:var(--ss-olive);font-size:13.5px;">Brief oficial al Brandului (blocat 1:1 &mdash; sursă nemodificabilă)</strong>
+                        <div id="brand-locked-meta" class="ss-muted" style="font-size:12.5px;margin-top:2px;">Pasul 2 este deja deblocat cu Auto-Shortlist de creatori mai jos.</div>
+                    </div>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="detachBrandBrief()">Detașează brief</button>
+                </div>
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                     <div>
                         <span class="ss-badge-olive" data-i18n="step1Badge">Pasul 1 &middot; Brief Campanie</span>
@@ -796,29 +919,35 @@
                         <label for="camp-brief-text" class="ss-float-lbl" data-i18n="lblBriefText">Rezumat brief (sau lipește textul primit de la client)</label>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;">
-                        <div style="display:flex;flex-direction:column;gap:6px;">
-                            <label style="display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;">
-                                <input type="checkbox" id="camp-require-ad" checked style="width:18px;height:18px;accent-color:var(--ss-olive);" onchange="refreshAdPreview()">
-                                <span data-i18n="lblAdRule">Solicită obligatoriu marcaj publicitar ANPC / CNA (#ad, #publicitate, #parteneriatplătit)</span>
-                            </label>
-                            <label id="wrap-camp-open-casting" style="display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;">
-                                <input type="checkbox" id="camp-open-casting" style="width:18px;height:18px;accent-color:var(--ss-terra);" onchange="syncStudioConsecutiveSteps()">
-                                <span>Deschide campania la înscrieri creatori (Casting Deschis)</span>
-                            </label>
-                            <label style="display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;">
-                                <input type="checkbox" id="camp-preapproval" style="width:18px;height:18px;accent-color:var(--ss-olive);">
-                                <span>Pre-aprobare Agenție înainte de trimiterea la Brand (2 Niveluri)</span>
-                            </label>
-                        </div>
-                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <label style="display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px;">
+                            <input type="checkbox" id="camp-require-ad" checked style="width:18px;height:18px;accent-color:var(--ss-olive);" onchange="refreshAdPreview()">
+                            <span data-i18n="lblAdRule">Marcaj publicitar obligatoriu ANPC / CNA (#ad, #parteneriatplătit)</span>
+                        </label>
+                        <button type="button" id="btn-parse-text" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="parseBriefFromTextarea()">
+                            <span data-i18n="btnExtractRules">Extrage cerințele în etichete</span>
+                        </button>
+                    </div>
+                    <details class="ss-adv-details">
+                        <summary>
+                            <span>Opțiuni avansate (Casting Deschis, Pre-aprobare 2 niveluri, Salvare șablon)</span>
+                            <span>&#9662;</span>
+                        </summary>
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ss-divider);">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <label id="wrap-camp-open-casting" style="display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:34px;">
+                                    <input type="checkbox" id="camp-open-casting" style="width:17px;height:17px;accent-color:var(--ss-terra);" onchange="syncStudioConsecutiveSteps()">
+                                    <span>Deschide campania la înscrieri creatori (Casting Deschis)</span>
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:34px;">
+                                    <input type="checkbox" id="camp-preapproval" style="width:17px;height:17px;accent-color:var(--ss-olive);">
+                                    <span>Pre-aprobare Agenție înainte de trimiterea la Brand (2 Niveluri)</span>
+                                </label>
+                            </div>
                             <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="openSaveTemplateSheet()">
                                 Salvează ca Șablon
                             </button>
-                            <button type="button" id="btn-parse-text" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="parseBriefFromTextarea()">
-                                <span data-i18n="btnExtractRules">Extrage cerințele în etichete</span>
-                            </button>
                         </div>
-                    </div>
+                    </details>
                 </div>
 
                 <div id="brief-skeleton" class="ss-skeleton" style="margin-top:14px;"></div>
@@ -987,24 +1116,20 @@
                     </div>
                     <div class="ss-camp-actions-bar">
                         <div class="ss-camp-actions-group">
-                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="openEditorialCalendarSheet()">
-                                Calendar Editorial
-                            </button>
-                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="duplicateSelectedCampaign()">
-                                Duplică Campanie
-                            </button>
-                            <button type="button" class="ss-btn ss-btn-ghost ss-btn-compact" onclick="shareWhatsAppBrandHub()">
-                                Trimite Brand pe WhatsApp
-                            </button>
-                        </div>
-                        <span class="ss-camp-actions-sep" aria-hidden="true"></span>
-                        <div class="ss-camp-actions-group">
                             <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="downloadSelectedCampaignZip()">
                                 Descarcă Pachet ZIP
                             </button>
                             <button type="button" class="ss-btn ss-btn-olive ss-btn-compact" onclick="openQrModalForSelectedBrand()">
                                 QR Panou Brand
                             </button>
+                            <div class="ss-card-more-wrap">
+                                <button type="button" id="btn-camp-more-dd" class="ss-card-more-btn" aria-expanded="false" aria-controls="camp-more-dd-menu" aria-label="Mai multe acțiuni campanie" title="Mai multe acțiuni campanie" onclick="toggleCardMoreMenu(event, 'camp-more-dd-menu', this)">&#8943;</button>
+                                <div id="camp-more-dd-menu" class="ss-card-more-menu ss-hidden" role="menu">
+                                    <button type="button" class="ss-card-more-item" role="menuitem" onclick="closeAllCardMoreMenus();openEditorialCalendarSheet()">Calendar Editorial</button>
+                                    <button type="button" class="ss-card-more-item" role="menuitem" onclick="closeAllCardMoreMenus();duplicateSelectedCampaign()">Duplică Campanie</button>
+                                    <button type="button" class="ss-card-more-item" role="menuitem" onclick="closeAllCardMoreMenus();shareWhatsAppBrandHub()">Trimite Brand pe WhatsApp</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1181,8 +1306,12 @@
             <div class="ss-sheet-handle"></div>
             <h3 class="ss-section-title" style="margin-bottom:14px;">Meniu SponsorSync</h3>
             <div style="display:flex;flex-direction:column;gap:10px;">
-                <button type="button" class="ss-btn ss-btn-primary" onclick="switchStudioView('builder');closeSheet('mobile-nav-sheet')">Campanie Nouă (30s)</button>
-                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchStudioView('campaigns');closeSheet('mobile-nav-sheet')">Campanii &amp; Coduri QR</button>
+                <button type="button" class="ss-btn ss-btn-primary" onclick="switchStudioView('inbox');closeSheet('mobile-nav-sheet')">Cereri Branduri</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchStudioView('campaigns');closeSheet('mobile-nav-sheet')">Campanii Active &amp; QR</button>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="switchStudioView('builder');closeSheet('mobile-nav-sheet')">+ Brief Direct (30s)</button>
+                <button type="button" class="ss-btn ss-btn-ghost" onclick="toggleJuryDemoMode();closeSheet('mobile-nav-sheet')">Mod Demo Juriu (4 min)</button>
+                <a href="/api/sponsorsync/jury-onepager.pdf" target="_blank" rel="noopener" class="ss-btn ss-btn-ghost" onclick="closeSheet('mobile-nav-sheet')">Executive Jury One-Pager PDF</a>
+                <a href="/sponsorsync/request" target="_blank" rel="noopener" class="ss-btn ss-btn-ghost" onclick="closeSheet('mobile-nav-sheet')">Link Public Brief Brand</a>
                 <a href="/sponsorsync/despre" class="ss-btn ss-btn-secondary">Despre SponsorSync Studio</a>
                 <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
                 <div class="ss-mob-lang-row">
@@ -1351,6 +1480,25 @@
         </div>
     </div>
 
+    <!-- Sheet: Decline / Request Clarification on Brand Brief (Zero Native Popups - R03) -->
+    <div id="sheet-decline-brief" class="ss-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeSheet('sheet-decline-brief')">
+        <div class="ss-sheet">
+            <div class="ss-sheet-handle"></div>
+            <span class="ss-badge-amber">Răspuns către Brand</span>
+            <h3 class="ss-section-title" style="margin-top:8px;">Solicită clarificări pe acest brief</h3>
+            <form onsubmit="submitDeclineBrief(event)" style="display:flex;flex-direction:column;gap:14px;margin-top:14px;">
+                <div class="ss-field">
+                    <textarea id="decline-brief-note" class="ss-textarea" placeholder=" " required minlength="3"></textarea>
+                    <label for="decline-brief-note" class="ss-float-lbl">Notă scurtă pentru Brand (ex: ajustare buget / termen)</label>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" class="ss-btn ss-btn-secondary" style="flex:1;" onclick="closeSheet('sheet-decline-brief')">Anulează</button>
+                    <button type="submit" id="btn-confirm-decline-brief" class="ss-btn ss-btn-primary" style="flex:1;">Trimite către Brand</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -1360,6 +1508,9 @@
         let creatorsList = BOOTSTRAP.creators || [];
         let campaignsList = BOOTSTRAP.campaigns || [];
         let agencyTemplates = BOOTSTRAP.agency_templates || [];
+        let brandBriefsList = BOOTSTRAP.brand_briefs || [];
+        let activeBrandDispatchId = null;
+        let pendingDeclineDispatchId = null;
         const INDUSTRY_RIVALS = BOOTSTRAP.industry_rivals || {};
         const TEMPLATES = BOOTSTRAP.templates || {};
         const SYSTEM_CONFIG = BOOTSTRAP.system_config || {};
@@ -1692,16 +1843,242 @@
         }
 
         function switchStudioView(view) {
+            const isInbox = (view === 'inbox');
             const isBuilder = (view === 'builder');
             const isCamps = (view === 'campaigns');
+            const vInbox = document.getElementById('view-inbox');
+            if (vInbox) vInbox.classList.toggle('ss-hidden', !isInbox);
             document.getElementById('view-builder').classList.toggle('ss-hidden', !isBuilder);
             document.getElementById('builder-sticky-bar').classList.toggle('ss-hidden', !isBuilder);
             document.getElementById('view-campaigns').classList.toggle('ss-hidden', !isCamps);
+            const nInbox = document.getElementById('nav-inbox');
+            if (nInbox) nInbox.classList.toggle('active', isInbox);
             document.getElementById('nav-builder').classList.toggle('active', isBuilder);
             document.getElementById('nav-campaigns').classList.toggle('active', isCamps);
+            if (isInbox) {
+                renderBrandBriefsInbox();
+            }
             if (isCamps) {
                 renderCampaignsHub();
                 renderDeliverablesTable();
+            }
+        }
+
+        let activeShortlistIds = [];
+        let lastBriefsSig = '';
+
+        function computeBriefsSignature(list) {
+            return (list || []).map(b => `${b.dispatch_id}:${b.status}:${b.converted_campaign_id || 0}`).join('|');
+        }
+
+        function toggleStudioDemoMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const m = document.getElementById('studio-demo-dd-menu');
+            const btn = document.getElementById('btn-demo-tools-dd');
+            if (!m) return;
+            const willOpen = m.classList.contains('ss-hidden');
+            m.classList.toggle('ss-hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+
+        function updateInboxBadgesAndDropdown() {
+            const pending = (brandBriefsList || []).filter(b => b.status === 'sent' || b.status === 'viewed');
+            const badge = document.getElementById('inbox-pending-badge');
+            if (badge) {
+                badge.textContent = String(pending.length);
+                badge.classList.toggle('ss-hidden', pending.length === 0);
+            }
+            const sel = document.getElementById('studio-brand-brief-select');
+            const nextBriefsSig = computeBriefsSignature(pending) + '|' + String(activeBrandDispatchId || '');
+            if (sel && document.activeElement !== sel && nextBriefsSig !== lastBriefsSig) {
+                lastBriefsSig = nextBriefsSig;
+                const curVal = activeBrandDispatchId ? String(activeBrandDispatchId) : '';
+                sel.innerHTML = `<option value="">Preia Brief de la Brand (${pending.length} noi)...</option>` +
+                    pending.map(b => `<option value="${b.dispatch_id}" ${curVal === String(b.dispatch_id) ? 'selected' : ''}>${escapeHtml(b.brand_name)} — ${escapeHtml(b.title)} (${Math.round(b.budget_eur)} EUR)</option>`).join('');
+            }
+        }
+
+        function renderBrandBriefsInbox() {
+            updateInboxBadgesAndDropdown();
+            const box = document.getElementById('studio-inbox-list');
+            if (!box) return;
+            if (!brandBriefsList || !brandBriefsList.length) {
+                box.innerHTML = `<div class="ss-card ss-muted" style="text-align:center;padding:30px;">
+                    Nu există încă brief-uri trimise de branduri. Când un Brand încarcă un brief sau contract din <strong>Portalul Brand</strong> (sau din linkul public <code>/sponsorsync/request</code>), apare automat aici în timp real.
+                </div>`;
+                return;
+            }
+            box.innerHTML = brandBriefsList.map(b => {
+                const isOpen = (b.status === 'sent' || b.status === 'viewed');
+                const stBadge = b.status === 'converted'
+                    ? '<span class="ss-badge-olive">Campanie lansată</span>'
+                    : (b.status === 'declined'
+                        ? '<span class="ss-badge-crimson">Clarificări cerute</span>'
+                        : (b.status === 'viewed' ? '<span class="ss-badge-amber">Vizualizat</span>' : '<span class="ss-badge-terra">Cerere Nouă AI</span>'));
+                const sl = b.auto_shortlist || {};
+                const recs = (sl.recommended || []).map(r => `<strong>${escapeHtml(r.full_name)}</strong> (${Math.round(r.fee_eur)} EUR)`).join(', ');
+                const confTxt = (sl.conflicts_count || 0) > 0
+                    ? `<span style="color:var(--ss-crimson);font-weight:700;">${sl.conflicts_count} creatori blocați (conflict rival)</span>`
+                    : `<span style="color:var(--ss-olive);font-weight:700;">0 conflicte de exclusivitate</span>`;
+                const rulesHtml = [
+                    ...(b.rules_visual || []).slice(0, 2).map(x => `<span class="ss-chip ss-chip-visual">${escapeHtml(x)}</span>`),
+                    ...(b.rules_forbidden || []).slice(0, 3).map(x => `<span class="ss-chip ss-chip-forb">Fără ${escapeHtml(x)}</span>`)
+                ].join('');
+                const actionsHtml = isOpen
+                    ? `<button type="button" class="ss-btn ss-btn-primary ss-btn-compact" onclick="takeBrandBriefToAllocate(${b.dispatch_id})">Preia &amp; Alocă Creator &rarr;</button>
+                       <button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="openDeclineBriefSheet(${b.dispatch_id})">Clarificări</button>`
+                    : (b.converted_campaign_id
+                        ? `<button type="button" class="ss-btn ss-btn-secondary ss-btn-compact" onclick="activeCampaignId=${b.converted_campaign_id};switchStudioView('campaigns')">Deschide Campania &rarr;</button>`
+                        : `<span class="ss-muted" style="font-size:12.5px;">${escapeHtml(b.agency_note || '')}</span>`);
+                return `<section class="ss-card" style="padding:18px 20px;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;">
+                        <div style="min-width:0;flex:1;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
+                                ${stBadge}
+                                <span class="ss-badge-neutral">${escapeHtml(b.brand_name)}</span>
+                                <span class="ss-badge-neutral">Buget: ${Math.round(b.budget_eur)} EUR</span>
+                                <span class="ss-badge-neutral">Spark Ads: ${b.spark_days || 30}z</span>
+                                <span class="ss-muted" style="font-size:12px;">Termen: ${escapeHtml(b.deadline_display)}</span>
+                            </div>
+                            <h2 class="ss-section-title" style="font-size:18px;">${escapeHtml(b.title)}</h2>
+                            ${b.brief_raw_text ? `<p class="ss-muted" style="margin-top:4px;font-size:13.5px;">${escapeHtml(b.brief_raw_text.slice(0, 220))}${b.brief_raw_text.length > 220 ? '...' : ''}</p>` : ''}
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${actionsHtml}</div>
+                    </div>
+                    ${rulesHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${rulesHtml}</div>` : ''}
+                    ${isOpen && recs ? `<div class="ss-card-ivory" style="margin-top:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;">
+                        <div><strong>Auto-Shortlist AI în buget:</strong> ${recs} &middot; ~${Math.round((sl.recommended_est_views || 0) / 1000)}K views est.</div>
+                        <div>${confTxt}</div>
+                    </div>` : ''}
+                </section>`;
+            }).join('');
+        }
+
+        async function refreshBrandBriefsInbox(notifyToast) {
+            try {
+                const res = await fetch('/api/sponsorsync/studio/brand-briefs');
+                const data = await res.json();
+                if (data.success) {
+                    brandBriefsList = data.brand_briefs || [];
+                    renderBrandBriefsInbox();
+                    if (notifyToast) showToast('Cererile de la branduri au fost sincronizate.');
+                }
+            } catch (e) {}
+        }
+
+        async function takeBrandBriefToAllocate(dispatchId) {
+            const b = (brandBriefsList || []).find(x => x.dispatch_id === dispatchId);
+            if (!b) return;
+            if (b.status === 'converted') {
+                showToast('Acest brief a fost deja convertit în campanie.');
+                return;
+            }
+            try {
+                fetch(`/api/sponsorsync/studio/brand-briefs/${dispatchId}/mark-viewed`, { method: 'POST' });
+                if (b.status === 'sent') b.status = 'viewed';
+            } catch (e) {}
+
+            activeBrandDispatchId = dispatchId;
+            switchStudioView('builder');
+
+            document.getElementById('camp-title').value = b.title || '';
+            document.getElementById('camp-brand').value = b.brand_name || '';
+            document.getElementById('camp-industry').value = b.industry_category || 'general';
+            document.getElementById('camp-format').value = b.deliverable_format || 'tiktok_9_16';
+            document.getElementById('camp-budget').value = Math.round(Number(b.budget_eur || 0));
+            if (b.deadline_date) document.getElementById('camp-deadline').value = b.deadline_date;
+            document.getElementById('camp-promo').value = b.promo_code || '';
+            document.getElementById('camp-brief-text').value = b.brief_raw_text || '';
+            document.getElementById('camp-require-ad').checked = (b.require_ad_disclosure !== false);
+            const sparkInp = document.querySelector('.ss-custom-brief-input[data-cf-key="spark_days"]');
+            if (sparkInp && b.spark_days) sparkInp.value = String(b.spark_days);
+
+            ruleState = {
+                visual: (b.rules_visual || []).slice(),
+                audio: (b.rules_audio || []).slice(),
+                forbidden: (b.rules_forbidden || []).slice()
+            };
+            renderAllRuleChips();
+
+            const s1 = document.getElementById('studio-step-1-card');
+            if (s1) {
+                s1.classList.add('ss-locked-from-brand');
+                s1.querySelectorAll('input:not([type="checkbox"]), textarea').forEach(el => { el.readOnly = true; });
+                s1.querySelectorAll('select').forEach(el => { el.disabled = true; });
+            }
+            const ban = document.getElementById('brand-locked-banner');
+            if (ban) ban.classList.remove('ss-hidden');
+            const meta = document.getElementById('brand-locked-meta');
+            const sl = b.auto_shortlist || {};
+            if (meta) {
+                meta.textContent = `Sursă: ${b.brand_name} (${Math.round(b.budget_eur)} EUR · Spark Ads ${b.spark_days || 30}z). Auto-Shortlist a pre-selectat creatorul optim fără conflict cu rivalii.`;
+            }
+
+            selectedCreatorIds.clear();
+            activeShortlistIds = Array.isArray(sl.recommended_ids)
+                ? sl.recommended_ids.map(x => Number(x)).filter(x => Number.isFinite(x))
+                : [];
+            if (activeShortlistIds.length) {
+                selectedCreatorIds.add(activeShortlistIds[0]);
+            }
+            renderCreatorsGrid();
+            recalcBudgetBar();
+            refreshAdPreview();
+            syncStudioConsecutiveSteps();
+            updateInboxBadgesAndDropdown();
+
+            showToast('Brief Brand preluat 1:1 — alege sau confirmă creatorul recomandat la Pasul 2!');
+            const s2 = document.getElementById('studio-step-2-card');
+            if (s2) setTimeout(() => s2.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        }
+
+        function detachBrandBrief() {
+            activeBrandDispatchId = null;
+            activeShortlistIds = [];
+            const s1 = document.getElementById('studio-step-1-card');
+            if (s1) {
+                s1.classList.remove('ss-locked-from-brand');
+                s1.querySelectorAll('input:not([type="checkbox"]), textarea').forEach(el => { el.readOnly = false; });
+                s1.querySelectorAll('select').forEach(el => { el.disabled = false; });
+            }
+            const ban = document.getElementById('brand-locked-banner');
+            if (ban) ban.classList.add('ss-hidden');
+            resetCampaignBuilder();
+            updateInboxBadgesAndDropdown();
+            showToast('Brief-ul Brandului a fost detașat — poți crea un brief direct.');
+        }
+
+        function openDeclineBriefSheet(dispatchId) {
+            pendingDeclineDispatchId = dispatchId;
+            const ta = document.getElementById('decline-brief-note');
+            if (ta) ta.value = '';
+            openSheet('sheet-decline-brief');
+        }
+
+        async function submitDeclineBrief(ev) {
+            ev.preventDefault();
+            if (!pendingDeclineDispatchId) return;
+            const note = (document.getElementById('decline-brief-note')?.value || '').trim();
+            const btn = document.getElementById('btn-confirm-decline-brief');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(`/api/sponsorsync/studio/brand-briefs/${pendingDeclineDispatchId}/decline`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.message || 'Nu am putut trimite nota.');
+                    return;
+                }
+                closeSheet('sheet-decline-brief');
+                await refreshBrandBriefsInbox(false);
+                showToast('Nota de clarificare a fost trimisă către Brand.');
+            } catch (e) {
+                showToast('Eroare de conexiune.');
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
@@ -2077,12 +2454,30 @@
                 return;
             }
 
+            // Reorder visible creators before pagination slicing: Top-3 Auto-Shortlist -> selected -> no conflicts -> conflicted
+            const slTop3 = (activeShortlistIds || []).slice(0, 3);
+            const sortedVisible = visible.slice().sort((a, b) => {
+                const rankA = slTop3.indexOf(Number(a.id));
+                const rankB = slTop3.indexOf(Number(b.id));
+                const topA = rankA >= 0 ? rankA : 99;
+                const topB = rankB >= 0 ? rankB : 99;
+                if (topA !== topB) return topA - topB;
+                const selA = selectedCreatorIds.has(a.id) ? 0 : 1;
+                const selB = selectedCreatorIds.has(b.id) ? 0 : 1;
+                if (selA !== selB) return selA - selB;
+                const confA = findExclusivityConflicts(a).length > 0 ? 1 : 0;
+                const confB = findExclusivityConflicts(b).length > 0 ? 1 : 0;
+                if (confA !== confB) return confA - confB;
+                return 0;
+            });
+
             const DEFAULT_CREATOR_LIMIT = 12;
-            const shouldLimit = !showAllCreators && !searchQ && visible.length > DEFAULT_CREATOR_LIMIT;
-            const displayed = shouldLimit ? visible.slice(0, DEFAULT_CREATOR_LIMIT) : visible;
+            const shouldLimit = !showAllCreators && !searchQ && sortedVisible.length > DEFAULT_CREATOR_LIMIT;
+            const displayed = shouldLimit ? sortedVisible.slice(0, DEFAULT_CREATOR_LIMIT) : sortedVisible;
 
             grid.innerHTML = displayed.map(cr => {
                 const isSel = selectedCreatorIds.has(cr.id);
+                const slRank = slTop3.indexOf(Number(cr.id));
                 const conflicts = findExclusivityConflicts(cr);
                 const viewsK = Math.round((cr.avg_views || 0) / 1000) + 'K';
                 const cleanName = formatCreatorDisplayName(cr.full_name, cr.handle);
@@ -2126,7 +2521,9 @@
                                 <span style="font-size:11.5px;font-weight:600;color:var(--ss-muted);" title="Reliability Index combină rata V1, verificarea canalelor sociale și istoricul aprobărilor.">~${viewsK} views &middot; ${cr.first_pass_rate}% V1 &middot; Reliability ${cr.reliability_score || 90}/100</span>
                                 ${conflicts.length > 0
                                     ? `<span class="ss-badge-amber" title="A promovat recent: ${escapeHtml(conflicts.join(', '))}">Conflict rival: ${escapeHtml(conflicts[0])}</span>`
-                                    : `<span class="ss-badge-olive">${isSel ? 'Selectat' : 'Fără conflict'}</span>`
+                                    : (slRank >= 0
+                                        ? `<span class="ss-badge-terracotta">&#9733; Recomandat AI #${slRank + 1}</span>`
+                                        : `<span class="ss-badge-olive">${isSel ? 'Selectat' : 'Fără conflict'}</span>`)
                                 }
                             </div>
                             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
@@ -2271,14 +2668,26 @@
                         require_agency_preapproval: !!document.getElementById('camp-preapproval')?.checked,
                         is_open_casting: openCasting,
                         custom_fields: collectStudioCustomFields(),
-                        creator_ids: Array.from(selectedCreatorIds)
+                        creator_ids: Array.from(selectedCreatorIds),
+                        source_brief_dispatch_id: activeBrandDispatchId
                     })
                 });
                 const data = await res.json();
                 if (data.success && data.campaign) {
                     campaignsList.unshift(data.campaign);
                     activeCampaignId = data.campaign.id;
+                    activeBrandDispatchId = null;
+                    activeShortlistIds = [];
+                    const s1El = document.getElementById('studio-step-1-card');
+                    if (s1El) {
+                        s1El.classList.remove('ss-locked-from-brand');
+                        s1El.querySelectorAll('input:not([type="checkbox"]), textarea').forEach(el => { el.readOnly = false; });
+                        s1El.querySelectorAll('select').forEach(el => { el.disabled = false; });
+                    }
+                    const banEl = document.getElementById('brand-locked-banner');
+                    if (banEl) banEl.classList.add('ss-hidden');
                     resetCampaignBuilder();
+                    refreshBrandBriefsInbox(false);
                     switchStudioView('campaigns');
                     showToast('Campanie lansata! Codurile QR sunt gata de scanare.');
                     if (data.campaign.deliverables && data.campaign.deliverables.length > 0) {
@@ -2286,6 +2695,9 @@
                         openQrModal(d0.creator_url, `QR Creator: ${d0.creator_name}`, 'Scaneaza cu telefonul creatorului pentru upload clip.');
                     }
                 } else {
+                    if (res.status === 409) {
+                        refreshBrandBriefsInbox(false);
+                    }
                     showToast(data.message || 'Eroare la crearea campaniei.');
                 }
             } catch (err) {
@@ -2305,6 +2717,10 @@
                 if (data.success) {
                     creatorsList = data.creators || [];
                     campaignsList = data.campaigns || [];
+                    if (data.brand_briefs) {
+                        brandBriefsList = data.brand_briefs;
+                        renderBrandBriefsInbox();
+                    }
                     if (data.agency_templates) {
                         agencyTemplates = data.agency_templates;
                         renderAgencyTemplatesStrip();
@@ -2467,10 +2883,10 @@
                         ${d.status === 'submitted_to_agency' ? `
                         <div style="display:flex;flex-wrap:wrap;gap:6px;">
                             <button type="button" class="ss-btn ss-btn-olive" style="min-height:34px;padding:5px 11px;font-size:12px;flex:1;" onclick="agencyPreapprove(${d.id}, 'approve')">
-                                Pre-aproba &rarr; Brand
+                                Pre-aprobă &rarr; Brand
                             </button>
                             <button type="button" class="ss-btn ss-btn-secondary" style="min-height:34px;padding:5px 11px;font-size:12px;flex:1;" onclick="openAgencyChangesSheet(${d.id})">
-                                Cere Ajustari
+                                Cere Ajustări
                             </button>
                         </div>
                         ` : ''}
@@ -2501,35 +2917,41 @@
                         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 8px;border-radius:10px;background:var(--ss-card);border:1px solid #EAE3D8;">
                             <select id="pay-st-${d.id}" class="ss-select" style="min-height:32px;padding:3px 26px 3px 8px;font-size:11.5px;width:auto;">
                                 <option value="unpaid" ${(d.payment_status || 'unpaid') === 'unpaid' ? 'selected' : ''}>Neachitat</option>
-                                <option value="awaiting_invoice" ${d.payment_status === 'awaiting_invoice' ? 'selected' : ''}>Asteapta factura</option>
+                                <option value="awaiting_invoice" ${d.payment_status === 'awaiting_invoice' ? 'selected' : ''}>Așteaptă factură</option>
                                 <option value="paid" ${d.payment_status === 'paid' ? 'selected' : ''}>Achitat</option>
                             </select>
-                            <input type="text" id="pay-inv-${d.id}" value="${escapeHtml(d.invoice_ref || '')}" placeholder="Nr. factura" style="flex:1;min-width:85px;min-height:32px;padding:4px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:11.5px;">
+                            <input type="text" id="pay-inv-${d.id}" value="${escapeHtml(d.invoice_ref || '')}" placeholder="Nr. factură" style="flex:1;min-width:85px;min-height:32px;padding:4px 8px;border:1px solid var(--ss-border);border-radius:8px;font-size:11.5px;">
                             <span id="pay-ron-${d.id}" style="font-size:11.5px;font-weight:700;color:var(--ss-muted);white-space:nowrap;">${Number(d.fee_ron || 0).toFixed(0)} RON</span>
-                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:3px 10px;font-size:11.5px;" onclick="saveDeliverablePayment(${d.id})">Salveaza Plata</button>
+                            <button type="button" class="ss-btn ss-btn-secondary" style="min-height:32px;padding:3px 10px;font-size:11.5px;" onclick="saveDeliverablePayment(${d.id})">Salvează Plata</button>
                         </div>
                         ` : `
                         <div class="ss-deliv-card-docs">
-                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
+                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil după aprobarea Brandului'}">
                                 PDF (Blocat)
                             </button>
-                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil dupa aprobarea Brandului'}">
+                            <button type="button" data-warn-status="${escapeHtml(d.status)}" class="ss-btn ss-btn-locked js-ss-warn-doc" style="min-height:32px;padding:4px 10px;font-size:11.5px;flex:1;" title="${currentLang === 'en' ? 'Unlocks after Brand approval' : 'Disponibil după aprobarea Brandului'}">
                                 DOCX (Blocat)
                             </button>
                         </div>
                         `}
 
-                        <!-- Zone 3: Subtle Utility Footer -->
-                        <div class="ss-deliv-card-footer">
-                            <button type="button" class="js-ss-wa-share" data-wa-url="${escapeHtml(safeUrl(d.creator_url, true))}" data-wa-title="${escapeHtml(current.title)}" style="border:none;background:transparent;color:var(--ss-terra);font-weight:700;cursor:pointer;padding:2px 0;">
-                                Trimite pe WhatsApp
-                            </button>
-                            <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/calendar.ics" style="color:var(--ss-olive);font-weight:700;text-decoration:none;padding:2px 0;">
-                                + .ics
-                            </a>
-                            <button type="button" onclick="promptTokenRegen(${d.id})" style="border:none;background:transparent;color:var(--ss-muted);font-weight:600;cursor:pointer;padding:2px 0;">
-                                Regenereaza token
-                            </button>
+                        <!-- Zone 3: Compact Overflow Utility Menu (...) -->
+                        <div class="ss-deliv-card-footer" style="justify-content:space-between;">
+                            <span class="ss-muted" style="font-size:11.5px;">Acțiuni livrabil &amp; link rapid</span>
+                            <div class="ss-card-more-wrap">
+                                <button type="button" class="ss-card-more-btn" aria-expanded="false" aria-controls="deliv-more-menu-${d.id}" aria-label="Acțiuni suplimentare livrabil" title="Mai multe acțiuni" onclick="toggleCardMoreMenu(event, 'deliv-more-menu-${d.id}', this)">&#8943;</button>
+                                <div id="deliv-more-menu-${d.id}" class="ss-card-more-menu ss-hidden" role="menu">
+                                    <button type="button" class="ss-card-more-item js-ss-wa-share" role="menuitem" data-wa-url="${escapeHtml(safeUrl(d.creator_url, true))}" data-wa-title="${escapeHtml(current.title)}" onclick="closeAllCardMoreMenus()">
+                                        Trimite pe WhatsApp
+                                    </button>
+                                    <a href="/api/sponsorsync/deliverable/${d.brand_review_token}/calendar.ics" class="ss-card-more-item" role="menuitem" onclick="closeAllCardMoreMenus()">
+                                        Descarcă calendar (.ics)
+                                    </a>
+                                    <button type="button" class="ss-card-more-item ss-card-more-warn" role="menuitem" onclick="closeAllCardMoreMenus();promptTokenRegen(${d.id})">
+                                        Regenerează token
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -2911,27 +3333,41 @@
         let lastCampaignsSig = computeCampaignsStateSignature(campaignsList);
 
         let studioPollBusy = false;
-        // 3-Second Live Projector Auto-Sync (#097): updates automatically when Creator uploads or Jury approves!
+        // 3-Second Live Auto-Sync across all 3 Studio views (including + Brief Direct)
         setInterval(async () => {
             const hubEl = document.getElementById('view-campaigns');
-            if (studioPollBusy || document.hidden || !hubEl || hubEl.classList.contains('ss-hidden')) return;
+            const inboxEl = document.getElementById('view-inbox');
+            const watchingHub = hubEl && !hubEl.classList.contains('ss-hidden');
+            const watchingInbox = inboxEl && !inboxEl.classList.contains('ss-hidden');
+            if (studioPollBusy || document.hidden) return;
             studioPollBusy = true;
             try {
                 const res = await fetch('/api/sponsorsync/bootstrap');
                 const data = await res.json();
                 if (!data.success) return;
+                if (data.brand_briefs) {
+                    const prevCnt = (brandBriefsList || []).length;
+                    brandBriefsList = data.brand_briefs;
+                    updateInboxBadgesAndDropdown();
+                    if (watchingInbox) renderBrandBriefsInbox();
+                    if (brandBriefsList.length > prevCnt) {
+                        showToast('Cerere nouă primită de la un Brand!');
+                    }
+                }
                 const nextSig = computeCampaignsStateSignature(data.campaigns);
                 if (nextSig !== lastCampaignsSig) {
                     lastCampaignsSig = nextSig;
                     creatorsList = data.creators || [];
                     campaignsList = data.campaigns || [];
-                    renderCampaignsHub();
-                    renderDeliverablesTable();
+                    if (watchingHub) {
+                        renderCampaignsHub();
+                        renderDeliverablesTable();
+                    }
                     const pill = document.getElementById('live-sync-pill');
                     if (pill) {
                         pill.textContent = currentLang === 'en' ? 'Synced live just now!' : 'Actualizat live acum!';
                     }
-                    showToast(currentLang === 'en' ? 'Live update received from mobile!' : 'Stare actualizata live de pe mobil!');
+                    showToast(currentLang === 'en' ? 'Live update received from mobile!' : 'Stare actualizată live de pe mobil!');
                 }
             } catch (e) {} finally { studioPollBusy = false; }
         }, 3000);
@@ -3069,6 +3505,7 @@
             if (paEl) paEl.checked = false;
             ruleState = { visual: [], audio: [], forbidden: [] };
             selectedCreatorIds.clear();
+            activeShortlistIds = [];
             renderAllRuleChips();
             renderCreatorsGrid();
             recalcBudgetBar();
@@ -3663,14 +4100,56 @@
             resetCampaignBuilder();
             syncDemoOfflineUi();
             setStudioLang(currentLang);
+            renderBrandBriefsInbox();
             if (window.location.hash === '#campanii') {
                 switchStudioView('campaigns');
+            } else if (window.location.hash === '#cereri' || (brandBriefsList || []).some(b => b.status === 'sent' || b.status === 'viewed')) {
+                switchStudioView('inbox');
             }
         })();
         window.addEventListener('DOMContentLoaded', () => {
             renderAgencyTemplatesStrip();
             if (!document.getElementById('view-campaigns').classList.contains('ss-hidden')) {
                 renderCampaignsHub();
+            }
+        });
+        function closeAllCardMoreMenus() {
+            document.querySelectorAll('.ss-card-more-menu').forEach(m => m.classList.add('ss-hidden'));
+            document.querySelectorAll('.ss-card-more-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        }
+
+        function toggleCardMoreMenu(ev, menuId, btnEl) {
+            if (ev) ev.stopPropagation();
+            const target = document.getElementById(menuId);
+            if (!target) return;
+            const willOpen = target.classList.contains('ss-hidden');
+            closeAllCardMoreMenus();
+            if (willOpen) {
+                target.classList.remove('ss-hidden');
+                if (btnEl) btnEl.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        document.addEventListener('click', (ev) => {
+            const menu = document.getElementById('studio-demo-dd-menu');
+            const btn = document.getElementById('btn-demo-tools-dd');
+            if (menu && !menu.classList.contains('ss-hidden')) {
+                if (!ev.target.closest('#studio-demo-dd-menu') && !ev.target.closest('#btn-demo-tools-dd')) {
+                    menu.classList.add('ss-hidden');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                }
+            }
+            if (!ev.target.closest('.ss-card-more-wrap')) {
+                closeAllCardMoreMenus();
+            }
+        });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                const menu = document.getElementById('studio-demo-dd-menu');
+                const btn = document.getElementById('btn-demo-tools-dd');
+                if (menu) menu.classList.add('ss-hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+                closeAllCardMoreMenus();
             }
         });
     </script>

@@ -1371,12 +1371,17 @@
                 background: linear-gradient(90deg, transparent, #CBD5E1, transparent);
             }
 
-            /* Compact 1-Row Inline Login Form with Recessed Glass Inputs & Neon Volt CTA */
+            /* Clean 2-Row Login Form (Prevents Email Clipping on Desktop & Laptop) */
             .ss-inline-form {
                 display: grid;
-                grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr) auto;
-                gap: 10px;
+                grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+                gap: 10px 12px;
                 align-items: end;
+            }
+            .ss-inline-form .ss-signin-btn {
+                grid-column: 1 / -1;
+                width: 100%;
+                justify-content: center;
             }
 
             .ss-compact-field {
@@ -2162,6 +2167,8 @@
                         <span data-i18n="creatorPrompt">Ești creator?</span>
                         <button type="button" class="ss-link-btn" onclick="openCreatorRegisterSheet()" data-i18n="btnCreateCreator">Creează profil gratuit</button>
                     </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="/sponsorsync/request" class="ss-link-btn" style="text-decoration:none;">Trimite brief ca Brand (fără cont)</a>
                     <span aria-hidden="true">&middot;</span>
                     <button type="button" class="ss-link-muted" onclick="openRecoverSheet()" data-i18n="forgotLink">Ai uitat parola?</button>
                 </div>

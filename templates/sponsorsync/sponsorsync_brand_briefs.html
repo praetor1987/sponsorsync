@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>SponsorSync Studio - Portal Brand &amp; Brief-uri</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/sponsorsync_favicon.svg?v={{ ss_asset_ver }}">
+    <link rel="manifest" href="/static/sponsorsync_manifest.json?v={{ ss_asset_ver }}">
+    <meta name="theme-color" content="#F7F3EC">
+    <script>try{var _t=localStorage.getItem('ss_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/sponsorsync_core.css?v={{ ss_asset_ver }}">
+    <style>
+        @layer reset, base, components, theme, utilities;
+
+        @layer reset {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        }
+
+        @layer base {
+            :root {
+                --ss-bg: #F7F3EC;
+                --ss-card: #FFFFFF;
+                --ss-ivory: #FAF8F4;
+                --ss-sand: #EFE9DF;
+                --ss-divider: #DDD5C9;
+                --ss-border: #9C9284;
+                --ss-text: #141312;
+                --ss-muted: #5C564E;
+                --ss-terra: #B5441C;
+                --ss-terra-dark: #963513;
+                --ss-terra-soft: #FDF2EC;
+                --ss-olive: #166534;
+                --ss-olive-soft: #F2EFE8;
+                --ss-amber: #92400E;
+                --ss-amber-soft: #F4EFE6;
+                --ss-crimson: #B5441C;
+                --ss-crimson-soft: #F4EEEA;
+            }
+            body {
+                background: var(--ss-bg);
+                color: var(--ss-text);
+                font-family: var(--ss-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+                font-size: 15px;
+                line-height: 1.55;
+                min-height: 100vh;
+                padding-bottom: 64px;
+            }
+        }
+
+        @layer components {
+            .ss-main {
+                max-width: 1200px;
+                margin: 22px auto 0;
+                padding: 0 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+            }
+            .ss-card {
+                background: var(--ss-card);
+                border: 1px solid var(--ss-divider);
+                border-radius: 14px;
+                padding: 22px 24px;
+                box-shadow: 0 6px 20px rgba(20, 19, 18, 0.03);
+            }
+            .ss-card-ivory {
+                background: var(--ss-ivory);
+                border: 1px solid var(--ss-divider);
+                border-radius: 12px;
+                padding: 16px 18px;
+            }
+            .ss-h1 {
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: var(--ss-text);
+            }
+            .ss-h2 {
+                font-family: var(--ss-font-display, 'Space Grotesk', sans-serif);
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--ss-text);
+            }
+            .ss-muted { color: var(--ss-muted); font-size: 13.5px; }
+            .ss-tab-btn {
+                min-height: 36px;
+                padding: 6px 14px;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: var(--ss-text);
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                transition: all 0.15s ease;
+            }
+            .ss-tab-btn:hover { background: var(--ss-sand); }
+            .ss-tab-btn.active {
+                background: var(--ss-terra);
+                color: #FFFFFF;
+                border-color: var(--ss-terra);
+            }
+            .ss-btn {
+                min-height: 42px;
+                padding: 9px 18px;
+                border-radius: 8px;
+                font-size: 13.5px;
+                font-weight: 700;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                text-decoration: none;
+                white-space: nowrap;
+                transition: all 0.14s ease;
+                border: 1px solid transparent;
+            }
+            .ss-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+            .ss-btn-primary { background: var(--ss-terra); color: #FFFFFF; border-color: var(--ss-terra); }
+            .ss-btn-primary:hover { background: var(--ss-terra-dark); }
+            .ss-btn-olive { background: var(--ss-olive); color: #FFFFFF; border-color: var(--ss-olive); }
+            .ss-btn-olive:hover { background: #14532D; }
+            .ss-btn-secondary { background: var(--ss-ivory); color: var(--ss-text); border-color: var(--ss-border); }
+            .ss-btn-secondary:hover { background: var(--ss-sand); }
+            .ss-btn-sm { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+
+            .ss-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 700;
+                background: #F2EFE8;
+                border: 1px solid #DFD8CC;
+                color: var(--ss-muted);
+                white-space: nowrap;
+            }
+            .ss-pill-ok { color: var(--ss-olive); background: #F2EFE8; border-color: #DFD8CC; }
+            .ss-pill-terra { color: var(--ss-terra); background: #F4EEEA; border-color: #DFD8CC; }
+            .ss-pill-warn { color: var(--ss-amber); background: #F4EFE6; border-color: #DFD8CC; }
+
+            /* Smart Drop Intake Zone */
+            .ss-dropzone {
+                border: 1.5px dashed var(--ss-border);
+                border-radius: 12px;
+                background: var(--ss-ivory);
+                padding: 18px 20px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                transition: border-color 0.15s ease, background 0.15s ease;
+            }
+            .ss-dropzone.is-dragover {
+                border-color: var(--ss-terra);
+                background: var(--ss-terra-soft);
+            }
+
+            .ss-form-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+            @media (max-width: 920px) {
+                .ss-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+            @media (max-width: 640px) {
+                .ss-form-grid { grid-template-columns: 1fr; }
+            }
+            .ss-field { position: relative; display: flex; flex-direction: column; gap: 5px; }
+            .ss-lbl { font-size: 12px; font-weight: 700; color: var(--ss-muted); }
+            .ss-input, .ss-select, .ss-textarea {
+                width: 100%;
+                min-height: 44px;
+                padding: 10px 12px;
+                font-size: 14.5px;
+                font-family: inherit;
+                color: var(--ss-text);
+                background: var(--ss-card);
+                border: 1.5px solid var(--ss-border);
+                border-radius: 10px;
+                outline: none;
+            }
+            .ss-textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+            .ss-input:focus, .ss-select:focus, .ss-textarea:focus {
+                border-color: var(--ss-terra);
+                box-shadow: 0 0 0 3px rgba(181, 68, 28, 0.14);
+            }
+
+            .ss-rules-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+            @media (max-width: 860px) {
+                .ss-rules-grid { grid-template-columns: 1fr; }
+            }
+            .ss-tag-box {
+                background: var(--ss-ivory);
+                border: 1px solid var(--ss-divider);
+                border-radius: 12px;
+                padding: 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .ss-tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+            .ss-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 10px;
+                border-radius: 999px;
+                font-size: 12.5px;
+                font-weight: 600;
+                background: #F2EFE8;
+                border: 1px solid #DFD8CC;
+                color: var(--ss-text);
+            }
+            .ss-chip-vis { color: var(--ss-olive); }
+            .ss-chip-aud { color: var(--ss-terra); }
+            .ss-chip-forb { color: #B5441C; background: #F4EEEA; }
+            .ss-chip button {
+                border: none;
+                background: transparent;
+                color: inherit;
+                font-weight: 800;
+                cursor: pointer;
+                font-size: 14px;
+                line-height: 1;
+            }
+
+            /* Multi-Agency Checkbox Dropdown */
+            .ss-msdd { position: relative; }
+            .ss-msdd-trigger {
+                width: 100%;
+                min-height: 46px;
+                padding: 10px 14px;
+                border-radius: 10px;
+                border: 1.5px solid var(--ss-border);
+                background: var(--ss-card);
+                color: var(--ss-text);
+                font-weight: 600;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+                text-align: left;
+            }
+            .ss-msdd-panel {
+                display: none;
+                position: absolute;
+                top: calc(100% + 6px);
+                left: 0;
+                right: 0;
+                z-index: 45;
+                background: var(--ss-card);
+                border: 1.5px solid var(--ss-border);
+                border-radius: 12px;
+                box-shadow: 0 18px 40px rgba(20, 19, 18, 0.16);
+                padding: 12px;
+            }
+            .ss-msdd-panel.open { display: block; }
+            .ss-msdd-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 9px 10px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13.5px;
+                font-weight: 600;
+            }
+            .ss-msdd-item:hover { background: var(--ss-ivory); }
+
+            /* Campaign & Brief Tracker Cards */
+            .ss-tracker-steps {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 6px;
+                margin-top: 10px;
+            }
+            @media (max-width: 720px) {
+                .ss-tracker-steps { grid-template-columns: 1fr; }
+            }
+            .ss-tr-step {
+                padding: 6px 8px;
+                border-radius: 8px;
+                font-size: 11.5px;
+                font-weight: 700;
+                background: var(--ss-ivory);
+                border: 1px solid var(--ss-divider);
+                color: var(--ss-muted);
+                text-align: center;
+            }
+            .ss-tr-step.done {
+                background: #F2EFE8;
+                border-color: var(--ss-olive);
+                color: var(--ss-olive);
+            }
+            .ss-tr-step.active {
+                background: #F4EEEA;
+                border-color: var(--ss-terra);
+                color: var(--ss-terra);
+            }
+
+            .ss-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--ss-divider); border-radius: 12px; }
+            table.ss-table { width: 100%; border-collapse: collapse; background: var(--ss-card); }
+            table.ss-table th {
+                text-align: left;
+                padding: 11px 12px;
+                background: var(--ss-ivory);
+                color: var(--ss-muted);
+                font-size: 11.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                border-bottom: 1px solid var(--ss-divider);
+                white-space: nowrap;
+            }
+            table.ss-table td {
+                padding: 11px 12px;
+                border-bottom: 1px solid var(--ss-divider);
+                font-size: 13.5px;
+                vertical-align: middle;
+            }
+            table.ss-table tfoot td {
+                background: var(--ss-ivory);
+                font-weight: 700;
+                border-top: 1.5px solid var(--ss-border);
+                border-bottom: none;
+            }
+
+            .ss-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 90;
+                background: rgba(20, 19, 18, 0.52);
+                backdrop-filter: blur(5px);
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+            }
+            .ss-backdrop.open { display: flex; }
+            .ss-sheet {
+                width: 100%;
+                max-width: 500px;
+                background: var(--ss-card);
+                border: 1.5px solid var(--ss-border);
+                border-radius: 16px;
+                padding: 22px;
+                max-height: 88vh;
+                overflow-y: auto;
+            }
+            .ss-toast {
+                position: fixed;
+                top: 76px;
+                right: 20px;
+                max-width: 420px;
+                z-index: 120;
+                padding: 12px 18px;
+                border-radius: 12px;
+                background: #141312;
+                color: #FFFFFF;
+                font-size: 13.5px;
+                font-weight: 600;
+                opacity: 0;
+                transform: translateY(-8px);
+                pointer-events: none;
+                transition: all 0.2s ease;
+            }
+            .ss-toast.show { opacity: 1; transform: translateY(0); }
+        }
+
+        @layer theme {
+            html[data-theme="dark"] {
+                --ss-bg: #0B0B0E;
+                --ss-card: #141316;
+                --ss-ivory: #1D1B1F;
+                --ss-sand: #252229;
+                --ss-divider: #2B282E;
+                --ss-border: #5E5750;
+                --ss-text: #F7F3EC;
+                --ss-muted: #A8A095;
+                --ss-terra: #B5441C;
+                --ss-terra-soft: #23191C;
+                --ss-olive: #34D399;
+            }
+            html[data-theme="dark"] .ss-pill,
+            html[data-theme="dark"] .ss-chip {
+                background: #1D1B1F;
+                border-color: #2F2C33;
+            }
+            html[data-theme="dark"] .ss-pill-ok,
+            html[data-theme="dark"] .ss-chip-vis,
+            html[data-theme="dark"] .ss-tr-step.done {
+                color: #34D399;
+                border-color: #34D399;
+                background: #1D1B1F;
+            }
+            html[data-theme="dark"] .ss-pill-terra,
+            html[data-theme="dark"] .ss-chip-aud,
+            html[data-theme="dark"] .ss-chip-forb,
+            html[data-theme="dark"] .ss-tr-step.active {
+                color: #FB7185;
+                border-color: #FB7185;
+                background: #23191C;
+            }
+            html[data-theme="dark"] .ss-btn-olive {
+                background: #166534;
+                color: #FFFFFF;
+            }
+        }
+
+        @layer utilities {
+            .ss-hidden { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ss-header-wrap ss-header-wrap-2row">
+        <header class="ss-header ss-header-2row">
+            <a href="{% if public_mode %}/sponsorsync{% else %}/sponsorsync/brand/briefs{% endif %}" class="ss-brand">
+                <span class="ss-mark" aria-hidden="true">SS</span>
+                <span class="ss-brand-stack">
+                    <span class="ss-brand-wordmark">SponsorSync</span>
+                    <span class="ss-badge-neutral ss-brand-role-pill">{% if public_mode %}Brief Rapid Brand{% else %}Portal Brand{% endif %}</span>
+                </span>
+            </a>
+
+            <div class="ss-header-utils">
+                <span id="ss-header-tools-slot" class="ss-hdr-tools"></span>
+            </div>
+
+            <nav class="ss-header-nav" aria-label="Navigare Brand">
+                <button type="button" id="bb-tab-new" class="ss-tab-btn active" onclick="switchBrandTab('new')">Trimite Brief</button>
+                {% if not public_mode %}
+                <button type="button" id="bb-tab-list" class="ss-tab-btn" onclick="switchBrandTab('list')">
+                    Cereri &amp; Campanii <span id="bb-tab-count" class="ss-pill" style="padding:1px 7px;font-size:11px;">0</span>
+                </button>
+                {% else %}
+                <a href="/sponsorsync" class="ss-tab-btn">Autentificare</a>
+                {% endif %}
+            </nav>
+
+            <div class="ss-mobile-right">
+                <span id="ss-mobile-bell-slot"></span>
+                <button type="button" id="bb-burger-btn" class="ss-burger-btn" aria-expanded="false" aria-label="Meniu" onclick="openSheet('sheet-bb-mobile')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main class="ss-main">
+        <!-- =============================================================== -->
+        <!-- TAB 1: SMART DROP INTAKE -> AI AUTO-EXTRACTION -> MULTI-AGENCY  -->
+        <!-- =============================================================== -->
+        <section id="bb-view-new" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;">
+                    <div>
+                        <span class="ss-pill ss-pill-terra">1. Cerere Brand &rarr; Procesare Automată AI</span>
+                        <h1 class="ss-h1" style="margin-top:6px;">Trimite un Brief sau Draft de Contract către Agenție</h1>
+                        <p class="ss-muted" style="margin-top:4px;">Încarcă PDF/DOCX sau descrie ideea în 2–3 fraze. Aplicația extrage automat bugetul, regulile vizuale/audio și rivalii, apoi trimite brief-ul direct în Inbox-ul Agenției pentru alocarea creatorului.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                        <span id="bb-readiness-pill" class="ss-pill ss-pill-warn">Pregătire AI: 0/4</span>
+                        {% if brand_boot.demo_mode %}
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="fillDemoBrandBrief()">Exemplu Demo CitrusWave</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Smart Drop Zone (.pdf / .docx / .txt) -->
+                <div id="bb-dropzone" class="ss-dropzone" style="margin-top:16px;">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
+                        <span style="width:42px;height:42px;border-radius:10px;background:var(--ss-terra-soft);color:var(--ss-terra);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </span>
+                        <div>
+                            <strong style="font-size:14px;display:block;">Trage aici Brief-ul sau Contractul (.pdf / .docx)</strong>
+                            <span id="bb-file-status" class="ss-muted" style="font-size:12.5px;">Procesare strict în RAM (0 MB pe disc) &middot; Redactare PII GDPR Art. 9.5</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <label class="ss-btn ss-btn-secondary ss-btn-sm" style="cursor:pointer;">
+                            <input type="file" id="bb-file-input" accept=".pdf,.docx,.txt" class="ss-hidden" onchange="handleBrandBriefFile(this)">
+                            Alege Fișier PDF / DOCX
+                        </label>
+                        <a href="/static/samples/Brief_Contract_CitrusWave_2026.pdf" download class="ss-btn ss-btn-secondary ss-btn-sm" title="Descarcă PDF-ul demonstrativ fictiv">Descarcă PDF Demo</a>
+                    </div>
+                </div>
+
+                <!-- Free-form idea box + 1-click AI Parse -->
+                <div style="margin-top:14px;">
+                    <label for="bb-brief-text" class="ss-lbl">Ideea campaniei sau textul din brief / contract (editabil)</label>
+                    <textarea id="bb-brief-text" class="ss-textarea" style="margin-top:5px;" placeholder="Ex: Vrem un clip TikTok 9:16 la festival pentru CitrusWave, buget 3200 EUR, livrare până pe 19.12.2026, cod SUNSET20, Spark Ads 60 zile. Doza să fie vizibilă în primele 3s, fără FizzPop sau SodaMax în cadru, cu #ad obligatoriu." oninput="onBrandFormMutated()"></textarea>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                            <button type="button" id="bb-btn-ai-parse" class="ss-btn ss-btn-primary ss-btn-sm" onclick="runBrandAiExtract()">
+                                Procesează automat cu AI &rarr;
+                            </button>
+                            <span id="bb-ai-engine-pill" class="ss-pill ss-hidden"></span>
+                        </div>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="resetBrandBriefForm()">Resetează formular</button>
+                    </div>
+                </div>
+
+                <!-- Completeness Guard Warnings -->
+                <div id="bb-completeness-box" class="ss-card-ivory ss-hidden" style="margin-top:12px;border-left:3px solid var(--ss-terra);">
+                    <strong style="font-size:12.5px;color:var(--ss-terra);display:block;margin-bottom:4px;">Verificare Completitudine AI (pre-completat automat pentru a evita clarificările):</strong>
+                    <ul id="bb-completeness-list" style="padding-left:18px;font-size:12.5px;color:var(--ss-text);display:flex;flex-direction:column;gap:3px;"></ul>
+                </div>
+            </div>
+
+            <!-- Structured Executive Summary (Editable 1:1 source of truth) -->
+            <div class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                    <div>
+                        <h2 class="ss-h2">2. Parametri Comerciali &amp; Reguli Executabile (Sursă 1:1 Nemodificabilă)</h2>
+                        <p class="ss-muted">Datele confirmate aici ajung exact așa în Agenție, la Creator și pe Fișa PDF / Anexa Spark Ads.</p>
+                    </div>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="toggleCreatorPreview()">Previzualizează cum vede Creatorul</button>
+                </div>
+
+                <div class="ss-form-grid">
+                    <div class="ss-field">
+                        <label for="bb-title" class="ss-lbl">Titlu campanie *</label>
+                        <input type="text" id="bb-title" class="ss-input" placeholder="Ex: CitrusWave Festival Energy 9:16" oninput="onBrandFormMutated()">
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-brand" class="ss-lbl">Brand / Sponsor *</label>
+                        <input type="text" id="bb-brand" class="ss-input" value="{{ (current_user.profile_meta.brand_name if current_user and current_user.profile_meta else '') or '' }}" placeholder="Ex: CitrusWave" oninput="onBrandFormMutated()">
+                    </div>
+                    {% if public_mode %}
+                    <div class="ss-field">
+                        <label for="bb-email" class="ss-lbl">Email contact Brand *</label>
+                        <input type="email" id="bb-email" class="ss-input" placeholder="ex: marketing@brand.test" oninput="onBrandFormMutated()">
+                    </div>
+                    {% endif %}
+                    <div class="ss-field">
+                        <label for="bb-industry" class="ss-lbl">Categorie industrie</label>
+                        <select id="bb-industry" class="ss-select" onchange="onBrandIndustryChanged(this.value)">
+                            <option value="bauturi">Băuturi Răcoritoare / FMCG</option>
+                            <option value="festival">Festival &amp; Muzică Live</option>
+                            <option value="fintech">Fintech &amp; Plăți</option>
+                            <option value="beauty">Beauty &amp; Fashion</option>
+                            <option value="general" selected>General / Altă categorie</option>
+                        </select>
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-format" class="ss-lbl">Format livrabil</label>
+                        <select id="bb-format" class="ss-select" onchange="onBrandFormMutated()">
+                            <option value="tiktok_9_16">TikTok Vertical (9:16)</option>
+                            <option value="ig_reel">Instagram Reel (9:16)</option>
+                            <option value="yt_short">YouTube Short (9:16)</option>
+                            <option value="ig_story">Instagram Story (9:16)</option>
+                        </select>
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-budget" class="ss-lbl">Buget total (EUR) *</label>
+                        <input type="number" id="bb-budget" class="ss-input" min="50" step="50" placeholder="3200" oninput="onBrandFormMutated()">
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-deadline" class="ss-lbl">Termen limită livrare *</label>
+                        <input type="date" id="bb-deadline" class="ss-input" onchange="onBrandFormMutated()">
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-spark-days" class="ss-lbl">Drepturi Spark Ads (zile)</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <select id="bb-spark-days" class="ss-select" onchange="onSparkDaysChange()" style="flex:1;min-width:0;">
+                                <option value="30">30 zile</option>
+                                <option value="60" selected>60 zile (Recomandat)</option>
+                                <option value="90">90 zile</option>
+                                <option value="custom">Alt număr de zile (7–365)...</option>
+                            </select>
+                            <input type="number" id="bb-spark-days-custom" class="ss-input ss-hidden" min="7" max="365" step="1" value="45" placeholder="Zile" aria-label="Număr personalizat zile Spark Ads" oninput="onBrandFormMutated()" style="width:96px;flex-shrink:0;">
+                        </div>
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-promo" class="ss-lbl">Cod promoțional (opțional)</label>
+                        <input type="text" id="bb-promo" class="ss-input" placeholder="Ex: SUNSET20" oninput="onBrandFormMutated()">
+                    </div>
+                    <div class="ss-field">
+                        <label for="bb-region" class="ss-lbl">Regiune / Eveniment țintă</label>
+                        <input type="text" id="bb-region" class="ss-input" value="România" placeholder="Ex: România / Costinești" oninput="onBrandFormMutated()">
+                    </div>
+                </div>
+
+                <label style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;font-weight:600;cursor:pointer;">
+                    <input type="checkbox" id="bb-require-ad" checked style="width:18px;height:18px;accent-color:var(--ss-terra);" onchange="onBrandFormMutated()">
+                    <span>Necesită marcaj publicitar legal ANPC / CNA (#ad, #parteneriatplatit) &amp; clauză Anti-Deepfake</span>
+                </label>
+
+                <!-- 3 Editable Rule Tag Columns -->
+                <div class="ss-rules-grid" style="margin-top:16px;">
+                    <div class="ss-tag-box">
+                        <strong style="font-size:12.5px;color:var(--ss-olive);">1. De arătat în cadru (Vizual AI)</strong>
+                        <div id="bb-tags-vis" class="ss-tag-list"></div>
+                        <div style="display:flex;gap:6px;">
+                            <input type="text" id="bb-add-vis" class="ss-input" style="min-height:36px;padding:6px 10px;font-size:13px;" placeholder="Adaugă cerință vizuală..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBrandTag('visual');}">
+                            <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="addBrandTag('visual')">+</button>
+                        </div>
+                    </div>
+                    <div class="ss-tag-box">
+                        <strong style="font-size:12.5px;color:var(--ss-terra);">2. De rostit în audio (Voiceover)</strong>
+                        <div id="bb-tags-aud" class="ss-tag-list"></div>
+                        <div style="display:flex;gap:6px;">
+                            <input type="text" id="bb-add-aud" class="ss-input" style="min-height:36px;padding:6px 10px;font-size:13px;" placeholder="Adaugă mesaj audio..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBrandTag('audio');}">
+                            <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="addBrandTag('audio')">+</button>
+                        </div>
+                    </div>
+                    <div class="ss-tag-box">
+                        <strong style="font-size:12.5px;color:#B5441C;">3. Branduri rivale interzise (Brand Safety)</strong>
+                        <div id="bb-tags-forb" class="ss-tag-list"></div>
+                        <div style="display:flex;gap:6px;">
+                            <input type="text" id="bb-add-forb" class="ss-input" style="min-height:36px;padding:6px 10px;font-size:13px;" placeholder="Ex: FizzPop..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBrandTag('forbidden');}">
+                            <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="addBrandTag('forbidden')">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collapsible Creator Checklist Preview -->
+                <div id="bb-creator-preview" class="ss-card-ivory ss-hidden" style="margin-top:14px;">
+                    <strong style="font-size:13px;display:block;margin-bottom:8px;">Previzualizare exactă — ce va primi Creatorul pe telefon:</strong>
+                    <div id="bb-creator-preview-body" style="font-size:13px;color:var(--ss-muted);"></div>
+                </div>
+
+                <!-- Multi-Agency Selector & Submit CTA -->
+                <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ss-divider);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;">
+                    <div class="ss-field">
+                        <label class="ss-lbl">3. Trimite către agenția / agențiile partenere *</label>
+                        <div class="ss-msdd" id="bb-msdd-wrap">
+                            <button type="button" id="bb-msdd-trigger" class="ss-msdd-trigger" aria-expanded="false" onclick="toggleAgencyDropdown()">
+                                <span id="bb-msdd-lbl">Alege agențiile destinatare...</span>
+                                <span>&#9662;</span>
+                            </button>
+                            <div id="bb-msdd-panel" class="ss-msdd-panel">
+                                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                                    <input type="text" id="bb-msdd-search" class="ss-input" style="min-height:34px;padding:5px 10px;font-size:13px;" placeholder="Caută agenție..." oninput="renderAgencyChecklist()">
+                                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="selectAllAgencies(true)">Toate</button>
+                                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="selectAllAgencies(false)">Curăță</button>
+                                </div>
+                                <div id="bb-msdd-list" style="max-height:200px;overflow-y:auto;"></div>
+                            </div>
+                        </div>
+                        <div id="bb-selected-agencies-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+                    </div>
+
+                    <button type="button" id="bb-btn-submit" class="ss-btn ss-btn-primary" style="min-height:48px;padding:11px 24px;font-size:14.5px;" onclick="submitBrandBrief()">
+                        Trimite Brief către Agenție &rarr;
+                    </button>
+                </div>
+
+                <div id="bb-public-success" class="ss-card-ivory ss-hidden" style="margin-top:16px;border-left:4px solid var(--ss-olive);">
+                    <strong style="color:var(--ss-olive);font-size:15px;display:block;">Cererea ta a fost procesată și trimisă către Agenție!</strong>
+                    <p class="ss-muted" style="margin-top:4px;">Echipa agenției o vede deja în Inbox cu creatorii recomandați automat (fără conflicte de exclusivitate). După filmare vei primi linkul 1-Click de aprobare fără cont.</p>
+                    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="/sponsorsync" class="ss-btn ss-btn-primary ss-btn-sm">Intră în Workspace &rarr;</a>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="resetBrandBriefForm();document.getElementById('bb-public-success').classList.add('ss-hidden');">Trimite altă cerere</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% if not public_mode %}
+        <!-- =============================================================== -->
+        <!-- TAB 2: BRAND LIVE TRACKER & SENT BRIEFS TABLE                   -->
+        <!-- =============================================================== -->
+        <section id="bb-view-list" class="ss-hidden" style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Active & Approved Campaigns Tracker -->
+            <div class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+                    <div>
+                        <h2 class="ss-h2">Campaniile Mele Active &amp; Aprobări 1-Click</h2>
+                        <p class="ss-muted">Status în timp real de la alocarea creatorului până la semnarea SHA-256 și documentele fiscale.</p>
+                    </div>
+                    <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="refreshBrandData()">Sincronizează Live</button>
+                </div>
+                <div id="bb-campaigns-cards" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+
+            <!-- Sent Briefs Registry Table (Global Rule 5) -->
+            <div class="ss-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                    <div>
+                        <h2 class="ss-h2">Brief-urile Mele Trimise</h2>
+                        <p class="ss-muted">Status independent pe fiecare agenție selectată, export Brief PDF și redistribuire rapidă.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <input type="text" id="bb-tbl-search" class="ss-input" style="min-height:36px;width:210px;padding:6px 10px;font-size:13px;" placeholder="Caută titlu sau agenție..." oninput="renderBrandBriefsTable()">
+                        <select id="bb-tbl-status" class="ss-select" style="min-height:36px;width:160px;padding:6px 10px;font-size:13px;" onchange="renderBrandBriefsTable()">
+                            <option value="all">Toate statusurile</option>
+                            <option value="sent">Trimis</option>
+                            <option value="viewed">Vizualizat</option>
+                            <option value="converted">Campanie lansată</option>
+                            <option value="declined">Clarificări</option>
+                        </select>
+                        <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="exportBrandBriefsCsv()">Export CSV</button>
+                    </div>
+                </div>
+                <div class="ss-table-wrap">
+                    <table class="ss-table">
+                        <thead>
+                            <tr>
+                                <th>Brief / Brand</th>
+                                <th>Buget</th>
+                                <th>Termen</th>
+                                <th>Status per Agenție</th>
+                                <th>Acțiuni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bb-briefs-tbody"></tbody>
+                        <tfoot id="bb-briefs-tfoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Modal: Add Agencies to Existing Brief (Zero Native Popups - R03) -->
+    <div id="sheet-add-agencies" class="ss-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeSheet('sheet-add-agencies')">
+        <div class="ss-sheet">
+            <h3 class="ss-h2" style="margin-bottom:6px;">Trimite brief-ul și către alte agenții</h3>
+            <p class="ss-muted" style="margin-bottom:14px;">Selectează agențiile suplimentare care vor primi exact același brief 1:1.</p>
+            <div id="bb-add-ag-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="closeSheet('sheet-add-agencies')">Anulează</button>
+                <button type="button" id="bb-btn-confirm-add-ag" class="ss-btn ss-btn-primary ss-btn-sm" onclick="confirmAddAgencies()">Trimite acum</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Sheet -->
+    <div id="sheet-bb-mobile" class="ss-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeSheet('sheet-bb-mobile')">
+        <div class="ss-sheet">
+            <h3 class="ss-h2" style="margin-bottom:12px;">SponsorSync Portal Brand</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" class="ss-btn ss-btn-primary" onclick="closeSheet('sheet-bb-mobile');switchBrandTab('new');">Trimite Brief Nou</button>
+                {% if not public_mode %}
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="closeSheet('sheet-bb-mobile');switchBrandTab('list');">Cereri &amp; Campanii</button>
+                {% endif %}
+                <div id="ss-mobile-tools-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <button type="button" class="ss-btn ss-btn-secondary" onclick="closeSheet('sheet-bb-mobile')">Închide</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ss-toast" class="ss-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        window.SS_CURRENT_USER = {{ current_user | tojson if current_user else 'null' }};
+        window.BB_BOOT = {{ brand_boot | tojson }};
+    </script>
+    <script src="/static/js/sponsorsync_core.js?v={{ ss_asset_ver }}"></script>
+    <script src="/static/js/sponsorsync_ui.js?v={{ ss_asset_ver }}"></script>
+    <script>
+        var bbState = {
+            agencies: (window.BB_BOOT && window.BB_BOOT.agencies) || [],
+            briefs: (window.BB_BOOT && window.BB_BOOT.briefs) || [],
+            campaigns: (window.BB_BOOT && window.BB_BOOT.campaigns) || [],
+            rivals: (window.BB_BOOT && window.BB_BOOT.industry_rivals) || {},
+            publicMode: !!(window.BB_BOOT && window.BB_BOOT.public_mode),
+            selectedAgencies: [],
+            rules: { visual: [], audio: [], forbidden: [] },
+            completenessWarnings: [],
+            aiSource: 'manual',
+            sourceFilename: '',
+            clientRequestId: '',
+            addAgBriefId: null
+        };
+
+        function esc(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function showToast(msg) {
+            var el = document.getElementById('ss-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._bbToastTimer);
+            window._bbToastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3600);
+        }
+        function openSheet(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('open');
+        }
+        function closeSheet(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+        document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape') {
+                closeSheet('sheet-add-agencies');
+                closeSheet('sheet-bb-mobile');
+                var p = document.getElementById('bb-msdd-panel');
+                if (p) p.classList.remove('open');
+            }
+        });
+        document.addEventListener('click', function(e){
+            var wrap = document.getElementById('bb-msdd-wrap');
+            var panel = document.getElementById('bb-msdd-panel');
+            if (wrap && panel && panel.classList.contains('open') && !wrap.contains(e.target)) {
+                panel.classList.remove('open');
+            }
+        });
+
+        function switchBrandTab(tab) {
+            var vNew = document.getElementById('bb-view-new');
+            var vList = document.getElementById('bb-view-list');
+            var tNew = document.getElementById('bb-tab-new');
+            var tList = document.getElementById('bb-tab-list');
+            if (tab === 'list' && vList) {
+                vNew.classList.add('ss-hidden');
+                vList.classList.remove('ss-hidden');
+                if (tNew) tNew.classList.remove('active');
+                if (tList) tList.classList.add('active');
+                renderBrandCampaigns();
+                renderBrandBriefsTable();
+            } else {
+                vNew.classList.remove('ss-hidden');
+                if (vList) vList.classList.add('ss-hidden');
+                if (tNew) tNew.classList.add('active');
+                if (tList) tList.classList.remove('active');
+            }
+        }
+
+        function setDefaultDeadline() {
+            var dl = document.getElementById('bb-deadline');
+            if (dl && !dl.value) {
+                var d = new Date(Date.now() + 5 * 86400000);
+                dl.value = d.toISOString().slice(0, 10);
+            }
+        }
+
+        function renderTags() {
+            var map = [
+                { key: 'visual', el: 'bb-tags-vis', cls: 'ss-chip-vis' },
+                { key: 'audio', el: 'bb-tags-aud', cls: 'ss-chip-aud' },
+                { key: 'forbidden', el: 'bb-tags-forb', cls: 'ss-chip-forb' }
+            ];
+            map.forEach(function(cfg) {
+                var box = document.getElementById(cfg.el);
+                if (!box) return;
+                var list = bbState.rules[cfg.key] || [];
+                if (!list.length) {
+                    box.innerHTML = '<span class="ss-muted" style="font-size:12px;">Nicio etichetă încă</span>';
+                    return;
+                }
+                box.innerHTML = list.map(function(txt, idx){
+                    return '<span class="ss-chip ' + cfg.cls + '">' + esc(txt) +
+                        '<button type="button" aria-label="Elimină" onclick="removeBrandTag(\'' + cfg.key + '\',' + idx + ')">&times;</button></span>';
+                }).join('');
+            });
+            updateReadinessScore();
+            renderCreatorPreviewBody();
+        }
+
+        function addBrandTag(kind) {
+            var idMap = { visual: 'bb-add-vis', audio: 'bb-add-aud', forbidden: 'bb-add-forb' };
+            var inp = document.getElementById(idMap[kind]);
+            if (!inp) return;
+            var v = (inp.value || '').trim();
+            if (!v) return;
+            if (bbState.rules[kind].indexOf(v) === -1) {
+                bbState.rules[kind].push(v);
+            }
+            inp.value = '';
+            renderTags();
+            saveDraftLocal();
+        }
+
+        function removeBrandTag(kind, idx) {
+            bbState.rules[kind].splice(idx, 1);
+            renderTags();
+            saveDraftLocal();
+        }
+
+        function onBrandIndustryChanged(cat) {
+            if (!bbState.rules.forbidden.length && bbState.rivals[cat]) {
+                bbState.rules.forbidden = bbState.rivals[cat].slice(0, 4);
+                renderTags();
+            }
+            onBrandFormMutated();
+        }
+
+        function updateReadinessScore() {
+            var score = 0;
+            var titleOk = !!((document.getElementById('bb-title') || {}).value || '').trim();
+            var brandOk = !!((document.getElementById('bb-brand') || {}).value || '').trim();
+            var budOk = parseFloat(((document.getElementById('bb-budget') || {}).value || '0')) > 0;
+            var dlOk = !!((document.getElementById('bb-deadline') || {}).value || '').trim();
+            if (titleOk && brandOk && budOk && dlOk) score += 1;
+            if (bbState.rules.visual.length > 0) score += 1;
+            if (bbState.rules.audio.length > 0) score += 1;
+            if (bbState.rules.forbidden.length > 0) score += 1;
+            var pill = document.getElementById('bb-readiness-pill');
+            if (pill) {
+                pill.textContent = 'Pregătire AI: ' + score + '/4';
+                pill.className = 'ss-pill ' + (score === 4 ? 'ss-pill-ok' : (score >= 2 ? 'ss-pill-warn' : 'ss-pill-terra'));
+            }
+        }
+
+        function renderCreatorPreviewBody() {
+            var el = document.getElementById('bb-creator-preview-body');
+            if (!el) return;
+            var t = ((document.getElementById('bb-title') || {}).value || 'Titlu campanie').trim();
+            var b = ((document.getElementById('bb-brand') || {}).value || 'Brand').trim();
+            var vis = bbState.rules.visual.map(function(x){ return '&#9744; ' + esc(x); }).join('<br>') || '<em>Nicio regulă vizuală</em>';
+            var aud = bbState.rules.audio.map(function(x){ return '&#9744; ' + esc(x); }).join('<br>') || '<em>Nicio regulă audio</em>';
+            var forb = bbState.rules.forbidden.map(function(x){ return 'Fără ' + esc(x); }).join(' &middot; ') || 'Standard';
+            el.innerHTML = '<div style="font-weight:700;color:var(--ss-text);margin-bottom:6px;">' + esc(b) + ' &middot; ' + esc(t) + '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">' +
+                '<div><strong style="color:var(--ss-olive);">De arătat:</strong><br>' + vis + '</div>' +
+                '<div><strong style="color:var(--ss-terra);">De rostit:</strong><br>' + aud + '</div>' +
+                '<div><strong style="color:#B5441C;">De evitat:</strong><br>' + esc(forb) + '</div></div>';
+        }
+
+        function toggleCreatorPreview() {
+            var el = document.getElementById('bb-creator-preview');
+            if (!el) return;
+            renderCreatorPreviewBody();
+            el.classList.toggle('ss-hidden');
+        }
+
+        function toggleAgencyDropdown() {
+            var p = document.getElementById('bb-msdd-panel');
+            if (!p) return;
+            p.classList.toggle('open');
+            var trig = document.getElementById('bb-msdd-trigger');
+            if (trig) trig.setAttribute('aria-expanded', p.classList.contains('open') ? 'true' : 'false');
+            if (p.classList.contains('open')) renderAgencyChecklist();
+        }
+
+        function renderAgencyChecklist() {
+            var listEl = document.getElementById('bb-msdd-list');
+            if (!listEl) return;
+            var q = ((document.getElementById('bb-msdd-search') || {}).value || '').trim().toLowerCase();
+            var filtered = bbState.agencies.filter(function(ag){
+                return !q || (ag.name || '').toLowerCase().indexOf(q) !== -1;
+            });
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="ss-muted" style="padding:8px;">Nicio agenție găsită.</div>';
+                return;
+            }
+            listEl.innerHTML = filtered.map(function(ag){
+                var chk = bbState.selectedAgencies.indexOf(ag.id) !== -1 ? 'checked' : '';
+                return '<label class="ss-msdd-item">' +
+                    '<span style="display:inline-flex;align-items:center;gap:8px;">' +
+                    '<input type="checkbox" ' + chk + ' onchange="toggleAgencyId(' + ag.id + ', this.checked)" style="width:17px;height:17px;accent-color:var(--ss-terra);">' +
+                    '<span>' + esc(ag.name) + '</span></span>' +
+                    '<span class="ss-pill">' + (ag.active_creators_count || 0) + ' creatori</span>' +
+                    '</label>';
+            }).join('');
+        }
+
+        function toggleAgencyId(id, checked) {
+            var idx = bbState.selectedAgencies.indexOf(id);
+            if (checked && idx === -1) bbState.selectedAgencies.push(id);
+            if (!checked && idx !== -1) bbState.selectedAgencies.splice(idx, 1);
+            renderSelectedAgenciesUI();
+        }
+
+        function selectAllAgencies(all) {
+            bbState.selectedAgencies = all ? bbState.agencies.map(function(a){ return a.id; }) : [];
+            renderAgencyChecklist();
+            renderSelectedAgenciesUI();
+        }
+
+        function renderSelectedAgenciesUI() {
+            var lbl = document.getElementById('bb-msdd-lbl');
+            var pills = document.getElementById('bb-selected-agencies-pills');
+            var chosen = bbState.agencies.filter(function(a){ return bbState.selectedAgencies.indexOf(a.id) !== -1; });
+            if (lbl) {
+                lbl.textContent = chosen.length === 0
+                    ? 'Alege agențiile destinatare...'
+                    : (chosen.length === 1 ? chosen[0].name : chosen.length + ' agenții selectate');
+            }
+            if (pills) {
+                pills.innerHTML = chosen.map(function(a){
+                    return '<span class="ss-chip">' + esc(a.name) + ' (' + (a.active_creators_count || 0) + ' creatori)' +
+                        '<button type="button" onclick="toggleAgencyId(' + a.id + ', false)">&times;</button></span>';
+                }).join('');
+            }
+        }
+
+        function applyParsedBrief(d, filenameLabel) {
+            if (!d) return;
+            if (d.suggested_title) document.getElementById('bb-title').value = d.suggested_title;
+            if (d.suggested_brand) document.getElementById('bb-brand').value = d.suggested_brand;
+            if (d.industry_category) document.getElementById('bb-industry').value = d.industry_category;
+            if (d.deliverable_format) document.getElementById('bb-format').value = d.deliverable_format;
+            if (d.budget_eur && Number(d.budget_eur) > 0) document.getElementById('bb-budget').value = Math.round(Number(d.budget_eur));
+            if (d.deadline_date) document.getElementById('bb-deadline').value = d.deadline_date;
+            if (d.spark_days) {
+                setBrandSparkDaysValue(d.spark_days);
+            }
+            if (d.promo_code) document.getElementById('bb-promo').value = d.promo_code;
+            if (d.target_region) document.getElementById('bb-region').value = d.target_region;
+            if (d.extracted_text) document.getElementById('bb-brief-text').value = d.extracted_text;
+            document.getElementById('bb-require-ad').checked = (d.require_ad_disclosure !== false);
+
+            bbState.rules.visual = Array.isArray(d.rules_visual) ? d.rules_visual.slice() : [];
+            bbState.rules.audio = Array.isArray(d.rules_audio) ? d.rules_audio.slice() : [];
+            bbState.rules.forbidden = Array.isArray(d.rules_forbidden) ? d.rules_forbidden.slice() : [];
+            bbState.completenessWarnings = Array.isArray(d.completeness_warnings) ? d.completeness_warnings.slice() : [];
+            bbState.aiSource = d.source || 'gemini_rest';
+            if (filenameLabel) bbState.sourceFilename = filenameLabel;
+
+            var engPill = document.getElementById('bb-ai-engine-pill');
+            if (engPill) {
+                engPill.textContent = d.engine_label || 'Gemini AI Live';
+                engPill.className = 'ss-pill ' + ((d.source === 'gemini_rest') ? 'ss-pill-ok' : 'ss-pill-warn');
+            }
+            var cBox = document.getElementById('bb-completeness-box');
+            var cList = document.getElementById('bb-completeness-list');
+            if (cBox && cList) {
+                if (bbState.completenessWarnings.length) {
+                    cList.innerHTML = bbState.completenessWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('');
+                    cBox.classList.remove('ss-hidden');
+                } else {
+                    cBox.classList.add('ss-hidden');
+                }
+            }
+            renderTags();
+            saveDraftLocal();
+        }
+
+        async function handleBrandBriefFile(input) {
+            var file = input && input.files && input.files[0];
+            if (!file) return;
+            await uploadBriefFileObj(file);
+            input.value = '';
+        }
+
+        async function uploadBriefFileObj(file) {
+            var st = document.getElementById('bb-file-status');
+            if (st) st.textContent = 'Se extrage și se analizează ' + file.name + ' cu AI...';
+            var fd = new FormData();
+            fd.append('file', file);
+            fd.append('brand_name', ((document.getElementById('bb-brand') || {}).value || '').trim());
+            fd.append('industry_category', ((document.getElementById('bb-industry') || {}).value || 'general').trim());
+            var endpoint = bbState.publicMode ? '/api/sponsorsync/public/parse-brief' : '/api/sponsorsync/parse-brief';
+            try {
+                var res = await fetch(endpoint, { method: 'POST', body: fd });
+                var data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.message || 'Nu am putut procesa documentul.');
+                    if (st) st.textContent = data.message || 'Eroare la citirea documentului.';
+                    return;
+                }
+                applyParsedBrief(data.data, file.name);
+                if (st) st.textContent = 'Extras automat din ' + file.name + ' (' + (data.data.engine_label || 'AI') + ')';
+                showToast('Brief-ul din ' + file.name + ' a fost procesat automat!');
+            } catch (err) {
+                showToast('Eroare de conexiune la procesarea documentului.');
+            }
+        }
+
+        async function runBrandAiExtract() {
+            var txt = ((document.getElementById('bb-brief-text') || {}).value || '').trim();
+            if (!txt) {
+                showToast('Scrie ideea campaniei (2–3 fraze) sau încarcă un PDF/DOCX mai întâi.');
+                return;
+            }
+            var btn = document.getElementById('bb-btn-ai-parse');
+            if (btn) { btn.disabled = true; btn.textContent = 'Se analizează cu AI...'; }
+            var endpoint = bbState.publicMode ? '/api/sponsorsync/public/parse-brief' : '/api/sponsorsync/parse-brief';
+            try {
+                var res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        brief_text: txt,
+                        brand_name: ((document.getElementById('bb-brand') || {}).value || '').trim(),
+                        industry_category: ((document.getElementById('bb-industry') || {}).value || 'general').trim()
+                    })
+                });
+                var data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.message || 'Eroare la analiza AI.');
+                    return;
+                }
+                applyParsedBrief(data.data, bbState.sourceFilename);
+                showToast('Cererea a fost structurată automat — verifică și trimite către Agenție!');
+            } catch (e) {
+                showToast('Eroare de rețea la analiza AI.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = 'Procesează automat cu AI &rarr;'; }
+            }
+        }
+
+        function fillDemoBrandBrief() {
+            var d = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+            applyParsedBrief({
+                suggested_title: 'CitrusWave Festival Energy — Activare 9:16',
+                suggested_brand: 'CitrusWave',
+                industry_category: 'bauturi',
+                deliverable_format: 'tiktok_9_16',
+                budget_eur: 3200,
+                deadline_date: d,
+                spark_days: 60,
+                target_region: 'România / Festival Costinești',
+                promo_code: 'SUNSET20',
+                require_ad_disclosure: true,
+                extracted_text: 'Campanie oficială CitrusWave Festival Energy (buget 3.200 EUR, Spark Ads 60 zile). Creatorul arată clar doza CitrusWave rece în primele 3 secunde (minim 2s în prim-plan, etichetă neoglindită), menționează în audio „CitrusWave ține energia sus toată noaptea la festival” și codul SUNSET20. Strict fără branduri rivale FizzPop, SodaMax, VoltZero sau SparkleUp în cadru sau fundal. Marcaj #ad ANPC obligatoriu.',
+                rules_visual: [
+                    'Doza CitrusWave vizibilă clar în primele 3s (>= 2s)',
+                    'Eticheta orientată corect (fără efect oglindă selfie)',
+                    'Cadru dinamic de festival / lumină caldă de vară'
+                ],
+                rules_audio: [
+                    'Mențiune verbală clară a numelui „CitrusWave”',
+                    'Mesaj: „CitrusWave ține energia sus toată noaptea” + cod SUNSET20'
+                ],
+                rules_forbidden: ['FizzPop', 'SodaMax', 'VoltZero', 'SparkleUp'],
+                completeness_warnings: ['Toți parametrii comerciali și clauzele Brand Safety sunt complete (4/4).'],
+                source: 'gemini_rest',
+                engine_label: 'Brief Demo Pregătit'
+            }, 'Brief_Contract_CitrusWave_2026.pdf');
+            var st = document.getElementById('bb-file-status');
+            if (st) st.textContent = 'Încărcat Brief_Contract_CitrusWave_2026.pdf (Demo fictiv gata de trimis)';
+            showToast('Exemplu Demo CitrusWave încărcat — apasă „Trimite Brief către Agenție”!');
+        }
+
+        function getBrandSparkDaysValue() {
+            var sp = document.getElementById('bb-spark-days');
+            var cust = document.getElementById('bb-spark-days-custom');
+            if (!sp) return 60;
+            if (sp.value === 'custom') {
+                var n = parseInt((cust && cust.value) || '60', 10);
+                if (!Number.isFinite(n)) n = 60;
+                return Math.max(7, Math.min(365, n));
+            }
+            return parseInt(sp.value || '60', 10) || 60;
+        }
+        function setBrandSparkDaysValue(rawVal) {
+            var sp = document.getElementById('bb-spark-days');
+            var cust = document.getElementById('bb-spark-days-custom');
+            if (!sp) return;
+            var n = parseInt(rawVal || '60', 10);
+            if (!Number.isFinite(n)) n = 60;
+            n = Math.max(7, Math.min(365, n));
+            var sv = String(n);
+            if (['30', '60', '90'].indexOf(sv) !== -1) {
+                sp.value = sv;
+                if (cust) cust.classList.add('ss-hidden');
+            } else {
+                sp.value = 'custom';
+                if (cust) {
+                    cust.value = sv;
+                    cust.classList.remove('ss-hidden');
+                }
+            }
+        }
+        function onSparkDaysChange() {
+            var sp = document.getElementById('bb-spark-days');
+            var cust = document.getElementById('bb-spark-days-custom');
+            if (sp && cust) {
+                var isCustom = (sp.value === 'custom');
+                cust.classList.toggle('ss-hidden', !isCustom);
+                if (isCustom && !cust.value) cust.value = '45';
+            }
+            onBrandFormMutated();
+        }
+
+        function resetBrandBriefForm() {
+            ['bb-title','bb-budget','bb-promo','bb-brief-text'].forEach(function(id){
+                var el = document.getElementById(id); if (el) el.value = '';
+            });
+            setBrandSparkDaysValue(60);
+            bbState.rules = { visual: [], audio: [], forbidden: [] };
+            bbState.completenessWarnings = [];
+            bbState.sourceFilename = '';
+            bbState.aiSource = 'manual';
+            bbState.clientRequestId = '';
+            setDefaultDeadline();
+            var cb = document.getElementById('bb-completeness-box');
+            if (cb) cb.classList.add('ss-hidden');
+            var ep = document.getElementById('bb-ai-engine-pill');
+            if (ep) ep.classList.add('ss-hidden');
+            renderTags();
+            try { localStorage.removeItem(draftStorageKey()); } catch (e) {}
+        }
+
+        function draftStorageKey() {
+            var uid = (window.SS_CURRENT_USER && window.SS_CURRENT_USER.id) ? window.SS_CURRENT_USER.id : 'pub';
+            return 'ss_brand_brief_draft_' + uid;
+        }
+        function saveDraftLocal() {
+            try {
+                localStorage.setItem(draftStorageKey(), JSON.stringify({
+                    title: (document.getElementById('bb-title') || {}).value || '',
+                    brand_name: (document.getElementById('bb-brand') || {}).value || '',
+                    industry_category: (document.getElementById('bb-industry') || {}).value || 'general',
+                    deliverable_format: (document.getElementById('bb-format') || {}).value || 'tiktok_9_16',
+                    budget_eur: (document.getElementById('bb-budget') || {}).value || '',
+                    deadline_date: (document.getElementById('bb-deadline') || {}).value || '',
+                    spark_days: String(getBrandSparkDaysValue()),
+                    promo_code: (document.getElementById('bb-promo') || {}).value || '',
+                    target_region: (document.getElementById('bb-region') || {}).value || 'România',
+                    brief_raw_text: (document.getElementById('bb-brief-text') || {}).value || '',
+                    rules: bbState.rules
+                }));
+            } catch (e) {}
+        }
+        function onBrandFormMutated() {
+            updateReadinessScore();
+            renderCreatorPreviewBody();
+            saveDraftLocal();
+        }
+
+        async function submitBrandBrief() {
+            var title = ((document.getElementById('bb-title') || {}).value || '').trim();
+            var brand = ((document.getElementById('bb-brand') || {}).value || '').trim();
+            var budget = parseFloat(((document.getElementById('bb-budget') || {}).value || '0'));
+            var deadline = ((document.getElementById('bb-deadline') || {}).value || '').trim();
+            if (!title || !brand || !(budget > 0) || !deadline) {
+                showToast('Completează Titlul, Brandul, Bugetul (> 0 EUR) și Termenul limită (sau apasă Procesează cu AI).');
+                return;
+            }
+            if (!bbState.selectedAgencies.length) {
+                showToast('Selectează cel puțin o agenție destinatară.');
+                return;
+            }
+            if (!bbState.clientRequestId) {
+                bbState.clientRequestId = 'bb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+            }
+            var btn = document.getElementById('bb-btn-submit');
+            if (btn) { btn.disabled = true; btn.textContent = 'Se trimite...'; }
+            var payload = {
+                client_request_id: bbState.clientRequestId,
+                title: title,
+                brand_name: brand,
+                brand_email: ((document.getElementById('bb-email') || {}).value || '').trim(),
+                industry_category: (document.getElementById('bb-industry') || {}).value || 'general',
+                deliverable_format: (document.getElementById('bb-format') || {}).value || 'tiktok_9_16',
+                budget_eur: budget,
+                deadline_date: deadline,
+                spark_days: getBrandSparkDaysValue(),
+                promo_code: ((document.getElementById('bb-promo') || {}).value || '').trim(),
+                target_region: ((document.getElementById('bb-region') || {}).value || 'România').trim(),
+                require_ad_disclosure: !!(document.getElementById('bb-require-ad') || {}).checked,
+                brief_raw_text: ((document.getElementById('bb-brief-text') || {}).value || '').trim(),
+                source_filename: bbState.sourceFilename || '',
+                ai_source: bbState.aiSource || 'manual',
+                completeness_warnings: bbState.completenessWarnings || [],
+                rules_visual: bbState.rules.visual,
+                rules_audio: bbState.rules.audio,
+                rules_forbidden: bbState.rules.forbidden,
+                agency_ids: bbState.selectedAgencies
+            };
+            var endpoint = bbState.publicMode ? '/api/sponsorsync/public/brand-briefs' : '/api/sponsorsync/brand/briefs';
+            try {
+                var res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                var data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.message || 'Nu am putut trimite brief-ul.');
+                    return;
+                }
+                bbState.clientRequestId = '';
+                try { localStorage.removeItem(draftStorageKey()); } catch (e) {}
+                if (bbState.publicMode) {
+                    document.getElementById('bb-public-success').classList.remove('ss-hidden');
+                    showToast('Brief trimis către Agenție cu succes!');
+                } else {
+                    bbState.briefs = data.briefs || bbState.briefs;
+                    bbState.campaigns = data.campaigns || bbState.campaigns;
+                    updateTabCounter();
+                    resetBrandBriefForm();
+                    showToast('Brief trimis 1:1 către ' + (data.dispatches_count || 1) + ' agenție/agenții! Acum poți urmări statusul live.');
+                    switchBrandTab('list');
+                }
+            } catch (err) {
+                showToast('Eroare de rețea la trimiterea brief-ului.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = 'Trimite Brief către Agenție &rarr;'; }
+            }
+        }
+
+        function updateTabCounter() {
+            var el = document.getElementById('bb-tab-count');
+            if (el) el.textContent = String((bbState.briefs || []).length + (bbState.campaigns || []).length);
+        }
+
+        function statusLabelRo(st) {
+            var map = {
+                sent: 'Trimis',
+                viewed: 'Vizualizat',
+                converted: 'Campanie lansată',
+                declined: 'Clarificări',
+                waiting_upload: 'Așteaptă clip',
+                draft_checked: 'În audit AI',
+                submitted_to_agency: 'Pre-aprobare Agenție',
+                submitted_to_brand: 'Gata de Aprobare 1-Click',
+                changes_requested: 'Ajustări cerute',
+                approved: 'Aprobat SHA-256'
+            };
+            return map[st] || st;
+        }
+
+        function renderBrandCampaigns() {
+            var box = document.getElementById('bb-campaigns-cards');
+            if (!box) return;
+            if (!bbState.campaigns.length) {
+                box.innerHTML = '<div class="ss-card-ivory ss-muted">Nicio campanie lansată încă. Trimite primul brief în tab-ul „Trimite Brief” — imediat ce agenția alocă creatorul, campania apare aici cu status live.</div>';
+                return;
+            }
+            box.innerHTML = bbState.campaigns.map(function(c){
+                var delivs = c.deliverables || [];
+                var hasDeliv = delivs.length > 0;
+                var anyUploaded = delivs.some(function(d){ return d.version_number > 0; });
+                var anyReady = delivs.some(function(d){ return d.status === 'submitted_to_brand'; });
+                var allApproved = hasDeliv && delivs.every(function(d){ return d.status === 'approved'; });
+
+                var delivHtml = delivs.map(function(d){
+                    var stCls = d.status === 'approved' ? 'ss-pill-ok' : (d.status === 'submitted_to_brand' ? 'ss-pill-terra' : 'ss-pill-warn');
+                    var hookTag = d.hook_score > 0 ? ('<span class="ss-pill">Hook 3s: ' + d.hook_score + '/100</span>') : '';
+                    var docs = d.status === 'approved'
+                        ? ('<a href="' + esc(d.pdf_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">PDF SHA-256</a>' +
+                           '<a href="' + esc(d.docx_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">DOCX</a>' +
+                           '<a href="' + esc(d.efactura_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">e-Factura XML</a>')
+                        : '';
+                    var mainCta = d.status === 'submitted_to_brand'
+                        ? '<a href="' + esc(d.review_url) + '" class="ss-btn ss-btn-olive ss-btn-sm">Aprobă 1-Click &rarr;</a>'
+                        : '<a href="' + esc(d.review_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">Deschide Livrabil &rarr;</a>';
+                    return '<div class="ss-card-ivory" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">' +
+                        '<div><strong>' + esc(d.creator_name) + '</strong> <span class="ss-muted">(' + esc(d.creator_handle) + ')</span> ' +
+                        '<span class="ss-pill ' + stCls + '">' + esc(statusLabelRo(d.status)) + '</span> ' + hookTag + '</div>' +
+                        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + mainCta + docs + '</div></div>';
+                }).join('') || '<div class="ss-muted" style="font-size:13px;">Agenția finalizează alocarea creatorilor.</div>';
+
+                return '<div class="ss-card-ivory" style="background:var(--ss-card);">' +
+                    '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+                    '<div><strong style="font-size:16px;">' + esc(c.title) + '</strong>' +
+                    '<div class="ss-muted">' + esc(c.agency_name) + ' &middot; Buget ' + Math.round(c.budget_eur) + ' EUR &middot; Termen ' + esc(c.deadline_display) + '</div></div>' +
+                    '<a href="' + esc(c.hub_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">Panou Campanie &rarr;</a>' +
+                    '</div>' +
+                    '<div class="ss-tracker-steps">' +
+                        '<div class="ss-tr-step done">1. Brief Trimis</div>' +
+                        '<div class="ss-tr-step ' + (hasDeliv ? 'done' : 'active') + '">2. Creator Alocat</div>' +
+                        '<div class="ss-tr-step ' + (anyUploaded ? 'done' : (hasDeliv ? 'active' : '')) + '">3. Audit AI 9:16</div>' +
+                        '<div class="ss-tr-step ' + (allApproved ? 'done' : (anyReady ? 'active' : '')) + '">4. Aprobare 1-Click</div>' +
+                        '<div class="ss-tr-step ' + (allApproved ? 'done' : '') + '">5. SHA-256 &amp; Acte</div>' +
+                    '</div>' +
+                    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">' + delivHtml + '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function renderBrandBriefsTable() {
+            var tb = document.getElementById('bb-briefs-tbody');
+            var tf = document.getElementById('bb-briefs-tfoot');
+            if (!tb) return;
+            var q = ((document.getElementById('bb-tbl-search') || {}).value || '').trim().toLowerCase();
+            var stFilter = ((document.getElementById('bb-tbl-status') || {}).value || 'all');
+            var rows = (bbState.briefs || []).filter(function(b){
+                var disps = b.dispatches || [];
+                var matchQ = !q || (b.title || '').toLowerCase().indexOf(q) !== -1 ||
+                    disps.some(function(d){ return (d.agency_name || '').toLowerCase().indexOf(q) !== -1; });
+                var matchSt = stFilter === 'all' || disps.some(function(d){ return d.status === stFilter; });
+                return matchQ && matchSt;
+            });
+            if (!rows.length) {
+                tb.innerHTML = '<tr><td colspan="5" class="ss-muted" style="text-align:center;padding:20px;">Niciun brief trimis încă.</td></tr>';
+                if (tf) tf.innerHTML = '';
+                return;
+            }
+            var totalEur = 0;
+            tb.innerHTML = rows.map(function(b){
+                totalEur += Number(b.budget_eur || 0);
+                var dispHtml = (b.dispatches || []).map(function(d){
+                    var cls = d.status === 'converted' ? 'ss-pill-ok' : (d.status === 'viewed' ? 'ss-pill-warn' : (d.status === 'declined' ? 'ss-pill-terra' : ''));
+                    var openBtn = d.campaign_url ? (' <a href="' + esc(d.campaign_url) + '" style="color:var(--ss-terra);font-weight:700;text-decoration:none;">Deschide &rarr;</a>') : '';
+                    return '<div style="margin-bottom:4px;"><span class="ss-pill ' + cls + '">' + esc(d.agency_name) + ': ' + esc(statusLabelRo(d.status)) + '</span>' + openBtn + '</div>';
+                }).join('');
+                return '<tr>' +
+                    '<td><strong>' + esc(b.title) + '</strong><div class="ss-muted" style="font-size:12px;">' + esc(b.brand_name) + ' &middot; ' + esc(b.created_at) + '</div></td>' +
+                    '<td style="white-space:nowrap;font-weight:700;">' + Math.round(b.budget_eur || 0) + ' EUR</td>' +
+                    '<td style="white-space:nowrap;">' + esc(b.deadline_display) + '</td>' +
+                    '<td>' + dispHtml + '</td>' +
+                    '<td style="white-space:nowrap;"><div style="display:flex;gap:6px;flex-wrap:nowrap;">' +
+                        '<a href="' + esc(b.pdf_url) + '" class="ss-btn ss-btn-secondary ss-btn-sm">PDF</a>' +
+                        '<button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="duplicateBrandBrief(' + b.id + ')">Duplică</button>' +
+                        '<button type="button" class="ss-btn ss-btn-secondary ss-btn-sm" onclick="openAddAgenciesModal(' + b.id + ')">+ Agenții</button>' +
+                    '</div></td></tr>';
+            }).join('');
+            if (tf) {
+                tf.innerHTML = '<tr><td>Total (' + rows.length + ' brief-uri)</td><td>' + Math.round(totalEur) + ' EUR</td><td colspan="3"></td></tr>';
+            }
+        }
+
+        function duplicateBrandBrief(briefId) {
+            var b = bbState.briefs.find(function(x){ return x.id === briefId; });
+            if (!b) return;
+            applyParsedBrief({
+                suggested_title: b.title + ' (Copie)',
+                suggested_brand: b.brand_name,
+                industry_category: b.industry_category,
+                deliverable_format: b.deliverable_format,
+                budget_eur: b.budget_eur,
+                deadline_date: b.deadline_date,
+                spark_days: b.spark_days,
+                target_region: b.target_region,
+                promo_code: b.promo_code,
+                require_ad_disclosure: b.require_ad_disclosure,
+                extracted_text: b.brief_raw_text,
+                rules_visual: b.rules_visual,
+                rules_audio: b.rules_audio,
+                rules_forbidden: b.rules_forbidden,
+                source: 'manual',
+                engine_label: 'Duplicat din Brief #' + b.id
+            }, '');
+            switchBrandTab('new');
+            showToast('Brief duplicat în formular — poți ajusta și retrimite.');
+        }
+
+        function openAddAgenciesModal(briefId) {
+            var b = bbState.briefs.find(function(x){ return x.id === briefId; });
+            if (!b) return;
+            bbState.addAgBriefId = briefId;
+            var already = (b.dispatches || []).map(function(d){ return d.agency_id; });
+            var avail = bbState.agencies.filter(function(a){ return already.indexOf(a.id) === -1; });
+            var box = document.getElementById('bb-add-ag-list');
+            if (!avail.length) {
+                box.innerHTML = '<div class="ss-muted">Acest brief a fost deja trimis către toate agențiile active din platformă.</div>';
+                document.getElementById('bb-btn-confirm-add-ag').disabled = true;
+            } else {
+                document.getElementById('bb-btn-confirm-add-ag').disabled = false;
+                box.innerHTML = avail.map(function(a){
+                    return '<label class="ss-msdd-item"><span style="display:inline-flex;align-items:center;gap:8px;">' +
+                        '<input type="checkbox" class="bb-extra-ag-cb" value="' + a.id + '" style="width:17px;height:17px;accent-color:var(--ss-terra);">' +
+                        '<span>' + esc(a.name) + '</span></span><span class="ss-pill">' + (a.active_creators_count || 0) + ' creatori</span></label>';
+                }).join('');
+            }
+            openSheet('sheet-add-agencies');
+        }
+
+        async function confirmAddAgencies() {
+            var ids = [];
+            document.querySelectorAll('.bb-extra-ag-cb:checked').forEach(function(cb){ ids.push(parseInt(cb.value, 10)); });
+            if (!ids.length) { showToast('Bifează cel puțin o agenție.'); return; }
+            try {
+                var res = await fetch('/api/sponsorsync/brand/briefs/' + bbState.addAgBriefId + '/add-agencies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ agency_ids: ids })
+                });
+                var data = await res.json();
+                if (!res.ok || !data.success) { showToast(data.message || 'Eroare la trimitere.'); return; }
+                bbState.briefs = data.briefs || bbState.briefs;
+                bbState.campaigns = data.campaigns || bbState.campaigns;
+                closeSheet('sheet-add-agencies');
+                renderBrandBriefsTable();
+                showToast('Brief redistribuit către ' + (data.added_count || ids.length) + ' agenții noi.');
+            } catch (e) { showToast('Eroare de rețea.'); }
+        }
+
+        function exportBrandBriefsCsv() {
+            var lines = ['"ID","Titlu","Brand","Buget EUR","Termen","Statusuri"'];
+            (bbState.briefs || []).forEach(function(b){
+                var st = (b.dispatches || []).map(function(d){ return d.agency_name + ': ' + d.status; }).join(' | ');
+                lines.push([b.id, '"' + String(b.title||'').replace(/"/g,'""') + '"', '"' + String(b.brand_name||'').replace(/"/g,'""') + '"', b.budget_eur || 0, b.deadline_display || '', '"' + st.replace(/"/g,'""') + '"'].join(','));
+            });
+            var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'SponsorSync_Brand_Briefs.csv';
+            a.click();
+        }
+
+        async function refreshBrandData() {
+            if (bbState.publicMode) return;
+            try {
+                var res = await fetch('/api/sponsorsync/brand/briefs');
+                var data = await res.json();
+                if (data.success) {
+                    bbState.briefs = data.briefs || [];
+                    bbState.campaigns = data.campaigns || [];
+                    updateTabCounter();
+                    renderBrandCampaigns();
+                    renderBrandBriefsTable();
+                }
+            } catch (e) {}
+        }
+
+        // Drag & drop wiring
+        (function initDropzone() {
+            var dz = document.getElementById('bb-dropzone');
+            if (!dz) return;
+            ['dragenter','dragover'].forEach(function(ev){
+                dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('is-dragover'); });
+            });
+            ['dragleave','drop'].forEach(function(ev){
+                dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('is-dragover'); });
+            });
+            dz.addEventListener('drop', function(e){
+                var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (f) uploadBriefFileObj(f);
+            });
+        })();
+
+        // Boot init
+        (function initBrandPortal() {
+            setDefaultDeadline();
+            if (bbState.agencies.length) {
+                bbState.selectedAgencies = [bbState.agencies[0].id];
+            }
+            renderSelectedAgenciesUI();
+            renderTags();
+            updateTabCounter();
+            if (!bbState.publicMode) {
+                renderBrandCampaigns();
+                renderBrandBriefsTable();
+                setInterval(refreshBrandData, 8000);
+            }
+        })();
+    </script>
+</body>
+</html>

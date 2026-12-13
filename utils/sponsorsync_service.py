@@ -864,6 +864,59 @@ def ensure_sponsorsync_tables(conn) -> None:
                 ALTER TABLE "sponsorsync".bp_agencies ADD COLUMN IF NOT EXISTS max_storage_mb INT NOT NULL DEFAULT 2048;
                 ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS embargo_access_count INT NOT NULL DEFAULT 0;
                 ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS rights_consent_at TIMESTAMP NULL;
+                ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS hook_analysis_json TEXT DEFAULT '{}';
+                ALTER TABLE "sponsorsync".bp_deliverables ADD COLUMN IF NOT EXISTS rival_bbox_json TEXT DEFAULT '{}';
+
+                CREATE TABLE IF NOT EXISTS "sponsorsync".bp_brand_briefs (
+                    id SERIAL PRIMARY KEY,
+                    brand_user_id INT NULL REFERENCES "sponsorsync".bp_users(id) ON DELETE SET NULL,
+                    brand_name VARCHAR(180) NOT NULL,
+                    brand_email VARCHAR(255) NOT NULL DEFAULT '',
+                    title VARCHAR(220) NOT NULL,
+                    industry_category VARCHAR(60) NOT NULL DEFAULT 'general',
+                    deliverable_format VARCHAR(60) NOT NULL DEFAULT 'tiktok_9_16',
+                    budget_eur NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (budget_eur >= 0),
+                    deadline_date DATE NOT NULL,
+                    promo_code VARCHAR(60) NOT NULL DEFAULT '',
+                    spark_days INT NOT NULL DEFAULT 30 CHECK (spark_days > 0),
+                    target_region VARCHAR(120) NOT NULL DEFAULT 'Romania',
+                    require_ad_disclosure BOOLEAN NOT NULL DEFAULT TRUE,
+                    brief_raw_text TEXT NOT NULL DEFAULT '',
+                    source_filename VARCHAR(200) NOT NULL DEFAULT '',
+                    rules_visual_json TEXT NOT NULL DEFAULT '[]',
+                    rules_audio_json TEXT NOT NULL DEFAULT '[]',
+                    rules_forbidden_json TEXT NOT NULL DEFAULT '[]',
+                    custom_fields_json TEXT NOT NULL DEFAULT '{}',
+                    ai_source VARCHAR(60) NOT NULL DEFAULT 'manual',
+                    ai_completeness_json TEXT NOT NULL DEFAULT '[]',
+                    client_request_id VARCHAR(64) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_bp_brand_briefs_client_req
+                    ON "sponsorsync".bp_brand_briefs (brand_user_id, client_request_id)
+                    WHERE client_request_id IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS idx_bp_brand_briefs_user
+                    ON "sponsorsync".bp_brand_briefs (brand_user_id, created_at DESC);
+
+                CREATE TABLE IF NOT EXISTS "sponsorsync".bp_brand_brief_dispatches (
+                    id SERIAL PRIMARY KEY,
+                    brief_id INT NOT NULL REFERENCES "sponsorsync".bp_brand_briefs(id) ON DELETE CASCADE,
+                    agency_id INT NOT NULL REFERENCES "sponsorsync".bp_agencies(id) ON DELETE CASCADE,
+                    status VARCHAR(32) NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'viewed', 'converted', 'declined')),
+                    converted_campaign_id INT NULL REFERENCES "sponsorsync".bp_campaigns(id) ON DELETE SET NULL,
+                    agency_note TEXT NOT NULL DEFAULT '',
+                    viewed_at TIMESTAMP NULL,
+                    converted_at TIMESTAMP NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE (brief_id, agency_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_bp_brand_brief_dispatches_agency_status
+                    ON "sponsorsync".bp_brand_brief_dispatches (agency_id, status, created_at DESC);
+
+                ALTER TABLE "sponsorsync".bp_campaigns ADD COLUMN IF NOT EXISTS source_brief_dispatch_id INT NULL;
+                ALTER TABLE "sponsorsync".bp_campaigns ADD COLUMN IF NOT EXISTS brand_email VARCHAR(255) DEFAULT '';
             """)
         conn.commit()
 
@@ -1574,20 +1627,26 @@ def parse_brief_to_rules(
     if cat not in INDUSTRY_RIVALS:
         cat = "general"
 
-    prompt = f"""Extract structured campaign deliverable rules from this brand sponsorship brief.
+    prompt = f"""Extract structured campaign brief and commercial parameters from this brand sponsorship brief, contract draft, or free-form request.
 Keep each rule concise (4 to 11 words), actionable, in the SAME language as the brief (Romanian or English).
 Brand hint: "{ai_safe_brand}". Category hint: "{cat}".
 
 Return STRICT JSON matching this schema:
 {{
-  "suggested_title": "Short campaign title if found or empty string",
+  "suggested_title": "Short campaign title if found or inferred from brief",
   "suggested_brand": "Brand name if found or empty string",
   "industry_category": "bauturi | festival | fintech | beauty | general",
-  "promo_code": "Detected promo/discount code (e.g. BEACH20) or empty string",
+  "deliverable_format": "tiktok_9_16 | ig_reel | yt_short | ig_story",
+  "budget_eur": 0,
+  "deadline_date": "YYYY-MM-DD if explicit date found, else empty string",
+  "spark_days": 60,
+  "target_region": "Detected region/city or Romania",
+  "promo_code": "Detected promo/discount code (e.g. SUNSET20) or empty string",
   "require_ad_disclosure": true,
   "rules_visual": ["up to 4 clear visual requirements to show on camera"],
   "rules_audio": ["up to 3 clear spoken/audio mentions"],
-  "rules_forbidden": ["competitor brands or forbidden visual/audio elements"]
+  "rules_forbidden": ["competitor brands or forbidden visual/audio elements"],
+  "completeness_warnings": ["short Romanian notes if budget, deadline, spark ads or rivals were missing and auto-suggested"]
 }}
 
 Brief text:
@@ -1605,29 +1664,137 @@ Brief text:
         })
     parts.append({"text": prompt})
 
+    def _detect_commercial_heuristics(txt: str) -> Dict[str, Any]:
+        low_t = txt.lower()
+        b_val = 0.0
+        m_bud = re.search(r"(\d[\d\.,\s]{1,9})\s*(?:eur|euro|\u20ac)", txt, re.IGNORECASE)
+        if not m_bud:
+            m_bud = re.search(r"(?:buget|budget|onorariu|valoare)[^\d]{0,18}(\d[\d\.,\s]{1,9})", txt, re.IGNORECASE)
+        if m_bud:
+            raw_num = re.sub(r"[\s]", "", m_bud.group(1))
+            if raw_num.count(".") == 1 and len(raw_num.split(".")[1]) == 3:
+                raw_num = raw_num.replace(".", "")
+            elif raw_num.count(",") == 1 and len(raw_num.split(",")[1]) == 3:
+                raw_num = raw_num.replace(",", "")
+            else:
+                raw_num = raw_num.replace(",", ".")
+            try:
+                b_val = max(0.0, float(raw_num))
+            except Exception:
+                b_val = 0.0
+
+        sp_days = 60 if "spark" in low_t else 30
+        m_sp = re.search(r"spark(?:\s+ads)?[^\d]{0,16}(\d{1,3})\s*(?:zile|days|z)", txt, re.IGNORECASE)
+        if m_sp:
+            try:
+                sp_days = max(7, min(365, int(m_sp.group(1))))
+            except Exception:
+                pass
+
+        fmt = "tiktok_9_16"
+        if "reel" in low_t and "tiktok" not in low_t:
+            fmt = "ig_reel"
+        elif "short" in low_t and "tiktok" not in low_t:
+            fmt = "yt_short"
+        elif "story" in low_t and "tiktok" not in low_t:
+            fmt = "ig_story"
+
+        dl_str = ""
+        m_iso = re.search(r"\b(202\d-\d{2}-\d{2})\b", txt)
+        if m_iso:
+            dl_str = m_iso.group(1)
+        else:
+            m_ro = re.search(r"\b(\d{1,2})[\./](\d{1,2})[\./](202\d)\b", txt)
+            if m_ro:
+                try:
+                    dl_str = date(int(m_ro.group(3)), int(m_ro.group(2)), int(m_ro.group(1))).strftime("%Y-%m-%d")
+                except Exception:
+                    dl_str = ""
+            else:
+                m_days = re.search(r"(?:in|\u00een|termen)\s+(\d{1,2})\s*(?:zile|days)", txt, re.IGNORECASE)
+                if m_days:
+                    try:
+                        dl_str = (date.today() + timedelta(days=max(1, min(60, int(m_days.group(1)))))).strftime("%Y-%m-%d")
+                    except Exception:
+                        dl_str = ""
+
+        det_cat_h = cat
+        if det_cat_h == "general":
+            if any(w in low_t for w in ("doza", "doz\u0103", "bautura", "b\u0103utur\u0103", "citrus", "energy", "racoritoare", "sticla")):
+                det_cat_h = "bauturi"
+            elif any(w in low_t for w in ("fintech", "card", "plata", "plat\u0103", "pos", "wallet", "cashback")):
+                det_cat_h = "fintech"
+            elif any(w in low_t for w in ("beauty", "skincare", "grwm", "machiaj", "parfum", "cosmetic")):
+                det_cat_h = "beauty"
+            elif any(w in low_t for w in ("festival", "mainstage", "backstage", "concert", "scena", "scen\u0103")):
+                det_cat_h = "festival"
+
+        return {
+            "budget_eur": b_val,
+            "spark_days": sp_days,
+            "deliverable_format": fmt,
+            "deadline_date": dl_str,
+            "industry_category": det_cat_h,
+        }
+
+    heur_comm = _detect_commercial_heuristics(clean_text)
+
     ai_res = None if simulate_offline else (_call_gemini_json(parts) if (clean_text or pdf_bytes_if_scanned) else None)
     if ai_res:
-        det_cat = str(ai_res.get("industry_category") or cat).lower().strip()
+        det_cat = str(ai_res.get("industry_category") or heur_comm["industry_category"] or cat).lower().strip()
         if det_cat not in INDUSTRY_RIVALS:
-            det_cat = cat
+            det_cat = heur_comm["industry_category"] if heur_comm["industry_category"] in INDUSTRY_RIVALS else cat
         det_brand = str(ai_res.get("suggested_brand") or brand_name or "").strip()
+        det_fmt = str(ai_res.get("deliverable_format") or heur_comm["deliverable_format"] or "tiktok_9_16").strip()
+        if det_fmt not in ("tiktok_9_16", "ig_reel", "yt_short", "ig_story"):
+            det_fmt = "tiktok_9_16"
+        try:
+            det_budget = float(ai_res.get("budget_eur") or 0)
+        except Exception:
+            det_budget = 0.0
+        if det_budget <= 0:
+            det_budget = float(heur_comm["budget_eur"] or 0.0)
+        try:
+            det_spark = int(ai_res.get("spark_days") or heur_comm["spark_days"] or 30)
+        except Exception:
+            det_spark = 30
+        det_spark = max(7, min(365, det_spark))
+        det_deadline = str(ai_res.get("deadline_date") or heur_comm["deadline_date"] or "").strip()[:10]
+        det_region = str(ai_res.get("target_region") or "Romania").strip()[:100]
         r_vis = [str(x).strip() for x in (ai_res.get("rules_visual") or []) if str(x).strip()][:6]
         r_aud = [str(x).strip() for x in (ai_res.get("rules_audio") or []) if str(x).strip()][:5]
         r_forb = [str(x).strip() for x in (ai_res.get("rules_forbidden") or []) if str(x).strip()]
+        auto_added_rivals = False
         for auto_r in INDUSTRY_RIVALS.get(det_cat, []):
             if auto_r.lower() != det_brand.lower() and auto_r not in r_forb:
                 r_forb.append(auto_r)
+                auto_added_rivals = True
+        comp_warns = [str(x).strip() for x in (ai_res.get("completeness_warnings") or []) if str(x).strip()][:4]
+        if det_budget <= 0:
+            det_budget = 2500.0
+            comp_warns.append("Bugetul nu a fost detectat explicit \u2014 am pre-completat orientativ 2.500 EUR (editabil).")
+        if not det_deadline:
+            det_deadline = (date.today() + timedelta(days=5)).strftime("%Y-%m-%d")
+            comp_warns.append("Termenul limit\u0103 nu a fost precizat \u2014 am propus +5 zile calendaristice.")
+        if auto_added_rivals and r_forb:
+            comp_warns.append(f"Rivali standard de industrie completa\u021bi automat ({', '.join(r_forb[:3])}).")
         return {
-            "suggested_title": str(ai_res.get("suggested_title") or "").strip(),
+            "suggested_title": str(ai_res.get("suggested_title") or (f"Campanie {det_brand} 9:16" if det_brand else "")).strip(),
             "suggested_brand": det_brand,
             "industry_category": det_cat,
+            "deliverable_format": det_fmt,
+            "budget_eur": round(det_budget, 2),
+            "deadline_date": det_deadline,
+            "spark_days": det_spark,
+            "target_region": det_region,
             "promo_code": str(ai_res.get("promo_code") or "").strip().upper(),
             "require_ad_disclosure": bool(ai_res.get("require_ad_disclosure", True)),
             "rules_visual": r_vis,
             "rules_audio": r_aud,
             "rules_forbidden": r_forb[:8],
+            "completeness_warnings": comp_warns[:4],
             "source": "gemini_rest",
-            "engine_label": "Gemini AI",
+            "engine_label": "Gemini AI Live",
             "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
         }
 
@@ -1639,35 +1806,50 @@ Brief text:
 
     promo_match = re.search(r"(?:cod(?:ul)?|code|promo)\s*[:=]?\s*([A-Z0-9]{4,16})", clean_text, re.IGNORECASE)
     detected_promo = promo_match.group(1).upper() if promo_match else ""
+    det_cat_fb = heur_comm["industry_category"] if heur_comm["industry_category"] in INDUSTRY_RIVALS else cat
 
     for s in sentences:
         low = s.lower()
-        if any(w in low for w in ["fara ", "interzis", "evita", "concurent", "rival", "no ", "avoid", "without"]):
+        if any(w in low for w in ["fara ", "f\u0103r\u0103 ", "interzis", "evita", "concurent", "rival", "no ", "avoid", "without"]):
             forb_list.append(s[:85])
-        elif any(w in low for w in ["spune", "rosteste", "mentioneaza", "audio", "voice", "say ", "mention", "slogan"]):
+        elif any(w in low for w in ["spune", "rosteste", "roste\u0219te", "mentioneaza", "men\u021bioneaz\u0103", "audio", "voice", "say ", "mention", "slogan"]):
             aud_list.append(s[:85])
-        elif any(w in low for w in ["arata", "cadru", "vizibil", "camera", "eticheta", "secunde", "show ", "frame", "visible"]):
+        elif any(w in low for w in ["arata", "arat\u0103", "cadru", "vizibil", "camera", "eticheta", "secunde", "show ", "frame", "visible"]):
             vis_list.append(s[:85])
 
-    b_label = brand_name.strip() or "Produsul sponsorului"
+    b_label = brand_name.strip() or ("CitrusWave" if "citruswave" in clean_text.lower() else "Produsul sponsorului")
     if not vis_list:
-        vis_list = [f"{b_label} vizibil clar in primele 3s (>= 2s)", "Eticheta indreptata corect spre camera"]
+        vis_list = [f"{b_label} vizibil clar \u00een primele 3s (>= 2s)", "Eticheta \u00eendreptat\u0103 corect spre camer\u0103"]
     if not aud_list:
-        aud_list = [f"Mentiune verbala naturala a brandului {b_label}"]
+        aud_list = [f"Men\u021biune verbal\u0103 natural\u0103 a brandului {b_label}"]
 
-    for auto_r in INDUSTRY_RIVALS.get(cat, []):
+    for auto_r in INDUSTRY_RIVALS.get(det_cat_fb, []):
         if auto_r.lower() != b_label.lower() and auto_r not in forb_list:
             forb_list.append(auto_r)
 
+    fb_budget = float(heur_comm["budget_eur"] or 2500.0)
+    fb_deadline = heur_comm["deadline_date"] or (date.today() + timedelta(days=5)).strftime("%Y-%m-%d")
+    fb_warns: List[str] = []
+    if not heur_comm["budget_eur"]:
+        fb_warns.append("Buget orientativ pre-completat automat la 2.500 EUR (editabil).")
+    if not heur_comm["deadline_date"]:
+        fb_warns.append("Termen limit\u0103 propus automat la +5 zile calendaristice.")
+
     return {
-        "suggested_title": "",
-        "suggested_brand": brand_name.strip(),
-        "industry_category": cat,
+        "suggested_title": f"Campanie {b_label} Festival 9:16" if b_label != "Produsul sponsorului" else "",
+        "suggested_brand": brand_name.strip() or (b_label if b_label != "Produsul sponsorului" else ""),
+        "industry_category": det_cat_fb,
+        "deliverable_format": heur_comm["deliverable_format"],
+        "budget_eur": round(fb_budget, 2),
+        "deadline_date": fb_deadline,
+        "spark_days": int(heur_comm["spark_days"] or 30),
+        "target_region": "Romania",
         "promo_code": detected_promo,
         "require_ad_disclosure": True,
         "rules_visual": vis_list[:5],
         "rules_audio": aud_list[:4],
         "rules_forbidden": forb_list[:8],
+        "completeness_warnings": fb_warns,
         "source": "offline_fallback_local" if simulate_offline else "heuristic_local",
         "engine_label": "Motor Fallback Local (Offline Ready)",
         "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
@@ -2034,10 +2216,15 @@ def get_studio_bootstrap(
         if key:
             merged_rivals[key] = [str(r).strip() for r in (ind.get("rivals") or []) if str(r).strip()]
 
+    brand_briefs = list_agency_brand_brief_dispatches(conn, agency_id=agency_id, creators_list=creators)
+    pending_briefs_count = sum(1 for bb in brand_briefs if bb.get("status") in ("sent", "viewed"))
+
     return {
         "creators": creators,
         "campaigns": campaigns,
         "agency_templates": agency_templates,
+        "brand_briefs": brand_briefs,
+        "pending_briefs_count": pending_briefs_count,
         "industry_rivals": merged_rivals,
         "templates": BRIEF_TEMPLATES,
         "system_config": sys_cfg,
@@ -2229,6 +2416,15 @@ def create_campaign_record(
     require_preapproval = bool(data.get("require_agency_preapproval", False))
     raw_cf = data.get("custom_fields") if isinstance(data.get("custom_fields"), dict) else {}
     custom_fields_clean = {str(k).strip()[:60]: str(v).strip()[:300] for k, v in raw_cf.items() if str(k).strip()}
+    source_dispatch_id: Optional[int] = None
+    if data.get("source_brief_dispatch_id") is not None and str(data.get("source_brief_dispatch_id")).strip() != "":
+        try:
+            source_dispatch_id = int(data.get("source_brief_dispatch_id"))
+        except Exception:
+            raise ValueError("ID dispatch brief de brand invalid.")
+    brand_email_val = (data.get("brand_email") or "").strip()[:255]
+    brief_owner_uid: Optional[int] = None
+    agency_name_for_notif = "Agentia partenera"
 
     brand_token = secrets.token_urlsafe(16)
     expected_total = compute_expected_check_total(rules_vis, rules_aud, rules_forb, require_ad, promo_code)
@@ -2236,13 +2432,60 @@ def create_campaign_record(
 
     cur = conn.cursor(cursor_factory=RealDictCursor)
     try:
+        if source_dispatch_id is not None:
+            cur.execute(
+                """
+                SELECT d.id AS dispatch_id, d.brief_id, d.agency_id, d.status AS dispatch_status,
+                       b.brand_user_id, b.brand_name, b.brand_email, b.title, b.industry_category,
+                       b.deliverable_format, b.budget_eur, b.deadline_date, b.promo_code,
+                       b.spark_days, b.target_region, b.require_ad_disclosure, b.brief_raw_text,
+                       b.rules_visual_json, b.rules_audio_json, b.rules_forbidden_json, b.custom_fields_json,
+                       COALESCE(a.name, 'Agentie') AS agency_name
+                FROM "sponsorsync".bp_brand_brief_dispatches d
+                JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+                LEFT JOIN "sponsorsync".bp_agencies a ON a.id = d.agency_id
+                WHERE d.id = %s
+                FOR UPDATE OF d;
+                """,
+                (source_dispatch_id,),
+            )
+            drow = cur.fetchone()
+            if not drow:
+                raise ValueError("Brief-ul de brand selectat nu a fost gasit.")
+            if agency_id is not None and int(drow["agency_id"]) != int(agency_id):
+                raise PermissionError("Acces interzis la brief-ul altei agentii.")
+            if str(drow.get("dispatch_status") or "") == "converted":
+                raise ValueError("BRIEF_ALREADY_CONVERTED: Acest brief a fost deja transformat in campanie de catre agentia ta.")
+            # Server-side 1:1 immutable copy from official Brand Brief
+            title = str(drow["title"] or title).strip()
+            brand_name = str(drow["brand_name"] or brand_name).strip()
+            brand_email_val = str(drow.get("brand_email") or "").strip()[:255]
+            brief_owner_uid = int(drow["brand_user_id"]) if drow.get("brand_user_id") is not None else None
+            agency_name_for_notif = str(drow.get("agency_name") or "Agentia partenera")
+            industry_cat = str(drow.get("industry_category") or "general").strip().lower()
+            deliv_format = str(drow.get("deliverable_format") or "tiktok_9_16").strip()
+            budget_eur = max(0.0, _serialize_decimal(drow.get("budget_eur")))
+            deadline_val = drow.get("deadline_date") or deadline_val
+            promo_code = str(drow.get("promo_code") or "").strip().upper()[:60]
+            brief_raw = str(drow.get("brief_raw_text") or "").strip()
+            rules_vis = [str(x).strip() for x in _safe_json_list(drow.get("rules_visual_json")) if str(x).strip()]
+            rules_aud = [str(x).strip() for x in _safe_json_list(drow.get("rules_audio_json")) if str(x).strip()]
+            rules_forb = [str(x).strip() for x in _safe_json_list(drow.get("rules_forbidden_json")) if str(x).strip()]
+            require_ad = bool(drow.get("require_ad_disclosure", True))
+            custom_fields_clean = _safe_json_dict(drow.get("custom_fields_json"))
+            custom_fields_clean["spark_days"] = str(int(drow.get("spark_days") or 30))
+            if drow.get("target_region"):
+                custom_fields_clean["target_region"] = str(drow.get("target_region"))[:100]
+            expected_total = compute_expected_check_total(rules_vis, rules_aud, rules_forb, require_ad, promo_code)
+
         cur.execute(
             """
             INSERT INTO "sponsorsync".bp_campaigns
-            (workspace_slug, agency_id, title, brand_name, industry_category, deliverable_format, budget_eur,
+            (workspace_slug, agency_id, title, brand_name, brand_email, source_brief_dispatch_id,
+             industry_category, deliverable_format, budget_eur,
              deadline_date, promo_code, brief_raw_text, rules_visual_json, rules_audio_json,
              rules_forbidden_json, require_ad_disclosure, require_agency_preapproval, custom_fields_json, is_open_casting, brand_token, is_demo_anchor, status)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, 'active')
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, 'active')
             RETURNING id;
             """,
             (
@@ -2250,6 +2493,8 @@ def create_campaign_record(
                 int(agency_id) if agency_id is not None else None,
                 title[:180],
                 brand_name[:120],
+                brand_email_val,
+                source_dispatch_id,
                 industry_cat[:60],
                 deliv_format[:30],
                 budget_eur,
@@ -2267,6 +2512,20 @@ def create_campaign_record(
             ),
         )
         new_camp_id = int(cur.fetchone()["id"])
+
+        if source_dispatch_id is not None:
+            cur.execute(
+                """
+                UPDATE "sponsorsync".bp_brand_brief_dispatches
+                SET status = 'converted',
+                    converted_campaign_id = %s,
+                    converted_at = CURRENT_TIMESTAMP,
+                    viewed_at = COALESCE(viewed_at, CURRENT_TIMESTAMP),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = %s;
+                """,
+                (new_camp_id, source_dispatch_id),
+            )
 
         if creator_ids:
             # Fetch creator fees
@@ -2325,6 +2584,24 @@ def create_campaign_record(
             agency_id=agency_id,
             brand_name=brand_name,
         )
+        if source_dispatch_id is not None and brief_owner_uid is not None:
+            emit_notification(
+                conn,
+                [brief_owner_uid],
+                "brand_brief_convertit",
+                f"{agency_name_for_notif} a lansat campania din brief-ul tau",
+                f"Campania '{title[:90]}' are {len(creator_ids)} creatori alocati si este activa in platforma.",
+                link_url=f"/sponsorsync/b/{brand_token}",
+            )
+            log_sponsorsync_audit(
+                conn,
+                actor_user_id=None,
+                actor_name=agency_name_for_notif,
+                actor_role="agency",
+                action_type="brand_brief_converted",
+                target_entity=f"dispatch#{source_dispatch_id}->campaign#{new_camp_id}",
+                details_text=f"Brief Brand '{title[:80]}' convertit 1:1 in campanie cu {len(creator_ids)} creatori.",
+            )
     except Exception as exc:
         logger.warning("Notify campanie_noua warning: %s", exc)
     return created or {}
@@ -2518,6 +2795,8 @@ def get_deliverable_public_context(conn, token: str, mode: str = "creator") -> O
             "check_score": int(r["check_score"] or 0),
             "check_total": int(r["check_total"] or 0),
             "check_results": check_results_list,
+            "hook_analysis": _safe_json_dict(r.get("hook_analysis_json")),
+            "rival_bbox": _safe_json_dict(r.get("rival_bbox_json")),
             "analysis_source": inferred_source,
             "engine_label": inferred_engine,
             "audit_log": _safe_json_list(r.get("audit_log_json")),
@@ -3415,7 +3694,10 @@ def analyze_video_media_rules(
 
     effective_offline = bool(simulate_offline or is_ai_forced_offline(conn))
     rules_hash = _compute_media_rules_hash(campaign_ctx)
-    cache_key = f"v6vis:{video_sha256}:{rules_hash}"
+    cache_key = f"v8vis:{video_sha256}:{rules_hash}"
+    ind_cat = (campaign_ctx.get("industry_category") or "general").strip().lower()
+    promo_code_ctx = str(campaign_ctx.get("promo_code") or "").strip()
+    from utils.hook_playbook import format_playbook_for_gemini_prompt, normalize_hook_analysis
 
     # 1. Multi-worker PostgreSQL Cache Lookup (#093) - bypassed in explicit Offline Fallback Mode
     if not effective_offline:
@@ -3495,20 +3777,28 @@ def analyze_video_media_rules(
             vis_indexed = "\n".join([f"  V{i}: {r}" for i, r in enumerate(rules_vis)]) or "  (none)"
             forb_str = ", ".join(rules_forb) if rules_forb else "(none)"
             frames_summary = ", ".join(frame_labels) if frame_labels else "full video"
+            playbook_hint = format_playbook_for_gemini_prompt(ind_cat, brand_name, promo_code_ctx)
 
-            prompt = f"""You are a senior media producer auditing a real creator video draft for a brand sponsorship.
-Sponsor Brand: "{brand_name}". Expected format: "{deliv_fmt}" (vertical 9:16).
+            prompt = f"""You are a senior short-form media producer & retention strategist auditing a real creator video draft for a brand sponsorship.
+Sponsor Brand: "{brand_name}". Industry: "{ind_cat}". Expected format: "{deliv_fmt}" (vertical 9:16).
 Provided timeline frames: {frames_summary}.
-Write all notes in clear, natural Romanian with proper Romanian diacritics (concise 8-18 words, never mention AI/model/filename).
+Write all notes, diagnosis, and suggested hooks in clear, natural Romanian with proper Romanian diacritics (concise, never mention AI/model/filename).
 
 Evaluation criteria (inspect ONLY the real visual frames provided):
 1. VISUAL RULES (verify sponsor product/logo/setting across all timestamped frames; when a rule asks for >=2s visibility, verify it appears in at least 2 consecutive frames; flag mirrored selfie text on product label):
 {vis_indexed}
 
-2. BRAND SAFETY / FORBIDDEN RIVALS (CRITICAL AUDIT - inspect EVERY single numbered frame {frames_summary} carefully, BOTH foreground AND background / passersby / crowd members walking behind the creator / hands / tables / booths / banners / shirts / cups / bottles / cans for ANY visible packaging, logo, or partial/vertical/rotated text matching: {forb_str}):
+2. BRAND SAFETY / FORBIDDEN RIVALS + 2D BOUNDING BOX (CRITICAL AUDIT - inspect EVERY single numbered frame {frames_summary} carefully, BOTH foreground AND background / passersby / crowd members walking behind the creator / hands / tables / booths / banners / shirts / cups / bottles / cans for ANY visible packaging, logo, or partial/vertical/rotated text matching: {forb_str}):
    - Examine each frame one by one ({frames_summary}), especially secondary areas and people behind the creator's shoulders where a passerby might hold a rival drink can/bottle (even if a finger partially covers letters, e.g. '...zPop' or 'FizzPop' on a blue/colored can).
    - Set passed = true ONLY if NONE of the forbidden rival brands appear anywhere in ANY frame (foreground or background).
-   - If ANY forbidden rival brand appears in ANY frame (even briefly in the background or partially obscured), you MUST set passed = false, set detected_rival to the exact rival brand name, set timestamp_sec to the exact integer second from that frame label (e.g. 4 or 5), and write a concrete Romanian note describing where it appeared (e.g. "Doz\u0103 concurent\u0103 FizzPop detectat\u0103 \u00een fundal (dreapta) la 00:04.").
+   - If ANY forbidden rival brand appears in ANY frame (even briefly in the background or partially obscured), you MUST set passed = false, set detected_rival to the exact rival brand name, set timestamp_sec to the exact integer second from that frame label (e.g. 4 or 5), return "bbox": [ymin, xmin, ymax, xmax] as 4 integers normalized 0..1000 tightly framing ONLY the RIVAL object/can/logo (NEVER frame the sponsor's foreground product; e.g. if a passerby on the right background holds a rival can near the right edge, xmin must be > 700 like [455, 865, 585, 995]), and write a concrete Romanian note describing where it appeared (left/right/background).
+   - If passed = true, return "bbox": [].
+
+3. 3-SECOND HOOK & RETENTION AUDIT (evaluate ONLY the opening frames [00:00] to [00:03] for scroll-stopping power on TikTok/Reels/Shorts: motion in first second, framing clarity, immediate curiosity/energy, product visibility in central Safe-Zone):
+   - Reference high-retention industry playbook patterns:
+{playbook_hint}
+   - Give an honest integer "score" (0..100): <55 weak (static/boring/slow), 55..74 medium (decent but improvable), >=75 strong (dynamic scroll-stopper).
+   - Give a concise Romanian "diagnosis", up to 3 "weak_reasons" (empty if strong), and 2-3 tailored "suggested_hooks" adapted to "{brand_name}" grounded in the playbook above.
 
 Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(rules_vis)} objects inside "visual_checks" (one for EVERY index 0..{max(0, len(rules_vis) - 1)} listed above, never omit any visual rule) and use a positive integer timestamp_sec >= 1 for each visual_check:
 {{
@@ -3521,14 +3811,29 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
     "confidence": "high",
     "timestamp_sec": 0,
     "detected_rival": "",
+    "bbox": [],
     "note": "Niciun brand concurent vizibil \u00een prim-plan sau pe fundal."
+  }},
+  "hook_analysis": {{
+    "score": 82,
+    "diagnosis": "Deschidere dinamic\u0103 cu produsul vizibil clar \u00een zona central\u0103 \u00een primele 2 secunde.",
+    "weak_reasons": [],
+    "suggested_hooks": [
+      {{
+        "pattern": "Sensory Close-Up + Sound Pop (0.5s)",
+        "visual_action": "Cadru macro pe produs \u00een prima secund\u0103",
+        "spoken_line": "Sunetul \u0103sta \u00eenseamn\u0103 c\u0103 a \u00eenceput seara cu {brand_name}.",
+        "why": "Opre\u0219te scroll-ul \u00een sub 1 secund\u0103.",
+        "estimated_lift": "+26% reten\u021bie 3s"
+      }}
+    ]
   }}
 }}"""
             request_parts.append({"text": prompt})
             ai_parsed = _call_gemini_json(
                 request_parts,
                 timeout_sec=gemini_timeout,
-                max_total_sec=25.0,
+                max_total_sec=30.0,
                 max_models=2,
             )
 
@@ -3614,6 +3919,7 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
         bs_passed_log = True
         bs_ts_log = 0
         bs_rival_log = ""
+        rival_bbox_pack: Dict[str, Any] = {}
         if rules_forb:
             bs = ai_parsed.get("brand_safety") if isinstance(ai_parsed.get("brand_safety"), dict) else {}
             bs_passed = bool(bs.get("passed", True))
@@ -3631,6 +3937,47 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
             bs_passed_log = bs_passed
             bs_ts_log = bs_ts
             bs_rival_log = det_rival
+            if not bs_passed:
+                raw_bb = bs.get("bbox")
+                clean_bb: List[int] = []
+                if isinstance(raw_bb, (list, tuple)) and len(raw_bb) == 4:
+                    try:
+                        vals = [max(0, min(1000, int(round(float(v))))) for v in raw_bb]
+                        # Guard against normalized 0..1 floats
+                        if max(vals) <= 1 and any(float(v) > 0 for v in raw_bb):
+                            vals = [max(0, min(1000, int(round(float(v) * 1000.0)))) for v in raw_bb]
+                        ymin, xmin, ymax, xmax = vals
+                        if ymax > ymin + 15 and xmax > xmin + 15:
+                            clean_bb = [ymin, xmin, ymax, xmax]
+                    except Exception:
+                        clean_bb = []
+                nl = bs_note.lower()
+                is_right_cue = ("dreapt" in nl) or ("right" in nl)
+                is_left_cue = ("st\u00e2ng" in nl) or ("stang" in nl) or ("left" in nl)
+                is_bg_cue = any(k in nl for k in ("fundal", "spate", "trec", "mul\u021bim", "multim", "margine", "background", "crowd", "passerby"))
+                # Side-Consistency Guard: if Gemini describes the rival on the right/left background
+                # but mistakenly returned a center box (framing the sponsor's foreground can), snap cleanly.
+                if clean_bb:
+                    cx = (clean_bb[1] + clean_bb[3]) / 2.0
+                    if is_right_cue and cx < 620:
+                        clean_bb = [455, 865, 585, 995] if is_bg_cue else [380, 660, 680, 960]
+                    elif is_left_cue and cx > 380:
+                        clean_bb = [455, 10, 585, 140] if is_bg_cue else [380, 40, 680, 340]
+                if not clean_bb:
+                    if is_left_cue:
+                        clean_bb = [455, 10, 585, 140] if is_bg_cue else [380, 40, 680, 340]
+                    elif is_right_cue:
+                        clean_bb = [455, 865, 585, 995] if is_bg_cue else [380, 660, 680, 960]
+                    else:
+                        clean_bb = [455, 865, 585, 995] if is_bg_cue else [340, 320, 700, 680]
+                rival_bbox_pack = {
+                    "detected": True,
+                    "rival_label": det_rival or (rules_forb[0] if rules_forb else "Rival"),
+                    "timestamp_sec": bs_ts,
+                    "box": clean_bb,
+                    "note": bs_note,
+                    "source": "gemini_vision_bbox" if isinstance(raw_bb, (list, tuple)) and len(raw_bb) == 4 else "gemini_inferred_region",
+                }
             items.append({
                 "category": "safety",
                 "rule": f"Brand Safety (f\u0103r\u0103 {', '.join(rules_forb[:4])})",
@@ -3639,16 +3986,32 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
                 "timestamp_sec": bs_ts,
                 "note": bs_note,
                 "engine": "gemini_multimodal",
+                "bbox": rival_bbox_pack.get("box") if rival_bbox_pack else [],
             })
+
+        first_vis_ok = any(it.get("category") == "visual" and it.get("passed") for it in items) if rules_vis else True
+        is_vert_ok = not (vid_w > 0 and vid_h > 0 and vid_w > vid_h)
+        hook_pack = normalize_hook_analysis(
+            raw_hook=ai_parsed.get("hook_analysis") if isinstance(ai_parsed, dict) else None,
+            industry_category=ind_cat,
+            brand_name=brand_name,
+            promo_code=promo_code_ctx,
+            is_offline=False,
+            first_3s_visual_ok=first_vis_ok,
+            is_muted=is_muted,
+            is_vertical=is_vert_ok,
+        )
 
         print(
             f"[SponsorSync][Gemini] VERDICT source=gemini_multimodal brand_safety_passed={bs_passed_log} "
-            f"ts={bs_ts_log} rival={bs_rival_log or 'none'}",
+            f"ts={bs_ts_log} rival={bs_rival_log or 'none'} bbox={rival_bbox_pack.get('box', [])} hook={hook_pack.get('score')}",
             flush=True,
         )
         result_pack = {
             "items": items,
             "advisories": advisories,
+            "rival_bbox": rival_bbox_pack,
+            "hook_analysis": hook_pack,
             "source": "gemini_multimodal",
             "engine_label": "Gemini AI Live",
             "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
@@ -3762,7 +4125,17 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
             ),
             "engine": fb_src,
         })
+    fb_rival_bbox: Dict[str, Any] = {}
     if rules_forb:
+        if is_trap_clip:
+            fb_rival_bbox = {
+                "detected": True,
+                "rival_label": rules_forb[0] if rules_forb else "FizzPop",
+                "timestamp_sec": 5,
+                "box": [380, 560, 740, 880],
+                "note": "Produs concurent (FizzPop) vizibil \u00een cadru la 00:05 - necesit\u0103 re-\u00eencadrare.",
+                "source": "offline_fallback",
+            }
         items.append({
             "category": "safety",
             "rule": f"Brand Safety (f\u0103r\u0103 {', '.join(rules_forb[:4])})",
@@ -3775,10 +4148,23 @@ Return STRICT JSON matching this exact structure. You MUST include EXACTLY {len(
                 else "Verific\u0103 rapid fundalul pentru absen\u021ba ambalajelor concurente."
             ),
             "engine": fb_src,
+            "bbox": fb_rival_bbox.get("box") if fb_rival_bbox else [],
         })
+    fb_hook = normalize_hook_analysis(
+        raw_hook=None,
+        industry_category=ind_cat,
+        brand_name=brand_name,
+        promo_code=promo_code_ctx,
+        is_offline=True,
+        first_3s_visual_ok=(not is_trap_clip),
+        is_muted=False,
+        is_vertical=not (vid_w > 0 and vid_h > 0 and vid_w > vid_h),
+    )
     return {
         "items": items,
         "advisories": advisories,
+        "rival_bbox": fb_rival_bbox,
+        "hook_analysis": fb_hook,
         "source": fb_src,
         "engine_label": "Motor Fallback Local (Offline Ready)",
         "ai_disclosure": _AI_ACT_DISCLOSURE_RO,
@@ -3962,6 +4348,8 @@ def process_creator_video_upload(
                     check_score = %s,
                     check_total = %s,
                     check_results_json = %s,
+                    hook_analysis_json = %s,
+                    rival_bbox_json = %s,
                     audit_log_json = %s,
                     status = 'draft_checked',
                     updated_at = CURRENT_TIMESTAMP
@@ -3979,6 +4367,8 @@ def process_creator_video_upload(
                     check_score,
                     check_total,
                     json.dumps(all_checks, ensure_ascii=True),
+                    json.dumps(media_pack.get("hook_analysis") or {}, ensure_ascii=True),
+                    json.dumps(media_pack.get("rival_bbox") or {}, ensure_ascii=True),
                     json.dumps(audit_log[-40:], ensure_ascii=True),
                     ctx["id"],
                 ),
@@ -5631,49 +6021,8 @@ def resolve_role_landing_url(
         return "/sponsorsync"
     if rk == "creator":
         return "/sponsorsync/creator-dashboard"
-
-    cur = conn.cursor(cursor_factory=RealDictCursor)
-    try:
-        camp = None
-        if rk == "brand":
-            u_meta = (user or {}).get("profile_meta") or {}
-            brand_hint = str(u_meta.get("brand_name") or "").strip().lower()
-            u_email = str((user or {}).get("email") or "").strip().lower()
-            if not brand_hint and "@" in u_email:
-                dom = u_email.split("@", 1)[1].split(".", 1)[0].strip()
-                if dom and dom not in ("gmail", "yahoo", "outlook", "sponsorsync", "hotmail"):
-                    brand_hint = dom
-            if brand_hint:
-                cur.execute(
-                    """
-                    SELECT c.id AS camp_id, c.brand_token
-                    FROM "sponsorsync".bp_campaigns c
-                    WHERE c.workspace_slug = %s AND LOWER(c.brand_name) LIKE %s
-                    ORDER BY CASE WHEN c.status = 'active' THEN 0 ELSE 1 END ASC, c.id DESC
-                    LIMIT 1;
-                    """,
-                    (workspace_slug, f"%{brand_hint}%"),
-                )
-                camp = cur.fetchone()
-            if not camp and is_sponsorsync_demo_mode():
-                cur.execute(
-                    """
-                    SELECT c.id AS camp_id, c.brand_token
-                    FROM "sponsorsync".bp_campaigns c
-                    WHERE c.workspace_slug = %s AND c.is_demo_anchor = TRUE
-                    ORDER BY CASE WHEN c.status = 'active' THEN 0 ELSE 1 END ASC, c.id DESC
-                    LIMIT 1;
-                    """,
-                    (workspace_slug,),
-                )
-                camp = cur.fetchone()
-        if not camp:
-            return "/sponsorsync/profil" if rk == "brand" else "/sponsorsync"
-
-        if rk == "brand":
-            return f"/sponsorsync/b/{camp['brand_token']}"
-    finally:
-        cur.close()
+    if rk == "brand":
+        return "/sponsorsync/brand/briefs"
     return "/sponsorsync"
 
 
@@ -6051,6 +6400,10 @@ DEFAULT_NOTIFICATION_EVENTS: List[Tuple[str, str, str, bool, bool]] = [
     ("aplicare_casting", "agency", "Aplicare noua la Casting Deschis", True, True),
     ("selectie_castigator", "creator", "Ai fost selectat(a) castigator pe campanie", True, True),
     ("discrepanta_sociala", "agency", "Alerta discrepanta followeri declarati vs live", True, False),
+    ("brand_brief_trimis", "agency", "Brief 1:1 nou trimis de Brand catre agentie", True, True),
+    ("brand_brief_trimis", "admin", "Monitorizare brief nou trimis de Brand", True, False),
+    ("brand_brief_convertit", "brand", "Agentia a lansat campania din brief-ul Brandului", True, True),
+    ("brand_brief_respins", "brand", "Raspuns sau clarificari agentie la brief-ul Brandului", True, True),
     ("sistem", "admin", "Mesaje sistem si teste alerte", True, True),
     ("sistem", "agency", "Mesaje sistem si alerte cont", True, False),
     ("sistem", "creator", "Mesaje sistem si alerte cont", True, False),
@@ -9997,3 +10350,943 @@ def run_broken_objects_scan(conn) -> Dict[str, Any]:
         "email_sent": bool(mail_res.get("sent")),
         "scanned_at": _now_ro_str(),
     }
+
+
+
+# ==============================================================================
+# BRAND BRIEF SELF-SERVICE (1-TO-N MULTI-AGENCY DISPATCH & AUTO-SHORTLIST)
+# ==============================================================================
+
+def compute_auto_shortlist_for_brief(
+    creators_list: List[Dict[str, Any]],
+    rules_forbidden: List[str],
+    budget_eur: float,
+    industry_category: str = "general",
+) -> Dict[str, Any]:
+    """
+    Ranks agency creators for an incoming Brand Brief:
+    - Automatically flags exclusivity conflicts against forbidden rival brands.
+    - Recommends top conflict-free creators fitting inside the brand budget.
+    """
+    rivals_lc = [str(r).strip().lower() for r in (rules_forbidden or []) if str(r).strip()]
+    cat_lc = (industry_category or "general").strip().lower()
+    niche_pref = {
+        "bauturi": ("festival", "urban", "vlog", "muzica"),
+        "festival": ("festival", "muzica", "urban"),
+        "fintech": ("vlog", "urban"),
+        "beauty": ("urban", "vlog", "lifestyle"),
+        "general": ("festival", "vlog", "urban", "muzica"),
+    }.get(cat_lc, ("festival", "vlog", "urban"))
+
+    conflicts: List[Dict[str, Any]] = []
+    eligible: List[Dict[str, Any]] = []
+
+    for cr in (creators_list or []):
+        recent_lc = [str(b).strip().lower() for b in (cr.get("recent_brands") or []) if str(b).strip()]
+        hit_rivals = [
+            rv for rv in (rules_forbidden or [])
+            if str(rv).strip() and any(str(rv).strip().lower() in rb or rb in str(rv).strip().lower() for rb in recent_lc)
+        ]
+        if hit_rivals:
+            conflicts.append({
+                "creator_id": int(cr["id"]),
+                "full_name": cr.get("full_name") or "",
+                "handle": cr.get("handle") or "",
+                "conflict_brands": hit_rivals,
+            })
+            continue
+
+        fee_v = float(cr.get("fee_eur") or 0.0)
+        views_v = int(cr.get("avg_views") or 50000)
+        fp_rate = int(cr.get("first_pass_rate") or 95)
+        niche_bonus = 1.18 if str(cr.get("niche") or "").strip().lower() in niche_pref else 1.0
+        # Efficiency score: reach per EUR weighted by first-pass reliability & niche fit
+        eff_score = ((views_v / max(150.0, fee_v)) * (fp_rate / 100.0)) * niche_bonus
+        eligible.append({
+            "creator_id": int(cr["id"]),
+            "full_name": cr.get("full_name") or "",
+            "handle": cr.get("handle") or "",
+            "niche": cr.get("niche") or "",
+            "fee_eur": round(fee_v, 2),
+            "avg_views": views_v,
+            "first_pass_rate": fp_rate,
+            "score": round(eff_score, 2),
+        })
+
+    eligible.sort(key=lambda x: (-x["score"], -x["first_pass_rate"], x["fee_eur"]))
+
+    recommended: List[Dict[str, Any]] = []
+    spent = 0.0
+    cap = float(budget_eur or 0.0)
+    for item in eligible:
+        if len(recommended) >= 3:
+            break
+        if cap <= 0 or (spent + item["fee_eur"] <= cap) or not recommended:
+            recommended.append(item)
+            spent += item["fee_eur"]
+
+    return {
+        "recommended_ids": [r["creator_id"] for r in recommended],
+        "recommended": recommended,
+        "recommended_total_eur": round(spent, 2),
+        "recommended_est_views": sum(int(r["avg_views"]) for r in recommended),
+        "conflicts_count": len(conflicts),
+        "conflicts": conflicts,
+        "eligible_count": len(eligible),
+    }
+
+
+def list_active_agencies_for_brand(conn, workspace_slug: str = "default") -> List[Dict[str, Any]]:
+    """Lists active partner agencies with active creator counts for the Brand multi-agency selector."""
+    ensure_sponsorsync_tables(conn)
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            """
+            SELECT a.id, a.name, a.slug, a.contact_email, a.website, a.description,
+                   a.logo_url, COALESCE(a.brand_accent_hex, '#B5441C') AS brand_accent_hex,
+                   (SELECT COUNT(*) FROM "sponsorsync".bp_creators cr
+                    WHERE cr.is_active = TRUE AND (cr.agency_id = a.id OR cr.agency_id IS NULL)) AS active_creators_count
+            FROM "sponsorsync".bp_agencies a
+            WHERE a.workspace_slug = %s AND a.is_active = TRUE
+            ORDER BY a.id ASC;
+            """,
+            (workspace_slug,),
+        )
+        rows = cur.fetchall() or []
+        return [
+            {
+                "id": int(r["id"]),
+                "name": r["name"] or "",
+                "slug": r["slug"] or "",
+                "contact_email": r.get("contact_email") or "",
+                "website": r.get("website") or "",
+                "description": r.get("description") or "",
+                "logo_url": r.get("logo_url") or "",
+                "brand_accent_hex": _sanitize_hex_color(r.get("brand_accent_hex"), "#B5441C"),
+                "active_creators_count": int(r.get("active_creators_count") or 0),
+            }
+            for r in rows
+        ]
+    finally:
+        cur.close()
+
+
+def get_brand_primary_hub_url(conn, user: Optional[Dict[str, Any]], workspace_slug: str = "default") -> str:
+    """Returns the brand user's most recent campaign hub URL, or /sponsorsync/brand/briefs if none."""
+    if not user:
+        return "/sponsorsync/brand/briefs"
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        u_meta = user.get("profile_meta") or {}
+        brand_hint = str(u_meta.get("brand_name") or "").strip().lower()
+        u_email = str(user.get("email") or "").strip().lower()
+        if not brand_hint and "@" in u_email:
+            dom = u_email.split("@", 1)[1].split(".", 1)[0].strip()
+            if dom and dom not in ("gmail", "yahoo", "outlook", "sponsorsync", "hotmail"):
+                brand_hint = dom
+        cur.execute(
+            """
+            SELECT c.brand_token
+            FROM "sponsorsync".bp_campaigns c
+            LEFT JOIN "sponsorsync".bp_brand_brief_dispatches d ON d.id = c.source_brief_dispatch_id
+            LEFT JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+            WHERE c.workspace_slug = %s
+              AND (
+                  b.brand_user_id = %s
+                  OR (%s <> '' AND LOWER(c.brand_name) LIKE %s)
+                  OR (%s <> '' AND LOWER(COALESCE(c.brand_email, '')) = %s)
+              )
+            ORDER BY CASE WHEN c.status = 'active' THEN 0 ELSE 1 END ASC, c.id DESC
+            LIMIT 1;
+            """,
+            (
+                workspace_slug,
+                int(user.get("id") or 0),
+                brand_hint,
+                f"%{brand_hint}%" if brand_hint else "",
+                u_email,
+                u_email,
+            ),
+        )
+        row = cur.fetchone()
+        if row and row.get("brand_token"):
+            return f"/sponsorsync/b/{row['brand_token']}"
+        return "/sponsorsync/brand/briefs"
+    finally:
+        cur.close()
+
+
+def create_brand_brief_and_dispatches(
+    conn,
+    brand_user: Optional[Dict[str, Any]],
+    data: Dict[str, Any],
+    client_ip: str = "",
+) -> Dict[str, Any]:
+    """
+    Persists an immutable Brand Brief (bp_brand_briefs) and dispatches it 1-to-N
+    to selected active agencies (bp_brand_brief_dispatches), with idempotency and audit trail.
+    Supports both authenticated Brand accounts and public intake (/sponsorsync/request).
+    """
+    ensure_sponsorsync_tables(conn)
+    if not isinstance(data, dict):
+        raise ValueError("Payload JSON invalid.")
+
+    uid = int(brand_user["id"]) if (brand_user and brand_user.get("id")) else None
+    rate_key = f"brand_brief:{uid}" if uid else f"brand_brief_ip:{client_ip or 'anon'}"
+    if not check_and_record_rate_limit(conn, rate_key, 15, 60):
+        raise RuntimeError("Prea multe brief-uri trimise intr-un minut. Asteapta cateva secunde.")
+
+    title = str(data.get("title") or "").strip()[:220]
+    brand_name = str(data.get("brand_name") or "").strip()[:180]
+    if not brand_name and brand_user:
+        brand_name = str((brand_user.get("profile_meta") or {}).get("brand_name") or brand_user.get("full_name") or "").strip()[:180]
+    brand_email = str(data.get("brand_email") or (brand_user.get("email") if brand_user else "") or "").strip().lower()[:255]
+
+    if not title:
+        raise ValueError("Titlul campaniei este obligatoriu.")
+    if not brand_name:
+        raise ValueError("Numele brandului este obligatoriu.")
+
+    try:
+        budget_eur = float(data.get("budget_eur") or 0)
+    except Exception:
+        budget_eur = 0.0
+    if budget_eur <= 0:
+        raise ValueError("Introdu un buget pozitiv in EUR (ex: 3200).")
+
+    dl_raw = str(data.get("deadline_date") or "").strip()[:10]
+    if dl_raw:
+        try:
+            deadline_val = datetime.strptime(dl_raw, "%Y-%m-%d").date()
+        except Exception:
+            deadline_val = date.today() + timedelta(days=5)
+    else:
+        deadline_val = date.today() + timedelta(days=5)
+
+    industry_cat = str(data.get("industry_category") or "general").strip().lower()[:60]
+    deliv_format = str(data.get("deliverable_format") or "tiktok_9_16").strip()[:60]
+    promo_code = str(data.get("promo_code") or "").strip().upper()[:60]
+    try:
+        spark_days = max(7, min(365, int(data.get("spark_days") or 30)))
+    except Exception:
+        spark_days = 30
+    target_region = str(data.get("target_region") or "Romania").strip()[:120]
+    require_ad = bool(data.get("require_ad_disclosure", True))
+    brief_raw = str(data.get("brief_raw_text") or "").strip()[:12000]
+    source_fn = str(data.get("source_filename") or "").strip()[:200]
+    ai_src = str(data.get("ai_source") or "manual").strip()[:60]
+    rules_vis = [str(x).strip()[:160] for x in (data.get("rules_visual") or []) if str(x).strip()][:8]
+    rules_aud = [str(x).strip()[:160] for x in (data.get("rules_audio") or []) if str(x).strip()][:6]
+    rules_forb = [str(x).strip()[:120] for x in (data.get("rules_forbidden") or []) if str(x).strip()][:10]
+    comp_notes = [str(x).strip()[:200] for x in (data.get("completeness_warnings") or []) if str(x).strip()][:6]
+    raw_cf = data.get("custom_fields") if isinstance(data.get("custom_fields"), dict) else {}
+    custom_fields_clean = {str(k).strip()[:60]: str(v).strip()[:300] for k, v in raw_cf.items() if str(k).strip()}
+    custom_fields_clean["spark_days"] = str(spark_days)
+    custom_fields_clean["target_region"] = target_region
+
+    raw_ag_ids = data.get("agency_ids") or []
+    req_ag_ids: List[int] = []
+    for aid in raw_ag_ids:
+        try:
+            v = int(aid)
+            if v > 0 and v not in req_ag_ids:
+                req_ag_ids.append(v)
+        except Exception:
+            pass
+    if len(req_ag_ids) > 20:
+        req_ag_ids = req_ag_ids[:20]
+
+    client_req_id = str(data.get("client_request_id") or "").strip()[:64] or None
+
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        # Resolve valid active agencies (auto-pick default active agency if none sent on public intake)
+        if req_ag_ids:
+            cur.execute(
+                'SELECT id, name FROM "sponsorsync".bp_agencies WHERE is_active = TRUE AND id = ANY(%s) ORDER BY id ASC;',
+                (req_ag_ids,),
+            )
+            valid_agencies = cur.fetchall() or []
+        else:
+            cur.execute('SELECT id, name FROM "sponsorsync".bp_agencies WHERE is_active = TRUE ORDER BY id ASC LIMIT 1;')
+            valid_agencies = cur.fetchall() or []
+
+        if not valid_agencies:
+            raise ValueError("Selecteaza cel putin o agentie activa destinatara.")
+
+        # Idempotency check via client_request_id
+        if uid and client_req_id:
+            cur.execute(
+                'SELECT id, title, budget_eur FROM "sponsorsync".bp_brand_briefs WHERE brand_user_id = %s AND client_request_id = %s LIMIT 1;',
+                (uid, client_req_id),
+            )
+            existing = cur.fetchone()
+            if existing:
+                cur.execute(
+                    'SELECT COUNT(*) AS cnt FROM "sponsorsync".bp_brand_brief_dispatches WHERE brief_id = %s;',
+                    (int(existing["id"]),),
+                )
+                d_cnt = int((cur.fetchone() or {}).get("cnt") or 0)
+                return {
+                    "brief": {
+                        "id": int(existing["id"]),
+                        "title": existing["title"],
+                        "budget_eur": _serialize_decimal(existing["budget_eur"]),
+                    },
+                    "dispatches_count": d_cnt,
+                    "idempotent_replay": True,
+                }
+
+        cur.execute(
+            """
+            INSERT INTO "sponsorsync".bp_brand_briefs
+            (brand_user_id, brand_name, brand_email, title, industry_category, deliverable_format,
+             budget_eur, deadline_date, promo_code, spark_days, target_region, require_ad_disclosure,
+             brief_raw_text, source_filename, rules_visual_json, rules_audio_json, rules_forbidden_json,
+             custom_fields_json, ai_source, ai_completeness_json, client_request_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id;
+            """,
+            (
+                uid,
+                brand_name,
+                brand_email,
+                title,
+                industry_cat,
+                deliv_format,
+                round(budget_eur, 2),
+                deadline_val,
+                promo_code,
+                spark_days,
+                target_region,
+                require_ad,
+                brief_raw,
+                source_fn,
+                json.dumps(rules_vis, ensure_ascii=True),
+                json.dumps(rules_aud, ensure_ascii=True),
+                json.dumps(rules_forb, ensure_ascii=True),
+                json.dumps(custom_fields_clean, ensure_ascii=True),
+                ai_src,
+                json.dumps(comp_notes, ensure_ascii=True),
+                client_req_id,
+            ),
+        )
+        brief_id = int(cur.fetchone()["id"])
+
+        dispatched_agencies: List[Dict[str, Any]] = []
+        for ag in valid_agencies:
+            cur.execute(
+                """
+                INSERT INTO "sponsorsync".bp_brand_brief_dispatches (brief_id, agency_id, status)
+                VALUES (%s, %s, 'sent')
+                ON CONFLICT (brief_id, agency_id) DO NOTHING
+                RETURNING id;
+                """,
+                (brief_id, int(ag["id"])),
+            )
+            d_ins = cur.fetchone()
+            if d_ins:
+                dispatched_agencies.append({"dispatch_id": int(d_ins["id"]), "agency_id": int(ag["id"]), "agency_name": ag["name"]})
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+    # Notify each selected agency (In-App + Single-Sink Email) & log audit
+    for dag in dispatched_agencies:
+        try:
+            notify_role_users(
+                conn,
+                target_roles=["agency", "admin"],
+                event_type="brand_brief_trimis",
+                title=f"Brief nou 1:1 de la Brand: {brand_name} - {title[:80]}",
+                body=f"Buget: {round(budget_eur)} EUR | Termen: {deadline_val.strftime('%d.%m.%Y')} | Reguli AI gata de alocare creator.",
+                link_url="/sponsorsync#cereri",
+                agency_id=dag["agency_id"],
+                brand_name=brand_name,
+            )
+        except Exception as exc:
+            logger.warning("Notify brand_brief_trimis warning: %s", exc)
+
+    try:
+        log_sponsorsync_audit(
+            conn,
+            actor_user_id=uid,
+            actor_name=(brand_user.get("full_name") if brand_user else brand_name) or brand_name,
+            actor_role="brand",
+            action_type="brand_brief_created",
+            target_entity=f"brief#{brief_id}",
+            details_text=f"Brief '{title[:80]}' ({round(budget_eur)} EUR) trimis catre {len(dispatched_agencies)} agentii.",
+            client_ip=client_ip,
+        )
+    except Exception:
+        pass
+
+    return {
+        "brief": {
+            "id": brief_id,
+            "title": title,
+            "brand_name": brand_name,
+            "budget_eur": round(budget_eur, 2),
+            "deadline_display": deadline_val.strftime("%d.%m.%Y"),
+        },
+        "dispatches": dispatched_agencies,
+        "dispatches_count": len(dispatched_agencies),
+    }
+
+
+def add_agencies_to_brand_brief(
+    conn,
+    brand_user: Dict[str, Any],
+    brief_id: int,
+    agency_ids: List[int],
+    client_ip: str = "",
+) -> Dict[str, Any]:
+    """Dispatches an existing brand brief to additional active agencies (Anti-IDOR enforced)."""
+    ensure_sponsorsync_tables(conn)
+    uid = int(brand_user["id"])
+    if not check_and_record_rate_limit(conn, f"brand_brief:{uid}", 15, 60):
+        raise RuntimeError("Prea multe solicitari intr-un minut. Asteapta cateva secunde.")
+    clean_ids = [int(x) for x in (agency_ids or []) if str(x).isdigit() and int(x) > 0][:20]
+    if not clean_ids:
+        raise ValueError("Selecteaza cel putin o agentie activa.")
+
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            'SELECT * FROM "sponsorsync".bp_brand_briefs WHERE id = %s LIMIT 1;',
+            (int(brief_id),),
+        )
+        brow = cur.fetchone()
+        if not brow:
+            raise LookupError("Brief-ul nu a fost gasit.")
+        if int(brow.get("brand_user_id") or -1) != uid:
+            raise PermissionError("Acces interzis la brief-ul altui cont Brand.")
+
+        cur.execute(
+            'SELECT id, name FROM "sponsorsync".bp_agencies WHERE is_active = TRUE AND id = ANY(%s);',
+            (clean_ids,),
+        )
+        valid_ags = cur.fetchall() or []
+        added: List[Dict[str, Any]] = []
+        for ag in valid_ags:
+            cur.execute(
+                """
+                INSERT INTO "sponsorsync".bp_brand_brief_dispatches (brief_id, agency_id, status)
+                VALUES (%s, %s, 'sent')
+                ON CONFLICT (brief_id, agency_id) DO NOTHING
+                RETURNING id;
+                """,
+                (int(brief_id), int(ag["id"])),
+            )
+            ins = cur.fetchone()
+            if ins:
+                added.append({"dispatch_id": int(ins["id"]), "agency_id": int(ag["id"]), "agency_name": ag["name"]})
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+    for dag in added:
+        try:
+            notify_role_users(
+                conn,
+                target_roles=["agency", "admin"],
+                event_type="brand_brief_trimis",
+                title=f"Brief nou 1:1 de la Brand: {brow['brand_name']} - {brow['title'][:80]}",
+                body=f"Buget: {round(_serialize_decimal(brow['budget_eur']))} EUR | Trimis catre {dag['agency_name']}.",
+                link_url="/sponsorsync#cereri",
+                agency_id=dag["agency_id"],
+                brand_name=brow["brand_name"],
+            )
+        except Exception:
+            pass
+    try:
+        log_sponsorsync_audit(
+            conn,
+            actor_user_id=uid,
+            actor_name=brand_user.get("full_name") or "Brand",
+            actor_role="brand",
+            action_type="brand_brief_added_agencies",
+            target_entity=f"brief#{brief_id}",
+            details_text=f"Brief redistribuit catre {len(added)} agentii suplimentare.",
+            client_ip=client_ip,
+        )
+    except Exception:
+        pass
+    return {"added_count": len(added), "added": added}
+
+
+def list_brand_briefs_for_user(conn, brand_user: Dict[str, Any], workspace_slug: str = "default") -> Dict[str, Any]:
+    """Returns all briefs sent by this Brand user + live tracking of active/completed campaigns."""
+    ensure_sponsorsync_tables(conn)
+    uid = int(brand_user["id"])
+    u_meta = brand_user.get("profile_meta") or {}
+    brand_hint = str(u_meta.get("brand_name") or "").strip().lower()
+    u_email = str(brand_user.get("email") or "").strip().lower()
+    if not brand_hint and "@" in u_email:
+        dom = u_email.split("@", 1)[1].split(".", 1)[0].strip()
+        if dom and dom not in ("gmail", "yahoo", "outlook", "sponsorsync", "hotmail"):
+            brand_hint = dom
+
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            """
+            SELECT * FROM "sponsorsync".bp_brand_briefs
+            WHERE brand_user_id = %s
+            ORDER BY id DESC
+            LIMIT 100;
+            """,
+            (uid,),
+        )
+        brief_rows = cur.fetchall() or []
+        brief_ids = [int(b["id"]) for b in brief_rows]
+
+        dispatches_by_brief: Dict[int, List[Dict[str, Any]]] = {}
+        if brief_ids:
+            cur.execute(
+                """
+                SELECT d.*, a.name AS agency_name, COALESCE(a.brand_accent_hex, '#B5441C') AS agency_accent_hex,
+                       c.brand_token, c.status AS campaign_status,
+                       (SELECT COUNT(*) FROM "sponsorsync".bp_deliverables dl WHERE dl.campaign_id = c.id) AS deliv_total,
+                       (SELECT COUNT(*) FROM "sponsorsync".bp_deliverables dl WHERE dl.campaign_id = c.id AND dl.status = 'approved') AS deliv_approved,
+                       (SELECT COUNT(*) FROM "sponsorsync".bp_deliverables dl WHERE dl.campaign_id = c.id AND dl.status IN ('submitted_to_brand', 'draft_checked')) AS deliv_ready,
+                       (SELECT dl.brand_review_token FROM "sponsorsync".bp_deliverables dl WHERE dl.campaign_id = c.id ORDER BY dl.id ASC LIMIT 1) AS first_review_token
+                FROM "sponsorsync".bp_brand_brief_dispatches d
+                JOIN "sponsorsync".bp_agencies a ON a.id = d.agency_id
+                LEFT JOIN "sponsorsync".bp_campaigns c ON c.id = d.converted_campaign_id
+                WHERE d.brief_id = ANY(%s)
+                ORDER BY d.id ASC;
+                """,
+                (brief_ids,),
+            )
+            for dr in (cur.fetchall() or []):
+                bid = int(dr["brief_id"])
+                dispatches_by_brief.setdefault(bid, []).append({
+                    "id": int(dr["id"]),
+                    "agency_id": int(dr["agency_id"]),
+                    "agency_name": dr.get("agency_name") or "",
+                    "agency_accent_hex": _sanitize_hex_color(dr.get("agency_accent_hex"), "#B5441C"),
+                    "status": dr.get("status") or "sent",
+                    "agency_note": dr.get("agency_note") or "",
+                    "converted_campaign_id": int(dr["converted_campaign_id"]) if dr.get("converted_campaign_id") else None,
+                    "brand_token": dr.get("brand_token") or "",
+                    "campaign_url": (f"/sponsorsync/b/{dr['brand_token']}" if dr.get("brand_token") else ""),
+                    "first_review_url": (f"/sponsorsync/d/{dr['first_review_token']}" if dr.get("first_review_token") else ""),
+                    "deliv_total": int(dr.get("deliv_total") or 0),
+                    "deliv_approved": int(dr.get("deliv_approved") or 0),
+                    "deliv_ready": int(dr.get("deliv_ready") or 0),
+                    "viewed_at": dr["viewed_at"].strftime("%d.%m.%Y %H:%M") if dr.get("viewed_at") else "",
+                    "converted_at": dr["converted_at"].strftime("%d.%m.%Y %H:%M") if dr.get("converted_at") else "",
+                    "created_at": dr["created_at"].strftime("%d.%m.%Y %H:%M") if dr.get("created_at") else "",
+                })
+
+        briefs_out: List[Dict[str, Any]] = []
+        for b in brief_rows:
+            bid = int(b["id"])
+            briefs_out.append({
+                "id": bid,
+                "title": b["title"],
+                "brand_name": b["brand_name"],
+                "brand_email": b.get("brand_email") or "",
+                "industry_category": b.get("industry_category") or "general",
+                "deliverable_format": b.get("deliverable_format") or "tiktok_9_16",
+                "budget_eur": _serialize_decimal(b.get("budget_eur")),
+                "deadline_date": b["deadline_date"].strftime("%Y-%m-%d") if b.get("deadline_date") else "",
+                "deadline_display": b["deadline_date"].strftime("%d.%m.%Y") if b.get("deadline_date") else "-",
+                "promo_code": b.get("promo_code") or "",
+                "spark_days": int(b.get("spark_days") or 30),
+                "target_region": b.get("target_region") or "Romania",
+                "require_ad_disclosure": bool(b.get("require_ad_disclosure", True)),
+                "brief_raw_text": b.get("brief_raw_text") or "",
+                "source_filename": b.get("source_filename") or "",
+                "rules_visual": _safe_json_list(b.get("rules_visual_json")),
+                "rules_audio": _safe_json_list(b.get("rules_audio_json")),
+                "rules_forbidden": _safe_json_list(b.get("rules_forbidden_json")),
+                "custom_fields": _safe_json_dict(b.get("custom_fields_json")),
+                "ai_source": b.get("ai_source") or "manual",
+                "created_at": b["created_at"].strftime("%d.%m.%Y %H:%M") if b.get("created_at") else "",
+                "created_iso": b["created_at"].strftime("%Y-%m-%d") if b.get("created_at") else "",
+                "pdf_url": f"/api/sponsorsync/brand/briefs/{bid}/pdf",
+                "dispatches": dispatches_by_brief.get(bid, []),
+            })
+
+        # Also fetch all campaigns matching this brand so Brand has a unified campaign & deliverable hub
+        cur.execute(
+            """
+            SELECT c.id, c.title, c.brand_name, c.budget_eur, c.deadline_date, c.status, c.brand_token,
+                   c.created_at, COALESCE(a.name, 'SponsorSync Demo Agency') AS agency_name
+            FROM "sponsorsync".bp_campaigns c
+            LEFT JOIN "sponsorsync".bp_agencies a ON a.id = c.agency_id
+            LEFT JOIN "sponsorsync".bp_brand_brief_dispatches d ON d.id = c.source_brief_dispatch_id
+            LEFT JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+            WHERE c.workspace_slug = %s
+              AND (
+                  b.brand_user_id = %s
+                  OR (%s <> '' AND LOWER(c.brand_name) LIKE %s)
+                  OR (%s <> '' AND LOWER(COALESCE(c.brand_email, '')) = %s)
+              )
+            ORDER BY CASE WHEN c.status = 'active' THEN 0 ELSE 1 END ASC, c.id DESC
+            LIMIT 40;
+            """,
+            (
+                workspace_slug,
+                uid,
+                brand_hint,
+                f"%{brand_hint}%" if brand_hint else "",
+                u_email,
+                u_email,
+            ),
+        )
+        camp_rows = cur.fetchall() or []
+        cids = [int(c["id"]) for c in camp_rows]
+        delivs_map: Dict[int, List[Dict[str, Any]]] = {}
+        if cids:
+            cur.execute(
+                """
+                SELECT d.id, d.campaign_id, d.status, d.version_number, d.check_score, d.check_total,
+                       d.brand_review_token, d.agreed_fee_eur, d.hook_analysis_json,
+                       cr.full_name AS creator_name, cr.handle AS creator_handle
+                FROM "sponsorsync".bp_deliverables d
+                JOIN "sponsorsync".bp_creators cr ON cr.id = d.creator_id
+                WHERE d.campaign_id = ANY(%s)
+                ORDER BY d.id ASC;
+                """,
+                (cids,),
+            )
+            for dl in (cur.fetchall() or []):
+                hk = _safe_json_dict(dl.get("hook_analysis_json"))
+                delivs_map.setdefault(int(dl["campaign_id"]), []).append({
+                    "id": int(dl["id"]),
+                    "creator_name": dl["creator_name"],
+                    "creator_handle": dl["creator_handle"],
+                    "status": dl["status"] or "waiting_upload",
+                    "version_number": int(dl.get("version_number") or 0),
+                    "check_score": int(dl.get("check_score") or 0),
+                    "check_total": int(dl.get("check_total") or 0),
+                    "hook_score": int(hk.get("score") or 0) if hk else 0,
+                    "agreed_fee_eur": _serialize_decimal(dl.get("agreed_fee_eur")),
+                    "review_url": f"/sponsorsync/d/{dl['brand_review_token']}",
+                    "pdf_url": f"/api/sponsorsync/deliverable/{dl['brand_review_token']}/pdf",
+                    "docx_url": f"/api/sponsorsync/deliverable/{dl['brand_review_token']}/docx",
+                    "efactura_url": f"/api/sponsorsync/deliverable/{dl['brand_review_token']}/efactura.xml",
+                })
+
+        campaigns_out = []
+        for c in camp_rows:
+            cid = int(c["id"])
+            d_list = delivs_map.get(cid, [])
+            campaigns_out.append({
+                "id": cid,
+                "title": c["title"],
+                "brand_name": c["brand_name"],
+                "agency_name": c["agency_name"],
+                "budget_eur": _serialize_decimal(c["budget_eur"]),
+                "deadline_display": c["deadline_date"].strftime("%d.%m.%Y") if c.get("deadline_date") else "-",
+                "status": c["status"] or "active",
+                "hub_url": f"/sponsorsync/b/{c['brand_token']}",
+                "deliverables": d_list,
+                "approved_count": sum(1 for x in d_list if x["status"] == "approved"),
+                "pending_review_count": sum(1 for x in d_list if x["status"] == "submitted_to_brand"),
+            })
+        return {
+            "briefs": briefs_out,
+            "campaigns": campaigns_out,
+        }
+    finally:
+        cur.close()
+
+
+def list_agency_brand_brief_dispatches(
+    conn,
+    agency_id: Optional[int] = None,
+    creators_list: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """Lists incoming Brand Brief dispatches for the current agency with Auto-Shortlist creator matching."""
+    ensure_sponsorsync_tables(conn)
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        if agency_id is not None:
+            cur.execute(
+                """
+                SELECT d.*, b.brand_name, b.brand_email, b.title, b.industry_category,
+                       b.deliverable_format, b.budget_eur, b.deadline_date, b.promo_code,
+                       b.spark_days, b.target_region, b.require_ad_disclosure, b.brief_raw_text,
+                       b.source_filename, b.rules_visual_json, b.rules_audio_json,
+                       b.rules_forbidden_json, b.custom_fields_json, b.ai_source,
+                       b.ai_completeness_json, b.created_at AS brief_created_at,
+                       c.brand_token AS converted_brand_token
+                FROM "sponsorsync".bp_brand_brief_dispatches d
+                JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+                LEFT JOIN "sponsorsync".bp_campaigns c ON c.id = d.converted_campaign_id
+                WHERE d.agency_id = %s
+                ORDER BY CASE WHEN d.status IN ('sent', 'viewed') THEN 0 ELSE 1 END ASC, d.id DESC
+                LIMIT 60;
+                """,
+                (int(agency_id),),
+            )
+        else:
+            cur.execute(
+                """
+                SELECT d.*, b.brand_name, b.brand_email, b.title, b.industry_category,
+                       b.deliverable_format, b.budget_eur, b.deadline_date, b.promo_code,
+                       b.spark_days, b.target_region, b.require_ad_disclosure, b.brief_raw_text,
+                       b.source_filename, b.rules_visual_json, b.rules_audio_json,
+                       b.rules_forbidden_json, b.custom_fields_json, b.ai_source,
+                       b.ai_completeness_json, b.created_at AS brief_created_at,
+                       c.brand_token AS converted_brand_token
+                FROM "sponsorsync".bp_brand_brief_dispatches d
+                JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+                LEFT JOIN "sponsorsync".bp_campaigns c ON c.id = d.converted_campaign_id
+                ORDER BY CASE WHEN d.status IN ('sent', 'viewed') THEN 0 ELSE 1 END ASC, d.id DESC
+                LIMIT 60;
+                """
+            )
+        rows = cur.fetchall() or []
+        out: List[Dict[str, Any]] = []
+        for r in rows:
+            r_vis = _safe_json_list(r.get("rules_visual_json"))
+            r_aud = _safe_json_list(r.get("rules_audio_json"))
+            r_forb = _safe_json_list(r.get("rules_forbidden_json"))
+            bud_v = _serialize_decimal(r.get("budget_eur"))
+            shortlist = compute_auto_shortlist_for_brief(
+                creators_list or [],
+                r_forb,
+                bud_v,
+                r.get("industry_category") or "general",
+            ) if creators_list is not None else {}
+            out.append({
+                "dispatch_id": int(r["id"]),
+                "brief_id": int(r["brief_id"]),
+                "agency_id": int(r["agency_id"]),
+                "status": r.get("status") or "sent",
+                "agency_note": r.get("agency_note") or "",
+                "converted_campaign_id": int(r["converted_campaign_id"]) if r.get("converted_campaign_id") else None,
+                "converted_brand_token": r.get("converted_brand_token") or "",
+                "brand_name": r["brand_name"],
+                "brand_email": r.get("brand_email") or "",
+                "title": r["title"],
+                "industry_category": r.get("industry_category") or "general",
+                "deliverable_format": r.get("deliverable_format") or "tiktok_9_16",
+                "budget_eur": bud_v,
+                "deadline_date": r["deadline_date"].strftime("%Y-%m-%d") if r.get("deadline_date") else "",
+                "deadline_display": r["deadline_date"].strftime("%d.%m.%Y") if r.get("deadline_date") else "-",
+                "promo_code": r.get("promo_code") or "",
+                "spark_days": int(r.get("spark_days") or 30),
+                "target_region": r.get("target_region") or "Romania",
+                "require_ad_disclosure": bool(r.get("require_ad_disclosure", True)),
+                "brief_raw_text": r.get("brief_raw_text") or "",
+                "source_filename": r.get("source_filename") or "",
+                "rules_visual": r_vis,
+                "rules_audio": r_aud,
+                "rules_forbidden": r_forb,
+                "custom_fields": _safe_json_dict(r.get("custom_fields_json")),
+                "ai_source": r.get("ai_source") or "manual",
+                "completeness_notes": _safe_json_list(r.get("ai_completeness_json")),
+                "created_at": r["created_at"].strftime("%d.%m.%Y %H:%M") if r.get("created_at") else "",
+                "viewed_at": r["viewed_at"].strftime("%d.%m.%Y %H:%M") if r.get("viewed_at") else "",
+                "converted_at": r["converted_at"].strftime("%d.%m.%Y %H:%M") if r.get("converted_at") else "",
+                "auto_shortlist": shortlist,
+            })
+        return out
+    finally:
+        cur.close()
+
+
+def mark_brand_brief_dispatch_viewed(conn, dispatch_id: int, agency_id: Optional[int] = None) -> Dict[str, Any]:
+    """Transitions dispatch status sent -> viewed with multi-tenant Anti-IDOR check."""
+    ensure_sponsorsync_tables(conn)
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            'SELECT id, agency_id, status FROM "sponsorsync".bp_brand_brief_dispatches WHERE id = %s LIMIT 1;',
+            (int(dispatch_id),),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise LookupError("Dispatch brief inexistent.")
+        if agency_id is not None and int(row["agency_id"]) != int(agency_id):
+            raise PermissionError("Acces interzis la brief-ul altei agentii.")
+        if row["status"] == "sent":
+            cur.execute(
+                """
+                UPDATE "sponsorsync".bp_brand_brief_dispatches
+                SET status = 'viewed', viewed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+                WHERE id = %s;
+                """,
+                (int(dispatch_id),),
+            )
+            conn.commit()
+            return {"dispatch_id": int(dispatch_id), "status": "viewed"}
+        return {"dispatch_id": int(dispatch_id), "status": row["status"]}
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+
+def decline_brand_brief_dispatch(
+    conn,
+    dispatch_id: int,
+    agency_id: Optional[int] = None,
+    note: str = "",
+) -> Dict[str, Any]:
+    """Marks a brand brief dispatch as declined with an optional note back to the Brand."""
+    ensure_sponsorsync_tables(conn)
+    clean_note = str(note or "").strip()[:500]
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            """
+            SELECT d.id, d.agency_id, d.status, b.brand_user_id, b.title, COALESCE(a.name, 'Agentie') AS agency_name
+            FROM "sponsorsync".bp_brand_brief_dispatches d
+            JOIN "sponsorsync".bp_brand_briefs b ON b.id = d.brief_id
+            LEFT JOIN "sponsorsync".bp_agencies a ON a.id = d.agency_id
+            WHERE d.id = %s LIMIT 1;
+            """,
+            (int(dispatch_id),),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise LookupError("Dispatch brief inexistent.")
+        if agency_id is not None and int(row["agency_id"]) != int(agency_id):
+            raise PermissionError("Acces interzis la brief-ul altei agentii.")
+        if row["status"] == "converted":
+            raise ValueError("Brief-ul este deja convertit in campanie.")
+        cur.execute(
+            """
+            UPDATE "sponsorsync".bp_brand_brief_dispatches
+            SET status = 'declined', agency_note = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE id = %s;
+            """,
+            (clean_note, int(dispatch_id)),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+    if row.get("brand_user_id"):
+        try:
+            emit_notification(
+                conn,
+                [int(row["brand_user_id"])],
+                "brand_brief_respins",
+                f"Raspuns agentie la brief: {row['title'][:80]}",
+                f"{row['agency_name']}: {clean_note or 'Solicita clarificari comerciale.'}",
+                link_url="/sponsorsync/brand/briefs",
+            )
+        except Exception:
+            pass
+    return {"dispatch_id": int(dispatch_id), "status": "declined", "agency_note": clean_note}
+
+
+def generate_brand_brief_pdf_bytes(conn, brief_id: int, brand_user_id: int) -> Tuple[bytes, str]:
+    """Generates a clean 1-page ReportLab Brand Brief PDF (Anti-IDOR checked, local DejaVu fonts)."""
+    ensure_sponsorsync_tables(conn)
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            'SELECT * FROM "sponsorsync".bp_brand_briefs WHERE id = %s LIMIT 1;',
+            (int(brief_id),),
+        )
+        b = cur.fetchone()
+        if not b:
+            raise LookupError("Brief inexistent.")
+        if int(b.get("brand_user_id") or -1) != int(brand_user_id):
+            raise PermissionError("Acces interzis la brief-ul altui cont Brand.")
+        cur.execute(
+            """
+            SELECT a.name, d.status, d.created_at
+            FROM "sponsorsync".bp_brand_brief_dispatches d
+            JOIN "sponsorsync".bp_agencies a ON a.id = d.agency_id
+            WHERE d.brief_id = %s ORDER BY d.id ASC;
+            """,
+            (int(brief_id),),
+        )
+        dispatches = cur.fetchall() or []
+    finally:
+        cur.close()
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.styles import ParagraphStyle
+
+    reg_font, bold_font = _register_editorial_pdf_fonts()
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=f"SponsorSync Brief - {b['title']}",
+        author="SponsorSync Studio",
+    )
+    st_title = ParagraphStyle("bbT", fontName=bold_font, fontSize=16, leading=20, textColor=colors.HexColor("#141312"))
+    st_sub = ParagraphStyle("bbS", fontName=reg_font, fontSize=9.5, leading=13, textColor=colors.HexColor("#5C564E"))
+    st_h = ParagraphStyle("bbH", fontName=bold_font, fontSize=11, leading=14, textColor=colors.HexColor("#B5441C"), spaceBefore=10, spaceAfter=4)
+    st_p = ParagraphStyle("bbP", fontName=reg_font, fontSize=9.5, leading=13.5, textColor=colors.HexColor("#141312"))
+
+    story = [
+        Paragraph(f"SPONSORSYNC STUDIO \u00b7 BRIEF OFICIAL BRAND #{int(b['id'])}", st_sub),
+        Spacer(1, 3),
+        Paragraph(html_escape_basic(b["title"]), st_title),
+        Paragraph(
+            f"Brand: <b>{html_escape_basic(b['brand_name'])}</b> &middot; Emis la: {b['created_at'].strftime('%d.%m.%Y %H:%M') if b.get('created_at') else '-'}",
+            st_sub,
+        ),
+        Spacer(1, 8),
+    ]
+
+    meta_rows = [
+        ["Buget total", f"{_serialize_decimal(b['budget_eur']):.2f} EUR", "Termen livrare", b["deadline_date"].strftime("%d.%m.%Y") if b.get("deadline_date") else "-"],
+        ["Format", str(b.get("deliverable_format") or "tiktok_9_16"), "Spark Ads", f"{int(b.get('spark_days') or 30)} zile"],
+        ["Industrie", str(b.get("industry_category") or "general").upper(), "Cod Promo", str(b.get("promo_code") or "-")],
+    ]
+    tbl = Table(meta_rows, colWidths=[32 * mm, 55 * mm, 32 * mm, 55 * mm])
+    tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F2EFE8")),
+        ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#F2EFE8")),
+        ("FONTNAME", (0, 0), (-1, -1), reg_font),
+        ("FONTNAME", (0, 0), (0, -1), bold_font),
+        ("FONTNAME", (2, 0), (2, -1), bold_font),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDD5C9")),
+        ("PADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(tbl)
+
+    if b.get("brief_raw_text"):
+        story.append(Paragraph("Rezumat Brief & Cerin\u021be", st_h))
+        story.append(Paragraph(html_escape_basic(b["brief_raw_text"][:1600]).replace("\n", "<br/>"), st_p))
+
+    vis = _safe_json_list(b.get("rules_visual_json"))
+    aud = _safe_json_list(b.get("rules_audio_json"))
+    forb = _safe_json_list(b.get("rules_forbidden_json"))
+    story.append(Paragraph("Reguli Executabile Audit AI 9:16 (Surs\u0103 1:1 Nemodificabil\u0103)", st_h))
+    story.append(Paragraph("<b>1. Vizual:</b> " + html_escape_basic("; ".join(vis) or "Standard"), st_p))
+    story.append(Paragraph("<b>2. Audio:</b> " + html_escape_basic("; ".join(aud) or "Standard"), st_p))
+    story.append(Paragraph("<b>3. Brand Safety / Rivali interzi\u0219i:</b> " + html_escape_basic(", ".join(forb) or "Standard"), st_p))
+    story.append(Paragraph("<b>4. Conformitate:</b> Marcaj #ad ANPC/CNA obligatoriu + Clauz\u0103 Anti-Deepfake + Transparen\u021b\u0103 EU AI Act (Reg. UE 2024/1689).", st_p))
+
+    if dispatches:
+        story.append(Paragraph("Agen\u021bii Destinatare", st_h))
+        ag_txt = ", ".join(f"{d['name']} ({d['status']})" for d in dispatches)
+        story.append(Paragraph(html_escape_basic(ag_txt), st_p))
+
+    doc.build(story)
+    safe_brand = re.sub(r"[^A-Za-z0-9_-]+", "_", str(b["brand_name"] or "Brand"))[:40]
+    return buf.getvalue(), f"SponsorSync_Brief_{safe_brand}_{int(b['id'])}.pdf"

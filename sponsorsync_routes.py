@@ -157,7 +157,7 @@ def _is_crawler_or_prefetch(req) -> bool:
 
 @sponsorsync_bp.context_processor
 def _inject_sponsorsync_asset_version():
-    return {"ss_asset_ver": "20261212i"}
+    return {"ss_asset_ver": "20261213b"}
 
 
 @sponsorsync_bp.before_request
@@ -673,7 +673,10 @@ def api_sponsorsync_profile():
         )
         return resp
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] profile error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -712,7 +715,10 @@ def api_sponsorsync_profile_password():
             )
         return resp
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -747,7 +753,10 @@ def api_sponsorsync_recover_password():
             **res,
         })
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] recover-password error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -777,7 +786,10 @@ def api_sponsorsync_reset_password_confirm():
         )
         return jsonify({'success': True, 'message': 'Parola a fost actualizata! Te poti autentifica acum.'})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] reset-password-confirm error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -829,7 +841,10 @@ def api_sponsorsync_admin_reset_pass(target_user_id):
             pass
         return jsonify({'success': True, 'user': user})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -853,7 +868,10 @@ def api_sponsorsync_admin_toggle_user(target_user_id):
         user = admin_toggle_user_active(conn, target_user_id, int(ss_cookie['uid']))
         return jsonify({'success': True, 'user': user})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1010,7 +1028,10 @@ def api_sponsorsync_admin_agencies():
         ag = create_agency(conn, body)
         return jsonify({'success': True, 'agency': ag, 'agencies': list_agencies(conn)})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] admin/agencies error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -1033,7 +1054,10 @@ def api_sponsorsync_admin_agency_update(agency_id):
         ag = update_agency(conn, agency_id, body)
         return jsonify({'success': True, 'agency': ag, 'agencies': list_agencies(conn)})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1085,7 +1109,10 @@ def api_sponsorsync_admin_create_user():
             'agencies': list_agencies(conn),
         })
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] admin/users error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -1196,7 +1223,10 @@ def api_sponsorsync_admin_config():
             pass
         return jsonify({'success': True, 'system_config': updated})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] admin/config error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -1256,7 +1286,10 @@ def api_sponsorsync_admin_reports():
         rep = get_admin_executive_reports(conn, date_from=df, date_to=dt, agency_id=ag_id)
         return jsonify({'success': True, **rep})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     finally:
         conn.close()
 
@@ -1280,7 +1313,10 @@ def api_sponsorsync_admin_reports_pdf():
         rep = get_admin_executive_reports(conn, date_from=df, date_to=dt, agency_id=ag_id)
         pdf_bytes = generate_admin_report_pdf_bytes(axis, rep)
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     finally:
         conn.close()
 
@@ -1429,7 +1465,10 @@ def api_sponsorsync_creator_apply():
             **get_creator_dashboard_data(conn, int(ss_cookie['uid'])),
         })
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1491,7 +1530,10 @@ def api_sponsorsync_decide_application(application_id):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1546,7 +1588,10 @@ def api_sponsorsync_deliverable_messages(token):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1616,7 +1661,10 @@ def api_sponsorsync_save_template():
         tpls = save_agency_brief_template(conn, body, agency_id=agency_id)
         return jsonify({'success': True, 'agency_templates': tpls})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] templates error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -1721,7 +1769,10 @@ def api_sponsorsync_deliverable_post_publish(token):
         res = update_deliverable_post_publish(conn, token, body)
         return jsonify({'success': True, **res})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -1769,7 +1820,10 @@ def api_sponsorsync_deliverable_payment(deliverable_id):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -2063,11 +2117,10 @@ def api_sponsorsync_bootstrap():
 
 
 @sponsorsync_bp.route('/api/sponsorsync/parse-brief', methods=['POST'])
-@require_sponsorsync_studio
 def api_sponsorsync_parse_brief():
     ss_cookie = _read_sponsorsync_user_cookie()
-    if not ss_cookie or ss_cookie.get('role') != 'agency':
-        return jsonify({'success': False, 'message': 'Doar rolul Agentie poate analiza brief-uri.'}), 403
+    if not _is_valid_internal_token() and (not ss_cookie or ss_cookie.get('role') not in ('agency', 'admin', 'brand')):
+        return jsonify({'success': False, 'message': 'Autentifica-te intr-un cont de Brand, Agentie sau Admin.'}), 403
     try:
         from utils.sponsorsync_service import extract_brief_text_in_ram, parse_brief_to_rules, is_ai_forced_offline
         raw_text = ''
@@ -2140,7 +2193,10 @@ def api_sponsorsync_parse_brief():
         parsed['extracted_text'] = raw_text[:8000]
         return jsonify({'success': True, 'data': parsed})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] parse-brief error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la extragerea cerintelor.'}), 500
@@ -2164,7 +2220,10 @@ def api_sponsorsync_create_creator():
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] create-creator error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -2195,7 +2254,10 @@ def api_sponsorsync_create_campaign():
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] create-campaign error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -2372,7 +2434,10 @@ def api_sponsorsync_upload_video(creator_token):
     except RuntimeError as re_err:
         return jsonify({'success': False, 'message': str(re_err)}), 429
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] upload-video error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea clipului.'}), 500
@@ -2510,7 +2575,10 @@ def api_sponsorsync_brand_request_changes(brand_review_token):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 409
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] brand request-changes error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -2539,7 +2607,10 @@ def api_sponsorsync_brand_approve(brand_review_token):
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception as exc:
         print(f"[SponsorSync] brand approve error: {exc}", flush=True)
         return jsonify({'success': False, 'message': 'Eroare interna la procesarea cererii.'}), 500
@@ -2694,13 +2765,15 @@ def api_sponsorsync_ready():
         'bp_campaign_applications', 'bp_deliverable_messages', 'bp_brief_templates',
         'bp_audit_logs', 'bp_rate_limits', 'bp_background_jobs',
         'bp_creator_oauth_tokens', 'bp_push_subscriptions', 'bp_consents',
+        'bp_brand_briefs', 'bp_brand_brief_dispatches',
     )
     required_templates = (
         'sponsorsync_gate.html', 'sponsorsync_studio.html', 'sponsorsync_admin.html',
         'sponsorsync_creator_dashboard.html', 'sponsorsync_creator.html',
-        'sponsorsync_brand.html', 'sponsorsync_profile.html',
-        'sponsorsync_notifications.html', 'sponsorsync_mediakit.html',
-        'sponsorsync_despre.html', 'sponsorsync_404.html', 'sponsorsync_legal.html',
+        'sponsorsync_brand.html', 'sponsorsync_brand_briefs.html',
+        'sponsorsync_profile.html', 'sponsorsync_notifications.html',
+        'sponsorsync_mediakit.html', 'sponsorsync_despre.html',
+        'sponsorsync_404.html', 'sponsorsync_legal.html',
     )
     conn = get_db_connection()
     db_ok = False
@@ -2843,7 +2916,10 @@ def api_sponsorsync_oauth_connect(provider):
         )
         return jsonify({'success': True, **res}), 200
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except Exception:
         return jsonify({'success': False, 'message': 'Eroare interna la configurarea OAuth.'}), 500
 
@@ -2881,7 +2957,10 @@ def api_sponsorsync_push_subscribe():
         res = save_push_subscription(conn, int(ss_cookie['uid']), body, request.headers.get('User-Agent', ''))
         return jsonify({'success': True, **res})
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     finally:
         conn.close()
 
@@ -3099,7 +3178,10 @@ def api_sponsorsync_campaign_bulk_approve(campaign_id):
     except PermissionError as pe:
         return jsonify({'success': False, 'message': str(pe)}), 403
     except ValueError as ve:
-        return jsonify({'success': False, 'message': str(ve)}), 400
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
     except LookupError as le:
         return jsonify({'success': False, 'message': str(le)}), 404
     except Exception as exc:
@@ -3125,7 +3207,438 @@ def api_sponsorsync_import_creators_csv():
         res = import_creators_csv_rows(conn, body.get('csv_text', ''), agency_id=ag_id)
         return jsonify({'success': True, **res})
     except ValueError as ve:
+        vmsg = str(ve)
+        if vmsg.startswith('BRIEF_ALREADY_CONVERTED:'):
+            return jsonify({'success': False, 'error': 'brief_already_converted', 'message': vmsg.split(':', 1)[1].strip()}), 409
+        return jsonify({'success': False, 'message': vmsg}), 400
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/sponsorsync/brand-dashboard')
+def sponsorsync_brand_dashboard_alias():
+    return redirect('/sponsorsync/brand/briefs', code=302)
+
+
+@sponsorsync_bp.route('/sponsorsync/brand/briefs')
+def sponsorsync_brand_briefs_page():
+    if _is_crawler_or_prefetch(request):
+        return _render_sponsorsync_og_crawler(
+            'SponsorSync Studio - Portal Brand & Brief-uri',
+            'Trimite brief-uri sau contracte procesate automat cu AI catre agentii si urmareste livrabilele live.'
+        )
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return redirect('/sponsorsync/login')
+    conn = get_db_connection()
+    if not conn:
+        return "Database connection unavailable", 500
+    try:
+        from utils.sponsorsync_service import (
+            get_sponsorsync_user_by_id,
+            resolve_role_landing_url,
+            list_active_agencies_for_brand,
+            list_brand_briefs_for_user,
+            get_brand_primary_hub_url,
+            get_system_config,
+            is_sponsorsync_demo_mode,
+            INDUSTRY_RIVALS,
+        )
+        curr_user = get_sponsorsync_user_by_id(conn, ss_cookie['uid'])
+        if not curr_user:
+            return redirect('/sponsorsync/login')
+        if curr_user['role'] != 'brand':
+            return redirect(resolve_role_landing_url(conn, curr_user['role'], user=curr_user))
+
+        agencies = list_active_agencies_for_brand(conn)
+        pack = list_brand_briefs_for_user(conn, curr_user)
+        hub_url = get_brand_primary_hub_url(conn, curr_user)
+        sys_cfg = get_system_config(conn)
+        merged_rivals = dict(INDUSTRY_RIVALS)
+        for ind in (sys_cfg.get('industries') or []):
+            k = str(ind.get('key') or '').strip().lower()
+            if k:
+                merged_rivals[k] = [str(x).strip() for x in (ind.get('rivals') or []) if str(x).strip()]
+        brand_boot = {
+            'agencies': agencies,
+            'briefs': pack.get('briefs') or [],
+            'campaigns': pack.get('campaigns') or [],
+            'primary_hub_url': hub_url,
+            'has_campaigns': bool(pack.get('campaigns')),
+            'system_config': sys_cfg,
+            'industry_rivals': merged_rivals,
+            'demo_mode': is_sponsorsync_demo_mode(),
+            'public_mode': False,
+        }
+        return render_template(
+            'sponsorsync/sponsorsync_brand_briefs.html',
+            brand_boot=brand_boot,
+            current_user=curr_user,
+            public_mode=False,
+        )
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/sponsorsync/request')
+def sponsorsync_public_brand_request_page():
+    """Public no-account Brand Brief intake form (viral GTM entry point)."""
+    if _is_crawler_or_prefetch(request):
+        return _render_sponsorsync_og_crawler(
+            'SponsorSync Studio - Trimite un Brief de Campanie',
+            'Incarca brief-ul sau scrie ideea campaniei - procesare AI in 3 secunde fara cont obligatoriu.'
+        )
+    conn = get_db_connection()
+    if not conn:
+        return "Database connection unavailable", 500
+    try:
+        from utils.sponsorsync_service import (
+            get_sponsorsync_user_by_id,
+            list_active_agencies_for_brand,
+            get_system_config,
+            is_sponsorsync_demo_mode,
+            INDUSTRY_RIVALS,
+        )
+        ss_cookie = _read_sponsorsync_user_cookie()
+        curr_user = get_sponsorsync_user_by_id(conn, ss_cookie['uid']) if (ss_cookie and ss_cookie.get('uid')) else None
+        if curr_user and curr_user.get('role') == 'brand':
+            return redirect('/sponsorsync/brand/briefs')
+        agencies = list_active_agencies_for_brand(conn)
+        sys_cfg = get_system_config(conn)
+        merged_rivals = dict(INDUSTRY_RIVALS)
+        for ind in (sys_cfg.get('industries') or []):
+            k = str(ind.get('key') or '').strip().lower()
+            if k:
+                merged_rivals[k] = [str(x).strip() for x in (ind.get('rivals') or []) if str(x).strip()]
+        brand_boot = {
+            'agencies': agencies,
+            'briefs': [],
+            'campaigns': [],
+            'primary_hub_url': '/sponsorsync',
+            'has_campaigns': False,
+            'system_config': sys_cfg,
+            'industry_rivals': merged_rivals,
+            'demo_mode': is_sponsorsync_demo_mode(),
+            'public_mode': True,
+        }
+        return render_template(
+            'sponsorsync/sponsorsync_brand_briefs.html',
+            brand_boot=brand_boot,
+            current_user=curr_user,
+            public_mode=True,
+        )
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/public/parse-brief', methods=['POST'])
+def api_sponsorsync_public_parse_brief():
+    """Rate-limited public AI brief extractor for /sponsorsync/request."""
+    client_ip = (request.remote_addr or '0.0.0.0').strip()
+    conn_rl = get_db_connection()
+    sim_off = False
+    if conn_rl:
+        try:
+            from utils.sponsorsync_service import check_and_record_rate_limit, is_ai_forced_offline
+            if not check_and_record_rate_limit(conn_rl, f"pub_parse:{client_ip}", 12, 60):
+                return jsonify({'success': False, 'message': 'Prea multe cereri intr-un minut. Asteapta cateva secunde.'}), 429
+            sim_off = is_ai_forced_offline(conn_rl)
+        finally:
+            conn_rl.close()
+    try:
+        from utils.sponsorsync_service import extract_brief_text_in_ram, parse_brief_to_rules
+        raw_text = ''
+        brand_name = ''
+        industry_cat = 'general'
+        pdf_bytes = None
+        if request.files and 'file' in request.files:
+            up = request.files['file']
+            fname = up.filename or ''
+            ext = fname.rsplit('.', 1)[-1].lower() if '.' in fname else ''
+            if ext not in ('pdf', 'docx', 'txt', 'md'):
+                return jsonify({'success': False, 'message': 'Format neacceptat. Incarca .pdf, .docx sau .txt.'}), 400
+            fbytes = up.read()
+            if len(fbytes) > 15 * 1024 * 1024:
+                return jsonify({'success': False, 'message': 'Fisierul depaseste 15 MB.'}), 400
+            if ext == 'pdf' and not fbytes.lstrip().startswith(b'%PDF-'):
+                return jsonify({'success': False, 'message': 'Fisier PDF invalid.'}), 400
+            if ext == 'docx' and not (fbytes.startswith(b'PK\x03\x04') or fbytes.startswith(b'PK\x05\x06')):
+                return jsonify({'success': False, 'message': 'Fisier DOCX invalid.'}), 400
+            raw_text = extract_brief_text_in_ram(fbytes, fname)
+            if ext == 'pdf' and not raw_text.strip():
+                pdf_bytes = fbytes
+            brand_name = (request.form.get('brand_name') or '').strip()
+            industry_cat = (request.form.get('industry_category') or 'general').strip()
+        else:
+            body = request.get_json(silent=True) or {}
+            raw_text = (body.get('brief_text') or '').strip()
+            brand_name = (body.get('brand_name') or '').strip()
+            industry_cat = (body.get('industry_category') or 'general').strip()
+        if not raw_text and not pdf_bytes:
+            return jsonify({'success': False, 'message': 'Adauga textul ideii sau incarca un fisier .pdf / .docx.'}), 400
+        parsed = parse_brief_to_rules(
+            brief_text=raw_text,
+            brand_name=brand_name,
+            industry_category=industry_cat,
+            pdf_bytes_if_scanned=pdf_bytes,
+            simulate_offline=sim_off,
+        )
+        parsed['extracted_text'] = raw_text[:8000]
+        return jsonify({'success': True, 'data': parsed})
+    except ValueError as ve:
         return jsonify({'success': False, 'message': str(ve)}), 400
+    except Exception as exc:
+        print(f"[SponsorSync] public parse-brief error: {exc}", flush=True)
+        return jsonify({'success': False, 'message': 'Eroare interna la analiza brief-ului.'}), 500
+
+
+@sponsorsync_bp.route('/api/sponsorsync/public/brand-briefs', methods=['POST'])
+def api_sponsorsync_public_create_brand_brief():
+    """Rate-limited public brief submission without login (/sponsorsync/request)."""
+    body = request.get_json(silent=True) or {}
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import create_brand_brief_and_dispatches
+        res = create_brand_brief_and_dispatches(conn, None, body, client_ip=(request.remote_addr or '').strip())
+        return jsonify({'success': True, **res}), 201
+    except RuntimeError as re_err:
+        return jsonify({'success': False, 'message': str(re_err)}), 429
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    except Exception as exc:
+        print(f"[SponsorSync] public brand-brief error: {exc}", flush=True)
+        return jsonify({'success': False, 'message': 'Eroare interna la trimiterea cererii.'}), 500
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/brand/agencies', methods=['GET'])
+def api_sponsorsync_brand_agencies():
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return jsonify({'success': False, 'message': 'Autentifica-te intr-un cont SponsorSync.'}), 401
+    if ss_cookie.get('role') not in ('brand', 'admin'):
+        return jsonify({'success': False, 'message': 'Acces rezervat conturilor Brand.'}), 403
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import list_active_agencies_for_brand
+        return jsonify({'success': True, 'agencies': list_active_agencies_for_brand(conn)})
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/brand/briefs', methods=['GET', 'POST'])
+def api_sponsorsync_brand_briefs():
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return jsonify({'success': False, 'message': 'Autentifica-te intr-un cont SponsorSync.'}), 401
+    if ss_cookie.get('role') != 'brand':
+        return jsonify({'success': False, 'message': 'Acces rezervat conturilor de Brand.'}), 403
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import (
+            get_sponsorsync_user_by_id,
+            list_brand_briefs_for_user,
+            create_brand_brief_and_dispatches,
+        )
+        curr_user = get_sponsorsync_user_by_id(conn, int(ss_cookie['uid']))
+        if not curr_user:
+            return jsonify({'success': False, 'message': 'Cont inexistent.'}), 401
+        if request.method == 'GET':
+            return jsonify({'success': True, **list_brand_briefs_for_user(conn, curr_user)})
+        body = request.get_json(silent=True) or {}
+        res = create_brand_brief_and_dispatches(conn, curr_user, body, client_ip=(request.remote_addr or '').strip())
+        refreshed = list_brand_briefs_for_user(conn, curr_user)
+        return jsonify({'success': True, **res, **refreshed}), 201
+    except RuntimeError as re_err:
+        return jsonify({'success': False, 'message': str(re_err)}), 429
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    except Exception as exc:
+        print(f"[SponsorSync] brand/briefs error: {exc}", flush=True)
+        return jsonify({'success': False, 'message': 'Eroare interna la procesarea brief-ului.'}), 500
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/brand/briefs/<int:brief_id>/add-agencies', methods=['POST'])
+def api_sponsorsync_brand_brief_add_agencies(brief_id):
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return jsonify({'success': False, 'message': 'Autentifica-te intr-un cont SponsorSync.'}), 401
+    if ss_cookie.get('role') != 'brand':
+        return jsonify({'success': False, 'message': 'Acces rezervat conturilor de Brand.'}), 403
+    body = request.get_json(silent=True) or {}
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import get_sponsorsync_user_by_id, add_agencies_to_brand_brief, list_brand_briefs_for_user
+        curr_user = get_sponsorsync_user_by_id(conn, int(ss_cookie['uid']))
+        res = add_agencies_to_brand_brief(conn, curr_user, brief_id, body.get('agency_ids') or [], client_ip=(request.remote_addr or '').strip())
+        refreshed = list_brand_briefs_for_user(conn, curr_user)
+        return jsonify({'success': True, **res, **refreshed})
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 403
+    except LookupError as le:
+        return jsonify({'success': False, 'message': str(le)}), 404
+    except RuntimeError as re_err:
+        return jsonify({'success': False, 'message': str(re_err)}), 429
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/brand/briefs/<int:brief_id>/pdf', methods=['GET'])
+def api_sponsorsync_brand_brief_pdf(brief_id):
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or not ss_cookie.get('uid'):
+        return jsonify({'success': False, 'message': 'Autentifica-te intr-un cont SponsorSync.'}), 401
+    if ss_cookie.get('role') != 'brand':
+        return jsonify({'success': False, 'message': 'Acces rezervat conturilor de Brand.'}), 403
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        import io as _ss_io
+        from utils.sponsorsync_service import generate_brand_brief_pdf_bytes
+        pdf_bytes, dl_name = generate_brand_brief_pdf_bytes(conn, brief_id, int(ss_cookie['uid']))
+        return send_file(_ss_io.BytesIO(pdf_bytes), mimetype='application/pdf', as_attachment=True, download_name=dl_name)
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 403
+    except LookupError as le:
+        return jsonify({'success': False, 'message': str(le)}), 404
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/studio/brand-briefs', methods=['GET'])
+@require_sponsorsync_studio
+def api_sponsorsync_studio_brand_briefs():
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or ss_cookie.get('role') not in ('agency', 'admin'):
+        return jsonify({'success': False, 'message': 'Acces rezervat Agentiei.'}), 403
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import get_studio_bootstrap
+        ag_id = _resolve_agency_scope_id(conn, ss_cookie)
+        boot = get_studio_bootstrap(conn, agency_id=ag_id)
+        return jsonify({
+            'success': True,
+            'brand_briefs': boot.get('brand_briefs') or [],
+            'pending_briefs_count': boot.get('pending_briefs_count') or 0,
+        })
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/studio/brand-briefs/<int:dispatch_id>/mark-viewed', methods=['POST'])
+@require_sponsorsync_studio
+def api_sponsorsync_studio_brief_viewed(dispatch_id):
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or ss_cookie.get('role') != 'agency':
+        return jsonify({'success': False, 'message': 'Acces rezervat Agentiei.'}), 403
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import mark_brand_brief_dispatch_viewed
+        ag_id = _resolve_agency_scope_id(conn, ss_cookie)
+        res = mark_brand_brief_dispatch_viewed(conn, dispatch_id, agency_id=ag_id)
+        return jsonify({'success': True, **res})
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 403
+    except LookupError as le:
+        return jsonify({'success': False, 'message': str(le)}), 404
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/studio/brand-briefs/<int:dispatch_id>/decline', methods=['POST'])
+@require_sponsorsync_studio
+def api_sponsorsync_studio_brief_decline(dispatch_id):
+    ss_cookie = _read_sponsorsync_user_cookie()
+    if not ss_cookie or ss_cookie.get('role') != 'agency':
+        return jsonify({'success': False, 'message': 'Acces rezervat Agentiei.'}), 403
+    body = request.get_json(silent=True) or {}
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        from utils.sponsorsync_service import decline_brand_brief_dispatch
+        ag_id = _resolve_agency_scope_id(conn, ss_cookie)
+        res = decline_brand_brief_dispatch(conn, dispatch_id, agency_id=ag_id, note=body.get('note', ''))
+        return jsonify({'success': True, **res})
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 403
+    except LookupError as le:
+        return jsonify({'success': False, 'message': str(le)}), 404
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    finally:
+        conn.close()
+
+
+@sponsorsync_bp.route('/api/sponsorsync/upload-demo-clip/<creator_token>/<variant>', methods=['POST'])
+def api_sponsorsync_upload_demo_clip(creator_token, variant):
+    """Stage-safe 1-click demo clip loader (runs full live Gemini Vision + bbox + hook pipeline)."""
+    from utils.sponsorsync_service import is_sponsorsync_demo_mode, process_creator_video_upload
+    if not is_sponsorsync_demo_mode():
+        return jsonify({'success': False, 'message': 'Disponibil doar in modul demo.'}), 403
+    var_clean = (variant or '').strip().lower()
+    if var_clean not in ('v1', 'v2'):
+        return jsonify({'success': False, 'message': 'Varianta demo invalida (v1 sau v2).'}), 400
+
+    body = request.get_json(silent=True) or {}
+    if not body.get('accept_rights_antideepfake'):
+        return jsonify({'success': False, 'message': 'Confirma mai intai bifa Anti-Deepfake & drepturi autor.'}), 400
+
+    demo_dir = os.path.join(_base_dir, 'data', 'demo_clips')
+    clip_name = 'clip_demo_v1_rival.mp4' if var_clean == 'v1' else 'clip_demo_v2_clean.mp4'
+    clip_path = os.path.join(demo_dir, clip_name)
+    if not os.path.isfile(clip_path):
+        return jsonify({
+            'success': False,
+            'message': f'Clipul demo {clip_name} nu este copiat inca in data/demo_clips/ pe server. Incarca manual fisierul MP4.',
+        }), 404
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database unavailable'}), 500
+    try:
+        with open(clip_path, 'rb') as f_clip:
+            vbytes = f_clip.read()
+        updated = process_creator_video_upload(
+            conn=conn,
+            creator_token=creator_token,
+            file_bytes=vbytes,
+            filename=('clip_festival_v1.mp4' if var_clean == 'v1' else 'clip_festival_v2.mp4'),
+            caption_text=body.get('caption_text', ''),
+            keyframe_data_url='',
+            client_meta={'width': 1080, 'height': 1920, 'duration_sec': 8},
+            simulate_offline=bool(body.get('simulate_offline', False)),
+        )
+        return jsonify({'success': True, 'deliverable': updated})
+    except LookupError as le:
+        return jsonify({'success': False, 'message': str(le)}), 404
+    except PermissionError as pe:
+        return jsonify({'success': False, 'message': str(pe)}), 409
+    except RuntimeError as re_err:
+        return jsonify({'success': False, 'message': str(re_err)}), 429
+    except ValueError as ve:
+        return jsonify({'success': False, 'message': str(ve)}), 400
+    except Exception as exc:
+        print(f"[SponsorSync] upload-demo-clip error: {exc}", flush=True)
+        return jsonify({'success': False, 'message': 'Eroare interna la analiza clipului demo.'}), 500
     finally:
         conn.close()
 

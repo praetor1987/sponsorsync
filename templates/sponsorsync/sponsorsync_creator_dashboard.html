@@ -68,6 +68,7 @@
                 width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px;
                 display: flex; flex-direction: column; gap: 22px;
             }
+            .ss-main > * { min-width: 0; max-width: 100%; width: 100%; }
             .ss-card {
                 width: 100%; max-width: 100%; min-width: 0;
                 background: var(--ss-card); border: 1px solid var(--ss-divider);
@@ -277,7 +278,6 @@
                 <button type="button" id="cr-tab-my" class="ss-tab-btn active" onclick="switchDashTab('my')" data-dash-i18n="tabMy">Campaniile Mele</button>
                 <button type="button" id="cr-tab-open" class="ss-tab-btn" onclick="switchDashTab('open')" data-dash-i18n="tabOpen">Campanii Deschise</button>
                 <button type="button" id="cr-tab-feedback" class="ss-tab-btn" onclick="switchDashTab('feedback')" data-dash-i18n="tabFeedback">Istoric Feedback</button>
-                <a href="/sponsorsync/despre" class="ss-tab-btn" data-dash-i18n="navAbout">Despre</a>
             </nav>
 
             <div class="ss-mobile-right">

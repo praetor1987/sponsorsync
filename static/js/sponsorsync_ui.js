@@ -169,6 +169,34 @@
         "cr-fee": {
             ro: "Onorariu orientativ net per livrabil video în EUR.",
             en: "Indicative net fee per video deliverable in EUR."
+        },
+        "bb-title": {
+            ro: "Titlul campaniei așa cum va apărea agențiilor, creatorilor și pe documentele oficiale PDF/DOCX.",
+            en: "Campaign title shown to agencies, creators, and official PDF/DOCX documents."
+        },
+        "bb-brand": {
+            ro: "Numele brandului sponsor — AI-ul va verifica automat prezența acestui brand și absența rivalilor în clip.",
+            en: "Sponsor brand name — AI checks brand presence and rival absence automatically."
+        },
+        "bb-budget": {
+            ro: "Buget total maxim în EUR; agenția va primi automat un Auto-Shortlist de creatori care se încadrează în buget.",
+            en: "Maximum total budget in EUR; agencies receive an automatic in-budget creator shortlist."
+        },
+        "bb-deadline": {
+            ro: "Termenul limită până la care vrei clipul final aprobat.",
+            en: "Target deadline for final approved video delivery."
+        },
+        "bb-spark-days": {
+            ro: "Durata drepturilor de promovare plătită (Spark Ads / Whitelisting) în zile (0 = doar postare organică).",
+            en: "Paid amplification rights duration (Spark Ads / Whitelisting) in days (0 = organic only)."
+        },
+        "bb-promo": {
+            ro: "Cod promoțional verificat automat în descrierea și graficele clipului.",
+            en: "Optional promo code automatically verified in caption and on-screen graphics."
+        },
+        "bb-brief-text": {
+            ro: "Lipește textul brief-ului sau încarcă un PDF/DOCX mai sus — AI extrage instant toate regulile.",
+            en: "Paste your campaign brief or upload a PDF/DOCX above — AI extracts all rules instantly."
         }
     };
 
@@ -614,6 +642,150 @@
     }
 
     var activeNotifTrigger = null;
+    var acctDropEl = null;
+    var activeAcctTrigger = null;
+
+    function closeAcctDropdown() {
+        if (acctDropEl) acctDropEl.classList.remove("open");
+        if (activeAcctTrigger) activeAcctTrigger.setAttribute("aria-expanded", "false");
+        activeAcctTrigger = null;
+    }
+
+    function positionAcctDropdown() {
+        if (!acctDropEl || !acctDropEl.classList.contains("open") || !activeAcctTrigger) return;
+        var rect = activeAcctTrigger.getBoundingClientRect();
+        var dw = acctDropEl.offsetWidth || 256;
+        var left = Math.max(12, Math.min(window.innerWidth - dw - 12, rect.right - dw));
+        var top = Math.max(12, Math.min(window.innerHeight - 160, rect.bottom + 8));
+        acctDropEl.style.left = Math.round(left) + "px";
+        acctDropEl.style.top = Math.round(top) + "px";
+    }
+
+    function switchAnyPageLang(code) {
+        var next = code === "en" ? "en" : "ro";
+        var fns = [
+            "setStudioLang",
+            "setAdminLang",
+            "setDashLang",
+            "setCreatorLang",
+            "setBrandLang",
+            "setAboutLang",
+            "setLegalLang",
+            "setBriefsLang"
+        ];
+        var handled = false;
+        for (var i = 0; i < fns.length; i += 1) {
+            if (typeof window[fns[i]] === "function") {
+                try {
+                    window[fns[i]](next);
+                    handled = true;
+                } catch (e) {}
+                break;
+            }
+        }
+        if (!handled) {
+            setGlobalLang(next);
+        } else if (acctDropEl) {
+            acctDropEl.querySelectorAll(".ss-acct-dd-lang-btn").forEach(function (b) {
+                b.classList.toggle("active", b.getAttribute("data-acct-lang") === next);
+            });
+        }
+    }
+
+    function ensureAcctDropdown(usr, lang) {
+        if (!acctDropEl) {
+            acctDropEl = document.createElement("div");
+            acctDropEl.id = "ss-acct-dropdown";
+            acctDropEl.className = "ss-acct-dropdown";
+            acctDropEl.setAttribute("role", "menu");
+            document.body.appendChild(acctDropEl);
+        }
+        var role = (usr && usr.role) ? String(usr.role).toLowerCase() : "";
+        var fullName = (usr && usr.full_name) ? usr.full_name : (usr && usr.role_label ? usr.role_label : "Cont");
+        var email = (usr && usr.email) ? usr.email : "";
+        var roleLinksHtml = "";
+        if (role === "brand") {
+            roleLinksHtml = "<a href='/sponsorsync/brand/briefs' class='ss-acct-dd-item' role='menuitem'>" +
+                (lang === "en" ? "Brand Briefs Portal" : "Portal Brief-uri Brand") + "</a>";
+        } else if (role === "agency") {
+            roleLinksHtml = "<a href='/sponsorsync/studio#cereri' class='ss-acct-dd-item' role='menuitem'>" +
+                (lang === "en" ? "Brand Requests Inbox" : "Cereri Branduri") + "</a>" +
+                "<a href='/sponsorsync/studio#campanii' class='ss-acct-dd-item' role='menuitem'>" +
+                (lang === "en" ? "Active Campaigns" : "Campanii Active") + "</a>";
+        } else if (role === "creator") {
+            roleLinksHtml = "<a href='/sponsorsync/creator-dashboard' class='ss-acct-dd-item' role='menuitem'>" +
+                (lang === "en" ? "Creator Dashboard" : "Dashboard Creator") + "</a>";
+        } else if (role === "admin") {
+            roleLinksHtml = "<a href='/sponsorsync/admin' class='ss-acct-dd-item' role='menuitem'>" +
+                (lang === "en" ? "Admin Console" : "Consolă Admin") + "</a>";
+        }
+        acctDropEl.innerHTML =
+            "<div class='ss-acct-dd-head'>" +
+                "<div class='ss-acct-dd-name'>" + escapeBasic(fullName) + "</div>" +
+                (email ? "<div class='ss-acct-dd-email'>" + escapeBasic(email) + "</div>" : "") +
+            "</div>" +
+            "<div class='ss-acct-dd-group'>" +
+                roleLinksHtml +
+                "<a href='/sponsorsync/profil' class='ss-acct-dd-item' role='menuitem'>" + ICON_USER + "<span>" + (lang === "en" ? "Profile & Account" : "Profil & Cont") + "</span></a>" +
+                "<button type='button' class='ss-acct-dd-item ss-guide-toggle-instance' role='menuitem'></button>" +
+            "</div>" +
+            "<div class='ss-acct-dd-sep'></div>" +
+            "<div class='ss-acct-dd-group'>" +
+                "<a href='/sponsorsync/despre' class='ss-acct-dd-item' role='menuitem'>" + (lang === "en" ? "About & ROI" : "Despre & ROI") + "</a>" +
+                "<a href='/sponsorsync/legal' class='ss-acct-dd-item' role='menuitem'>" + (lang === "en" ? "Terms & GDPR" : "Termeni & GDPR") + "</a>" +
+                "<div class='ss-acct-dd-lang-row' role='group' aria-label='" + (lang === "en" ? "Language" : "Limbă") + "'>" +
+                    "<span class='ss-acct-dd-lang-lbl'>" + (lang === "en" ? "Language" : "Limbă") + "</span>" +
+                    "<div class='ss-acct-dd-lang-btns'>" +
+                        "<button type='button' class='ss-acct-dd-lang-btn" + (lang === "ro" ? " active" : "") + "' data-acct-lang='ro'>RO</button>" +
+                        "<button type='button' class='ss-acct-dd-lang-btn" + (lang === "en" ? " active" : "") + "' data-acct-lang='en'>EN</button>" +
+                    "</div>" +
+                "</div>" +
+            "</div>" +
+            "<div class='ss-acct-dd-sep'></div>" +
+            "<div class='ss-acct-dd-group'>" +
+                "<button type='button' class='ss-acct-dd-item ss-acct-dd-danger ss-logout-btn' role='menuitem'>" + (lang === "en" ? "Log out" : "Deconectare") + "</button>" +
+            "</div>";
+
+        var gItem = acctDropEl.querySelector(".ss-guide-toggle-instance");
+        if (gItem) {
+            gItem.addEventListener("click", function () {
+                toggleGuideMode();
+            });
+        }
+        var outItem = acctDropEl.querySelector(".ss-logout-btn");
+        if (outItem) {
+            outItem.addEventListener("click", function () {
+                closeAcctDropdown();
+                performSponsorSyncLogout();
+            });
+        }
+        acctDropEl.querySelectorAll(".ss-acct-dd-lang-btn").forEach(function (lBtn) {
+            lBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                var code = lBtn.getAttribute("data-acct-lang") || "ro";
+                switchAnyPageLang(code);
+            });
+        });
+        return acctDropEl;
+    }
+
+    function toggleAcctDropdown(triggerBtn, usr, lang) {
+        var dd = ensureAcctDropdown(usr, lang);
+        if (dd.classList.contains("open")) {
+            closeAcctDropdown();
+            return;
+        }
+        if (notifDropEl) {
+            notifDropEl.classList.remove("open");
+            var bell = document.getElementById("ss-notif-bell-btn");
+            if (bell) bell.setAttribute("aria-expanded", "false");
+        }
+        activeAcctTrigger = triggerBtn;
+        dd.classList.add("open");
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+        syncGuideStateUI();
+        positionAcctDropdown();
+    }
 
     function positionNotifDropdown() {
         if (!notifDropEl || !notifDropEl.classList.contains("open") || !activeNotifTrigger) return;
@@ -627,8 +799,11 @@
 
     window.addEventListener("scroll", positionNotifDropdown, { passive: true });
     window.addEventListener("resize", positionNotifDropdown, { passive: true });
+    window.addEventListener("scroll", positionAcctDropdown, { passive: true });
+    window.addEventListener("resize", positionAcctDropdown, { passive: true });
 
     async function toggleNotifDropdown(triggerBtn) {
+        closeAcctDropdown();
         var dd = ensureNotifDropdown();
         if (dd.classList.contains("open")) {
             dd.classList.remove("open");
@@ -777,6 +952,9 @@
         var usr = window.SS_CURRENT_USER || null;
         var isLoginGate = !!document.getElementById("ss-login-gate-marker");
         var lang = getLang();
+        if (document.body) {
+            document.body.classList.toggle("ss-has-acct-menu", !!(usr && !isLoginGate));
+        }
 
         if (slot) {
             slot.innerHTML = "";
@@ -786,12 +964,6 @@
             tBtn.className = "ss-icon-btn ss-theme-toggle-btn";
             tBtn.addEventListener("click", handleThemeToggle);
             slot.appendChild(tBtn);
-
-            var gBtn = document.createElement("button");
-            gBtn.type = "button";
-            gBtn.className = "ss-guide-pill-btn ss-guide-toggle-instance ss-icon-btn";
-            gBtn.addEventListener("click", toggleGuideMode);
-            slot.appendChild(gBtn);
 
             if (!isLoginGate) {
                 if (usr) {
@@ -814,23 +986,30 @@
                     bellWrap.appendChild(bellBtn);
                     slot.appendChild(bellWrap);
 
-                    var firstName = (usr.full_name && usr.full_name.trim()) ? usr.full_name.trim().split(" ")[0] : (usr.role_label || "");
-                    var profLbl = (lang === "en" ? "Profile: " : "Profil: ") + firstName;
-                    var pLink = document.createElement("a");
-                    pLink.href = "/sponsorsync/profil";
-                    pLink.className = "ss-acct-btn ss-icon-btn";
-                    pLink.setAttribute("title", profLbl);
-                    pLink.setAttribute("aria-label", profLbl);
-                    pLink.innerHTML = ICON_USER + "<span class='ss-sr-only'>" + escapeBasic(profLbl) + "</span>";
-                    slot.appendChild(pLink);
-
-                    var outBtn = document.createElement("button");
-                    outBtn.type = "button";
-                    outBtn.className = "ss-logout-btn";
-                    outBtn.textContent = "Log out";
-                    outBtn.addEventListener("click", performSponsorSyncLogout);
-                    slot.appendChild(outBtn);
+                    // Consolidated sleek Account Dropdown (Profile, Role Shortcuts, Guide, About, Legal, Log out)
+                    ensureAcctDropdown(usr, lang);
+                    var firstName = (usr.full_name && usr.full_name.trim()) ? usr.full_name.trim().split(" ")[0] : (usr.role_label || "Cont");
+                    var acctBtn = document.createElement("button");
+                    acctBtn.type = "button";
+                    acctBtn.id = "ss-acct-menu-btn";
+                    acctBtn.className = "ss-acct-menu-btn";
+                    acctBtn.setAttribute("aria-expanded", "false");
+                    acctBtn.setAttribute("aria-haspopup", "menu");
+                    acctBtn.setAttribute("aria-controls", "ss-acct-dropdown");
+                    acctBtn.setAttribute("title", (lang === "en" ? "Account menu: " : "Meniu cont: ") + firstName);
+                    acctBtn.innerHTML = ICON_USER + "<span class='ss-acct-menu-name'>" + escapeBasic(firstName) + "</span><span class='ss-acct-menu-caret' aria-hidden='true'>&#9662;</span>";
+                    acctBtn.addEventListener("click", function (ev) {
+                        ev.stopPropagation();
+                        toggleAcctDropdown(acctBtn, usr, lang);
+                    });
+                    slot.appendChild(acctBtn);
                 } else {
+                    var gBtn = document.createElement("button");
+                    gBtn.type = "button";
+                    gBtn.className = "ss-guide-pill-btn ss-guide-toggle-instance ss-icon-btn";
+                    gBtn.addEventListener("click", toggleGuideMode);
+                    slot.appendChild(gBtn);
+
                     var swLink = document.createElement("a");
                     swLink.href = "/sponsorsync";
                     swLink.className = "ss-login-btn";
@@ -1114,6 +1293,7 @@
         if (e.key === "Escape") {
             hideTipNow();
             closeAllSearchDropdowns(true);
+            closeAcctDropdown();
             if (notifDropEl) notifDropEl.classList.remove("open");
             var bell = document.getElementById("ss-notif-bell-btn");
             if (bell) bell.setAttribute("aria-expanded", "false");
@@ -1123,6 +1303,11 @@
     document.addEventListener("click", function (e) {
         if (!e.target.closest(".ss-sdd")) {
             closeAllSearchDropdowns(false);
+        }
+        if (acctDropEl && acctDropEl.classList.contains("open")) {
+            if (!e.target.closest("#ss-acct-dropdown") && !e.target.closest("#ss-acct-menu-btn")) {
+                closeAcctDropdown();
+            }
         }
         if (tipEl && tipEl.classList.contains("visible")) {
             if (!e.target.closest("#ss-floating-glass-tip") && !e.target.closest(".ss-field-tip-dot")) {

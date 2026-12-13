@@ -2,11 +2,12 @@
 
 **SponsorSync Studio** este o platforma SaaS B2B pentru economia creatorilor (creator economy) construita de **CRSS Team** in cadrul **HACKSTAGE 2026** (12-13 Decembrie 2026, Bucuresti, Romania - Organizator: SELLY MEDIA NETWORK S.R.L.).
 
-## Flux End-to-End (Core Pipeline)
-`Brief in 30s -> Verificare AI video 9:16 cu Safe-Zone -> Semnare brand 1-click (fara cont) -> Pachet documente 100% local (PDF SHA-256 + Anexa Spark Ads DOCX + e-Factura UBL 2.1 XML)`
+## Flux End-to-End (Faza 19 - 5 Pasi)
+`Brand Portal Smart Drop PDF (AI 4/4) -> Inbox Agentie + Auto-Shortlist + Blocare 1:1 -> Creator Studio (Audit 9:16 + Chenar Rival 2D + Hook Coach 0-3s) -> Semnare Brand 1-Click QR (fara cont) -> Pachet Documente 100% Local (PDF SHA-256 + Anexa Spark Ads DOCX + e-Factura UBL 2.1 XML)`
 
-- **Live Demo (Productie):** `https://cr-dev-2026.com/sponsorsync`
-- **Pitch Deck Offline (6 slide-uri 16:9):** `docs/pitch_deck_sponsorsync.html` (deschidere directa in browser, fara dependente externe)
+- **Live Demo (Productie):** `https://cr-dev-2026.com/sponsorsync` (include `/sponsorsync/brand/briefs` si `/sponsorsync/request` fara cont)
+- **Pitch Deck Offline (8 slide-uri 16:9):** `docs/pitch_deck_sponsorsync.html` (deschidere directa in browser, fonturi locale `../static/fonts/`, tema Editorial Luxury Dark/Light)
+- **Clipuri Demo Pre-Incarcate (`data/demo_clips/`):** `clip_demo_v1_rival.mp4` (`FizzPop` la `00:04`) si `clip_demo_v2_clean.mp4` + contract PDF esantion `static/samples/Brief_Contract_CitrusWave_2026.pdf`
 - **Nota Juridica & Delimitare IP (Art. 8.4):** `NOTICE_IP.md`
 
 ---
@@ -15,9 +16,9 @@
 
 | Rol | Cont obligatoriu | Capabilitati principale |
 | :--- | :---: | :--- |
-| **Agentie / Studio** | Da | Creeaza brief-ul in 30s din template-uri de industrie, defineste buget (`NUMERIC`), exclusivitate si branduri interzise, asigneaza creatorul, urmareste statusurile si descarca pachetul final (PDF SHA-256, DOCX, XML). |
-| **Creator** | Da | Acceseaza brief-ul, incarca clip vertical `9:16` (`.mp4`/`.mov` validat Magic Bytes, streaming `HTTP 206`), inspecteaza overlay-ul Safe-Zone (TikTok / Reels / Shorts) si verdictul AI, bifeaza declaratia obligatorie **anti-deepfake** si transparenta **EU AI Act**. |
-| **Brand** | **Nu** (token) | Acceseaza prin link/QR cu token criptografic izolat (Anti-IDOR, fara inregistrare sau parola), vizioneaza clipul `9:16` cu Safe-Zone si raportul AI, aproba cu **1-click** sau cere revizii cu timestamp salvat in audit log, descarca instant pachetul de documente. |
+| **Agentie / Studio** | Da | Preia briefurile din **Inbox (`Cereri Branduri`)** cu **Auto-Shortlist** (top creatori in buget + blocare conflicte rivali) si **conversie imutabila 1:1** (`SELECT ... FOR UPDATE`), sau creeaza brief in 30s, genereaza link/QR si descarca pachetul final (PDF SHA-256, DOCX, XML). |
+| **Creator** | Da | Acceseaza brief-ul, incarca clip vertical `9:16` (`.mp4`/`.mov` validat Magic Bytes, streaming `HTTP 206`) sau ruleaza 1-click clipurile demo din `data/demo_clips/`, inspecteaza **Chenarul Rival 2D** (`FizzPop` `00:04`), Safe-Zone si **Hook Coach 0-3s** (`utils/hook_playbook.py`, 25 tipare / 5 industrii), bifeaza declaratia obligatorie **anti-deepfake** si transparenta **EU AI Act**. |
+| **Brand** | **Nu** (token / `/request`) | Poate initia briefuri prin **Smart Drop AI PDF/DOCX** (`/sponsorsync/brand/briefs` sau `/sponsorsync/request` fara cont) si acceseaza prin link/QR izolat (Anti-IDOR, fara parola) clipul `9:16` cu Chenar Rival, Hook Coach + delta V1->V2, aproba cu **1-click** si descarca instant pachetul de documente. |
 | **Admin** | Da | Administreaza roluri si configuratii, comuta **AI Live vs. Offline Fallback Mode**, aplica politica de **retentie media GDPR 72h** si curatarea post-eveniment, verifica criptografic hash-urile `SHA-256` si monitorizeaza audit trail-ul. |
 
 ### Offline Fallback Mode (Rezilienta Art. 12.2)
@@ -31,7 +32,7 @@ Daca conexiunea la internet sau API-ul AI extern (`GEMINI_API_KEY`) nu este disp
 
 ### Cerinte
 - Python `3.11+`
-- PostgreSQL `14+` (orice baza goala, ex. `sponsorsync_db`; aplicatia creeaza automat schema dedicata `"sponsorsync"`, toate cele `20` de tabele `"sponsorsync".bp_*` si datele demo 100% fictive la prima pornire sub `pg_advisory_lock`).
+- PostgreSQL `14+` (orice baza goala, ex. `sponsorsync_db`; aplicatia creeaza automat schema dedicata `"sponsorsync"`, toate cele `22` de tabele `"sponsorsync".bp_*` si datele demo 100% fictive la prima pornire sub `pg_advisory_lock`).
 
 ### Pasi de instalare
 ```bash
@@ -53,8 +54,8 @@ python app.py
 Deschideti in browser: `http://127.0.0.1:5012/sponsorsync` (verificare sanatate sistem: `http://127.0.0.1:5012/health`).
 
 ### Schema PostgreSQL Auto-Bootstrap (`"sponsorsync"`)
-La pornire, `bootstrap_sponsorsync_db()` / `ensure_sponsorsync_tables()` creeaza idempotent (fara DDL destructiv) cele `20` de tabele din schema `"sponsorsync"`:
-`bp_agencies`, `bp_analysis_cache`, `bp_audit_logs`, `bp_background_jobs`, `bp_brief_templates`, `bp_campaign_applications`, `bp_campaigns`, `bp_consents`, `bp_creator_oauth_tokens`, `bp_creator_socials`, `bp_creators`, `bp_deliverable_messages`, `bp_deliverables`, `bp_notification_settings`, `bp_notifications`, `bp_push_subscriptions`, `bp_rate_limits`, `bp_social_verifications`, `bp_system_config`, `bp_users`.
+La pornire, `bootstrap_sponsorsync_db()` / `ensure_sponsorsync_tables()` creeaza idempotent (fara DDL destructiv) cele `22` de tabele din schema `"sponsorsync"`:
+`bp_agencies`, `bp_analysis_cache`, `bp_audit_logs`, `bp_background_jobs`, `bp_brand_brief_dispatches`, `bp_brand_briefs`, `bp_brief_templates`, `bp_campaign_applications`, `bp_campaigns`, `bp_consents`, `bp_creator_oauth_tokens`, `bp_creator_socials`, `bp_creators`, `bp_deliverable_messages`, `bp_deliverables`, `bp_notification_settings`, `bp_notifications`, `bp_push_subscriptions`, `bp_rate_limits`, `bp_social_verifications`, `bp_system_config`, `bp_users`.
 
 ---
 

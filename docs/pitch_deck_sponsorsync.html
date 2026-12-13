@@ -3,105 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SponsorSync Studio — Pitch Deck Oficial HACKSTAGE 2026 (4 Minute)</title>
+  <title>SponsorSync Studio — Pitch Deck HACKSTAGE 2026</title>
   <style>
     @layer reset, tokens, deck, components, print;
 
     @layer reset {
-      *, *::before, *::after { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-      body {
-        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-        -webkit-font-smoothing: antialiased;
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("../static/fonts/space-grotesk-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("../static/fonts/space-grotesk-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../static/fonts/inter-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../static/fonts/inter-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 100 800;
+        font-display: swap;
+        src: url("../static/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 100 800;
+        font-display: swap;
+        src: url("../static/fonts/jetbrains-mono-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
       }
     }
 
     @layer tokens {
-      :root, [data-deck-theme="dark"] {
-        --d-bg: #06070D;
-        --d-surf: #0E1120;
-        --d-surf2: #15192E;
-        --d-text: #F8FAFC;
-        --d-muted: #94A3B8;
-        --d-border: #2E3654;
-        --d-accent: #4F46E5;
-        --d-indigo: #818CF8;
-        --d-ok: #34D399;
-        --d-ok-bg: rgba(16, 185, 129, 0.16);
-        --d-err: #FB7185;
-        --d-err-bg: rgba(244, 63, 94, 0.18);
-        --d-warn: #FBBF24;
-        --d-warn-bg: rgba(245, 158, 11, 0.16);
-        --d-aura: radial-gradient(circle at 85% 15%, rgba(217, 70, 239, 0.18) 0%, transparent 42%),
-                  radial-gradient(circle at 12% 88%, rgba(99, 102, 241, 0.24) 0%, transparent 48%);
+      :root,
+      html[data-deck-theme="dark"] {
+        --bg: #0B0B0E;
+        --surface: #141316;
+        --surface-2: #1D1B1F;
+        --surface-pill: #1D1B1F;
+        --border: #2B282E;
+        --border-strong: #5E5750;
+        --text: #F7F3EC;
+        --muted: #A8A095;
+        --accent-solid: #B5441C;
+        --accent-hover: #963513;
+        --accent-text: #E5784E;
+        --accent-tint: #241714;
+        --ok-solid: #166534;
+        --ok-text: #34D399;
+        --ok-tint: #13221A;
+        --warn-text: #FBBF24;
+        --warn-tint: #261E10;
+        --danger-solid: #9F1239;
+        --danger-text: #FB7185;
+        --danger-tint: #28131A;
+        --hud-bg: #141316;
+        --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        --font-display: "Space Grotesk", sans-serif;
+        --font-sans: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
       }
 
-      [data-deck-theme="light"] {
-        --d-bg: #F7F8FC;
-        --d-surf: #FFFFFF;
-        --d-surf2: #EEF1F8;
-        --d-text: #0F172A;
-        --d-muted: #475569;
-        --d-border: #CBD5E1;
-        --d-accent: #4F46E5;
-        --d-indigo: #4F46E5;
-        --d-ok: #047857;
-        --d-ok-bg: #ECFDF5;
-        --d-err: #BE123C;
-        --d-err-bg: #FFF1F2;
-        --d-warn: #92400E;
-        --d-warn-bg: #FFFBEB;
-        --d-aura: radial-gradient(circle at 90% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 45%);
+      html[data-deck-theme="light"] {
+        --bg: #F7F3EC;
+        --surface: #FFFFFF;
+        --surface-2: #FAF8F4;
+        --surface-pill: #F2EFE8;
+        --border: #DDD5C9;
+        --border-strong: #9C9284;
+        --text: #141312;
+        --muted: #5C564E;
+        --accent-solid: #B5441C;
+        --accent-hover: #963513;
+        --accent-text: #963513;
+        --accent-tint: #F2EFE8;
+        --ok-solid: #166534;
+        --ok-text: #166534;
+        --ok-tint: #F2EFE8;
+        --warn-text: #92400E;
+        --warn-tint: #F2EFE8;
+        --danger-solid: #9F1239;
+        --danger-text: #9F1239;
+        --danger-tint: #F4EEEA;
+        --hud-bg: #FFFFFF;
+        --shadow: 0 20px 48px rgba(20, 19, 18, 0.10);
       }
     }
 
     @layer deck {
       body {
-        background: var(--d-bg);
-        background-image: var(--d-aura);
-        color: var(--d-text);
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--text);
         display: flex;
         flex-direction: column;
-        transition: background-color 220ms ease, color 220ms ease;
-      }
-
-      .deck-stage {
-        flex: 1;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: clamp(20px, 4vw, 56px);
-      }
-
-      .slide {
-        display: none;
-        width: 100%;
-        max-width: 1240px;
-        animation: slideIn 220ms ease-out;
-      }
-
-      .slide.active {
-        display: flex;
-        flex-direction: column;
-        gap: clamp(18px, 2.5vw, 32px);
-      }
-
-      @keyframes slideIn {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      .deck-hud {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 24px;
-        border-top: 1px solid var(--d-border);
-        background: var(--d-surf);
-        font-size: 0.82rem;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
       }
 
       .progress-track {
@@ -110,480 +142,1031 @@
         left: 0;
         right: 0;
         height: 4px;
-        background: transparent;
-        z-index: 30;
+        background-color: var(--border);
+        z-index: 40;
       }
-
       .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #4F46E5, #6366F1, #34D399);
-        transition: width 240ms ease;
+        width: 12.5%;
+        background-color: var(--accent-solid);
+        transition: width 0.25s ease;
+      }
+
+      .deck-stage {
+        flex: 1 1 auto;
+        width: 100%;
+        height: calc(100vh - 64px);
+        position: relative;
+        overflow: hidden;
+        padding: 26px 40px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide {
+        display: none;
+        width: 100%;
+        max-width: 1320px;
+        height: 100%;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        background-color: var(--bg);
+      }
+      .slide.is-active {
+        display: flex;
+        animation: deckSlideIn 0.22s ease;
+      }
+      @keyframes deckSlideIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .slide-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+      }
+
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .slide-body {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+        min-height: 0;
+      }
+
+      .slide-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        font-size: 12.5px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+      }
+
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      h1 {
+        font-size: clamp(34px, 4.1vw, 54px);
+        line-height: 1.07;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 38px);
+        line-height: 1.13;
+      }
+      h3 {
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      .lead {
+        font-size: clamp(16px, 1.45vw, 19px);
+        color: var(--muted);
+        max-width: 72ch;
+      }
+      .mono {
+        font-family: var(--font-mono);
+      }
+      .text-accent {
+        color: var(--accent-text);
+      }
+      .text-ok {
+        color: var(--ok-text);
+      }
+      .text-danger {
+        color: var(--danger-text);
       }
     }
 
     @layer components {
-      h1, h2, h3, .display {
-        font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
-        letter-spacing: -0.03em;
-        margin: 0;
-        line-height: 1.08;
-      }
-
-      .mono {
-        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      }
-
-      .hero-title {
-        font-size: clamp(2.4rem, 5.2vw, 4.6rem);
-        font-weight: 800;
-      }
-
-      .slide-title {
-        font-size: clamp(1.9rem, 3.8vw, 3.2rem);
-        font-weight: 800;
-      }
-
-      .lead {
-        font-size: clamp(1.05rem, 1.8vw, 1.45rem);
-        color: var(--d-muted);
-        max-width: 780px;
-        line-height: 1.45;
-        margin: 0;
-      }
-
-      .eyebrow {
+      .pill {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        width: fit-content;
-        padding: 6px 14px;
+        gap: 7px;
+        padding: 5px 12px;
         border-radius: 999px;
-        font-size: 0.82rem;
+        font-family: var(--font-mono);
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-        background: rgba(99, 102, 241, 0.16);
-        color: var(--d-indigo);
-        border: 1px solid rgba(129, 140, 248, 0.35);
+        border: 1px solid var(--border);
+        background-color: var(--surface-pill);
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .pill.accent {
+        background-color: var(--accent-tint);
+        border-color: var(--accent-solid);
+        color: var(--accent-text);
+      }
+      .pill.ok {
+        background-color: var(--ok-tint);
+        border-color: var(--ok-solid);
+        color: var(--ok-text);
+      }
+      .pill.warn {
+        background-color: var(--warn-tint);
+        border-color: var(--border-strong);
+        color: var(--warn-text);
+      }
+      .pill.danger {
+        background-color: var(--danger-tint);
+        border-color: var(--danger-solid);
+        color: var(--danger-text);
       }
 
-      .grid-3 {
+      .hero-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 24px;
+        align-items: center;
       }
-
-      .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 18px;
-      }
-
       .grid-2 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px;
+        gap: 16px;
       }
-
-      @media (max-width: 860px) {
-        .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
-        body, html { overflow: auto; }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .grid-5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
       }
 
       .card {
-        background: var(--d-surf);
-        border: 1px solid var(--d-border);
-        border-radius: 20px;
-        padding: clamp(18px, 2.2vw, 28px);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
         display: flex;
         flex-direction: column;
         gap: 10px;
+        box-shadow: var(--shadow);
+      }
+      .card-subtle {
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-accent {
+        background-color: var(--accent-tint);
+        border: 1px solid var(--accent-solid);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-ok {
+        background-color: var(--ok-tint);
+        border: 1px solid var(--ok-solid);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-danger {
+        background-color: var(--danger-tint);
+        border: 1px solid var(--danger-solid);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
 
-      .big-num {
-        font-family: "Space Grotesk", "Inter", sans-serif;
-        font-size: clamp(2.4rem, 4.4vw, 3.8rem);
-        font-weight: 800;
-        line-height: 1;
+      .kpi-num {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(28px, 3vw, 42px);
+        line-height: 1.05;
+        color: var(--text);
+      }
+      .kpi-label {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .card p, .card-subtle p, .card-accent p, .card-ok p, .card-danger p {
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .clean-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .clean-list li strong {
+        color: var(--text);
       }
 
-      .pill-ok {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-        background: var(--d-ok-bg); color: var(--d-ok); width: fit-content;
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent-text);
       }
 
-      .pill-err {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-        background: var(--d-err-bg); color: var(--d-err); width: fit-content;
+      .demo-cue-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        background-color: var(--surface);
+        border: 1px solid var(--accent-solid);
+      }
+      .demo-cue-banner strong {
+        font-family: var(--font-display);
+        color: var(--text);
+        font-size: 15px;
+      }
+      .demo-cue-link {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--accent-text);
+        padding: 5px 10px;
+        border-radius: 8px;
+        background-color: var(--accent-tint);
+        border: 1px solid var(--accent-solid);
       }
 
-      .pill-warn {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-        background: var(--d-warn-bg); color: var(--d-warn); width: fit-content;
+      .tier-featured {
+        border: 2px solid var(--accent-solid);
+        background-color: var(--surface);
       }
 
+      .deck-hud {
+        height: 64px;
+        border-top: 1px solid var(--border);
+        background-color: var(--hud-bg);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        z-index: 30;
+      }
+      .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
       .hud-btn {
-        background: var(--d-surf2);
-        color: var(--d-text);
-        border: 1px solid var(--d-border);
-        border-radius: 10px;
-        padding: 6px 12px;
+        background-color: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-family: var(--font-sans);
+        font-size: 12.5px;
         font-weight: 600;
-        font-size: 0.8rem;
         cursor: pointer;
         white-space: nowrap;
       }
-
-      .hud-btn-primary {
-        background: #4F46E5;
-        border-color: #4F46E5;
+      .hud-btn:hover {
+        border-color: var(--accent-solid);
+      }
+      .hud-btn.primary {
+        background-color: var(--accent-solid);
+        border-color: var(--accent-solid);
         color: #FFFFFF;
+      }
+      .hud-btn.primary:hover {
+        background-color: var(--accent-hover);
+      }
+      .timer-badge {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--ok-solid);
+        background-color: var(--ok-tint);
+        color: var(--ok-text);
+      }
+      .timer-badge.warn {
+        border-color: var(--border-strong);
+        background-color: var(--warn-tint);
+        color: var(--warn-text);
+      }
+      .timer-badge.err {
+        border-color: var(--danger-solid);
+        background-color: var(--danger-tint);
+        color: var(--danger-text);
       }
 
       .speaker-notes {
-        display: none;
-        margin-top: 8px;
-        padding: 14px 18px;
+        position: fixed;
+        right: 24px;
+        bottom: 76px;
+        width: min(500px, calc(100vw - 48px));
+        background-color: var(--surface);
+        border: 1px solid var(--accent-solid);
         border-radius: 14px;
-        border: 1px dashed var(--d-indigo);
-        background: var(--d-surf2);
-        color: var(--d-text);
-        font-size: 0.92rem;
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+        z-index: 50;
+        display: none;
+      }
+      .speaker-notes.is-open {
+        display: block;
+      }
+      .speaker-notes-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .speaker-notes h4 {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--accent-text);
+      }
+      .speaker-notes p {
+        font-size: 13.5px;
+        color: var(--text);
         line-height: 1.5;
       }
 
-      body.show-notes .speaker-notes {
-        display: block;
-      }
-
-      .brand-row {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-
-      .demo-cue {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 20px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #4F46E5, #6366F1);
-        color: #FFFFFF;
-        font-weight: 700;
-        font-size: 0.98rem;
-        width: fit-content;
+      @media (max-width: 1020px) {
+        .hero-grid, .grid-2, .grid-3, .grid-4, .grid-5 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .deck-stage {
+          padding: 18px 20px 12px;
+        }
       }
     }
 
     @layer print {
-      @page { size: landscape; margin: 10mm; }
-      @media print {
-        html, body { overflow: visible; height: auto; background: #06070D !important; color: #F8FAFC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .deck-hud, .progress-track, .speaker-notes { display: none !important; }
-        .deck-stage { display: block; padding: 0; }
-        .slide { display: flex !important; page-break-after: always; min-height: 92vh; justify-content: center; padding: 28px; }
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+      html, body {
+        height: auto;
+        overflow: visible;
+        background-color: #0B0B0E;
+      }
+      .progress-track, .deck-hud, .speaker-notes {
+        display: none !important;
+      }
+      .deck-stage {
+        height: auto;
+        overflow: visible;
+        display: block;
+        padding: 0;
+      }
+      .slide {
+        display: flex !important;
+        width: 100%;
+        min-height: 185mm;
+        page-break-after: always;
+        break-after: page;
+        padding: 10mm 12mm;
+        background-color: var(--bg);
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
     }
   </style>
 </head>
 <body>
-  <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:16.66%"></div></div>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
 
-  <main class="deck-stage" aria-live="polite">
+  <main class="deck-stage" id="deck-stage">
+    <!-- SLIDE 1: HOOK & IDENTITATE -->
+    <section class="slide is-active" data-time="00:00 - 00:15" data-note="Deschidere ferma (15s): „În campaniile brand-creator, o agenție pierde zile întregi între PDF-uri pe email, Excel-uri cu conflicte de exclusivitate și drafturi trimise pe WhatsApp. SponsorSync Studio transformă acest haos într-un flux auditabil de la Brief PDF la Semnare 1-Click și Dovadă SHA-256 — totul live pe https://cr-dev-2026.com/sponsorsync.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#141312"/>
+            <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#B5441C" stroke-width="2.5"/>
+            <path d="M16 21C20 14 31 14 36 22L41 30C45 37 51 35 51 28C51 21 44 17 38 22" fill="none" stroke="#B5441C" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 43C44 50 33 50 28 42L23 34C19 27 13 29 13 36C13 43 20 47 26 42" fill="none" stroke="#F7F3EC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="27,23 41,32 27,41" fill="#F7F3EC"/>
+          </svg>
+          <span>SponsorSync Studio</span>
+        </div>
+        <span class="pill accent">HACKSTAGE 2026 · TEMA #03 BRAND PARTNERSHIPS</span>
+      </header>
 
-    <!-- SLIDE 1: TITLE & HOOK (00:00 - 00:10) -->
-    <section class="slide active" data-time="00:00 - 00:10">
-      <div class="brand-row">
-        <svg width="72" height="72" viewBox="0 0 512 512" role="img" aria-label="Logo SponsorSync Studio">
-          <defs>
-            <linearGradient id="gIndigo1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#818CF8"/></linearGradient>
-            <linearGradient id="gEmerald1" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#34D399"/></linearGradient>
-          </defs>
-          <rect x="16" y="16" width="480" height="480" rx="112" fill="#06070D" stroke="#2E3654" stroke-width="8"/>
-          <rect x="108" y="136" width="212" height="156" rx="78" fill="none" stroke="url(#gIndigo1)" stroke-width="34" stroke-linecap="round"/>
-          <rect x="192" y="220" width="212" height="156" rx="78" fill="none" stroke="url(#gEmerald1)" stroke-width="34" stroke-linecap="round"/>
-          <path d="M 192 214 A 78 78 0 0 1 270 136" fill="none" stroke="url(#gIndigo1)" stroke-width="34" stroke-linecap="round"/>
-          <circle cx="256" cy="256" r="22" fill="#06070D" stroke="#F8FAFC" stroke-width="6"/>
-          <circle cx="256" cy="256" r="8" fill="#F8FAFC"/>
-        </svg>
-        <div>
-          <span class="eyebrow">HACKSTAGE 2026 • Tema #03 Parteneriate cu Branduri</span>
-          <div class="mono" style="color:var(--d-muted); font-size:0.85rem; margin-top:6px;">CRSS Team • Entertainment 2.0</div>
+      <div class="slide-body hero-grid">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill ok">LIVE PE HTTPS://CR-DEV-2026.COM/SPONSORSYNC</span>
+            <span class="pill">GEMINI AI LIVE + OFFLINE FALLBACK</span>
+          </div>
+          <h1>De la Brief PDF la Aprobare <span class="text-accent">1-Click</span> și Dovadă <span class="text-ok">SHA-256</span>.</h1>
+          <p class="lead">Prima platformă B2B de parteneriate Brand–Agenție–Creator care extrage automat contractul din PDF, blochează conflictele cu rivalii, prinde brandurile interzise pe cadru video <span class="mono">9:16</span> și livrează pachetul juridic complet.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
+            <span class="pill">22 Tabele PostgreSQL</span>
+            <span class="pill">13 Module Interactive</span>
+            <span class="pill">0 CDN · 100% Fonturi Locale</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="step-num">REZUMAT EXECUTIV SCENĂ (3m45s + 3m Q&A)</span>
+          <div class="card-subtle">
+            <div class="kpi-num text-accent">5 Pași · 0 Fricțiune</div>
+            <div class="kpi-label">Brand Portal PDF → Inbox Imutabil + Auto-Shortlist → Chenar Rival + Hook Coach → QR 1-Click → PDF/DOCX/XML</div>
+          </div>
+          <div class="grid-2">
+            <div class="card-subtle">
+              <div class="kpi-num text-ok">+37%</div>
+              <div class="kpi-label">Câștig real conformitate V1 → V2 pe clip demo live</div>
+            </div>
+            <div class="card-subtle">
+              <div class="kpi-num">4.5h</div>
+              <div class="kpi-label">Economisite per livrabil (brief + audit + juridic)</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <h1 class="hero-title">
-        SponsorSync Studio
-      </h1>
-      <p class="lead">
-        De la <strong style="color:var(--d-err);">4 zile de haos pe WhatsApp</strong> la <strong style="color:var(--d-ok);">90 de secunde</strong>: brief structurat, audit AI 9:16 cu Safe-Zone, semnare Brand 1-click fără cont și pachet legal-fiscal verificat cu <span class="mono">SHA-256</span>.
-      </p>
-
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;">
-        <span class="pill-ok">✓ Funcționează și 100% Offline</span>
-        <span class="pill-warn">✦ EU AI Act • Anti-Deepfake • GDPR 72h</span>
-        <span class="eyebrow" style="text-transform:none;">cr-dev-2026.com</span>
-      </div>
-
-      <div class="speaker-notes">
-        <strong>🎙️ Note Speaker (00:00–00:10):</strong> Fără introduceri plictisitoare. Intri direct pe cifre și treci imediat la Slide 2.
-      </div>
+      <footer class="slide-foot">
+        <span>CRSS Team · HACKSTAGE 2026</span>
+        <span>Slide 1 / 8 · Cue 00:00 - 00:15 · T = Temă · N = Notițe</span>
+      </footer>
     </section>
 
-    <!-- SLIDE 2: DUREREA REALĂ (00:10 - 00:25) -->
-    <section class="slide" data-time="00:10 - 00:25">
-      <span class="eyebrow">Problema Reală din Creator Economy</span>
-      <h2 class="slide-title">Un singur Reel de 3.000 EUR blochează 3 echipe timp de 4 zile.</h2>
+    <!-- SLIDE 2: PROBLEMA REALA -->
+    <section class="slide" data-time="00:15 - 00:35" data-note="Problema (20s): „Cele 4 rupturi zilnice din orice agenție: 1) Brandul trimite PDF pe email, 2) Agenția sortează creatorii în Excel riscând exclusivități încălcate, 3) Creatorii trimit clipuri 9:16 pe WhatsApp cu rivali în fundal sau hook slab în primele 3 secunde, 4) Brandul aprobă în chat fără dovadă SHA-256 sau e-Factura.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>01 · Problema Reală din Industrie</span>
+        </div>
+        <span class="pill danger">HAOS OPERAȚIONAL & RISC CONTRACTUAL</span>
+      </header>
 
-      <div class="grid-3">
-        <article class="card">
-          <span class="pill-err">Blocaj Operațional</span>
-          <div class="big-num" style="color:var(--d-err);">4 zile</div>
-          <p class="lead" style="font-size:1rem;">Ping-pong pe WhatsApp, Google Drive și PDF-uri fără versiune finală clară între Agenție, Creator și Brand.</p>
-        </article>
-        <article class="card">
-          <span class="pill-warn">Risc de Cadru 9:16</span>
-          <div class="big-num" style="color:var(--d-warn);">1 din 5</div>
-          <p class="lead" style="font-size:1rem;">Clipuri refăcute din cauza subtitrărilor sub UI-ul TikTok/Reels sau a unui brand rival scăpat în fundal.</p>
-        </article>
-        <article class="card">
-          <span class="pill-err">Expunere Legală</span>
-          <div class="big-num" style="color:var(--d-indigo);">0%</div>
-          <p class="lead" style="font-size:1rem;">Trasabilitate reală pe clauze Spark Ads, declarare EU AI Act, anti-deepfake și facturare e-Factura.</p>
-        </article>
+      <div class="slide-body">
+        <div>
+          <h2>De ce pierd brandurile și agențiile timp și bani la fiecare campanie?</h2>
+          <p class="lead">Fluxul fragmentat între email, tabele manuale și mesaje pe telefon produce refaceri costisitoare și zero trasabilitate.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card-danger">
+            <span class="step-num">BLOCAJ 01 · INTAKE MANUAL</span>
+            <h3>PDF-uri și emailuri rupte</h3>
+            <p>Brandul trimite brieful și contractul pe email sau PDF; agenția transcrie manual bugetul, termenul, codul promo și rivalii interziși.</p>
+          </article>
+          <article class="card-danger">
+            <span class="step-num">BLOCAJ 02 · SELECȚIE OARBĂ</span>
+            <h3>Risc de conflict cu rivali</h3>
+            <p>Trierea creatorilor în Excel nu verifică automat campaniile active cu branduri concurente, blocând lansări în ultimul moment.</p>
+          </article>
+          <article class="card-danger">
+            <span class="step-num">BLOCAJ 03 · DRAFTURI 9:16</span>
+            <h3>Rivali în fundal & Hook slab</h3>
+            <p>Clipurile ajung pe WhatsApp fără Safe-Zone, cu o doză rivală în mâna unui trecător sau fără cârlig în primele <span class="mono">0–3s</span>.</p>
+          </article>
+          <article class="card-danger">
+            <span class="step-num">BLOCAJ 04 · ZERO DOVADĂ</span>
+            <h3>Aprobare fără acte legale</h3>
+            <p>Confirmările „OK pe WhatsApp” nu generează amprentă criptografică <span class="mono">SHA-256</span>, Anexă Spark Ads sau <span class="mono">e-Factura XML</span>.</p>
+          </article>
+        </div>
       </div>
 
-      <div class="speaker-notes">
-        <strong>🎙️ Note Speaker (00:10–00:25):</strong> „Săptămâna trecută, o agenție a pierdut 4 zile pentru un singur Reel: subtitrarea a intrat sub butonul de Like, în secunda 5 se vedea o doză rivală, iar anexa Spark Ads s-a plimbat prin 30 de mesaje pe WhatsApp.”
-      </div>
+      <footer class="slide-foot">
+        <span>Impact 30% · Fără un flux unitar, refacerile consumă 35% din bugetul operațional</span>
+        <span>Slide 2 / 8 · Cue 00:15 - 00:35</span>
+      </footer>
     </section>
 
-    <!-- SLIDE 3: PIPELINE & TRANZIȚIE LIVE DEMO (00:25 - 00:30) -->
-    <section class="slide" data-time="00:25 - 03:20 (DEMO LIVE)">
-      <span class="eyebrow">Soluția End-to-End • 4 Roluri • Zero Fricțiune</span>
-      <h2 class="slide-title">Patru pași, un singur flux auditat criptografic.</h2>
+    <!-- SLIDE 3: SOLUTIA IN 5 PASI -->
+    <section class="slide" data-time="00:35 - 00:55" data-note="Soluția (20s): „SponsorSync Studio unește toate rolurile într-un pipeline strict în 5 pași: Brand Portal cu Smart Drop PDF, Inbox Agenție blocat 1:1 cu Auto-Shortlist, Creator Studio cu Chenar Rival 2D și Hook Coach, Brand 1-Click QR fără cont și Pachet Juridic complet.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>02 · Soluția SponsorSync Studio</span>
+        </div>
+        <span class="pill ok">PIPELINE COMPLET ÎN 5 PAȘI</span>
+      </header>
 
-      <div class="grid-4">
-        <article class="card">
-          <span class="mono" style="color:var(--d-indigo); font-weight:700;">01 • AGENȚIE</span>
-          <h3 style="font-size:1.25rem;">Brief în 30s</h3>
-          <p style="color:var(--d-muted); font-size:0.92rem; margin:0;">Template rapid cu cronometru live, buget exact, Spark Ads și exclusivitate.</p>
-        </article>
-        <article class="card">
-          <span class="mono" style="color:var(--d-err); font-weight:700;">02 • CREATOR</span>
-          <h3 style="font-size:1.25rem;">Audit AI 9:16</h3>
-          <p style="color:var(--d-muted); font-size:0.92rem; margin:0;">Prinde brandul rival la 00:05 + Safe-Zone TikTok/Reels + Offline Fallback.</p>
-        </article>
-        <article class="card">
-          <span class="mono" style="color:var(--d-ok); font-weight:700;">03 • BRAND</span>
-          <h3 style="font-size:1.25rem;">Semnare 1-Click</h3>
-          <p style="color:var(--d-muted); font-size:0.92rem; margin:0;">QR securizat fără cont și fără parolă (token izolat Anti-IDOR) + sync live.</p>
-        </article>
-        <article class="card">
-          <span class="mono" style="color:var(--d-warn); font-weight:700;">04 • JURIDIC &amp; ADMIN</span>
-          <h3 style="font-size:1.25rem;">Pachet 100% Local</h3>
-          <p style="color:var(--d-muted); font-size:0.92rem; margin:0;">PDF cu SHA-256, Anexă Spark Ads .DOCX, e-Factura .XML + retenție GDPR 72h.</p>
-        </article>
+      <div class="slide-body">
+        <div>
+          <h2>Un singur flux auditat cap-coadă, de la PDF-ul Brandului la pachetul fiscal.</h2>
+          <p class="lead">Fiecare rol primește exact ecranul și protecția de care are nevoie, cu comutare automată pe Offline Fallback.</p>
+        </div>
+
+        <div class="grid-5">
+          <article class="card">
+            <span class="step-num">PASUL 01</span>
+            <h3>Brand Portal & Smart Drop PDF</h3>
+            <p>Brandul (cu cont sau fără cont pe <span class="mono">/request</span>) încarcă contractul PDF. Gemini AI extrage automat câmpurile (<span class="mono">4/4</span>).</p>
+            <span class="pill accent">/sponsorsync/brand/briefs</span>
+          </article>
+          <article class="card">
+            <span class="step-num">PASUL 02</span>
+            <h3>Inbox Agenție & Auto-Shortlist</h3>
+            <p>Preluare 1:1 imutabilă (câmpuri blocate <span class="mono">readOnly</span>). Top creatori în buget + blocare automată conflicte rivali.</p>
+            <span class="pill accent">SELECT ... FOR UPDATE</span>
+          </article>
+          <article class="card">
+            <span class="step-num">PASUL 03</span>
+            <h3>Creator Studio: Rival BBox & Hook</h3>
+            <p>Pre-audit <span class="mono">9:16</span> cu blocaj <span class="mono">HTTP 422</span>, chenar roșu 2D exact pe rival la <span class="mono">00:04</span> și <span class="mono">Hook Coach 0-3s</span> (25 tipare).</p>
+            <span class="pill danger">HTTP 422 BLOCAT</span>
+          </article>
+          <article class="card">
+            <span class="step-num">PASUL 04</span>
+            <h3>Brand 1-Click QR (Fără Cont)</h3>
+            <p>Link/QR securizat Anti-IDOR cu token criptografic. Brandul vede dovada AI, delta V1→V2 și semnează în 1 click.</p>
+            <span class="pill ok">/sponsorsync/d/&lt;token&gt;</span>
+          </article>
+          <article class="card-ok">
+            <span class="step-num">PASUL 05</span>
+            <h3>Pachet Juridic & GDPR 72h</h3>
+            <p>Generare locală instant: Certificat PDF <span class="mono">SHA-256</span>, Anexă Spark Ads <span class="mono">DOCX</span> și <span class="mono">e-Factura UBL 2.1 XML</span>.</p>
+            <span class="pill ok">PDF · DOCX · XML</span>
+          </article>
+        </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-        <div class="demo-cue">▶ ACUM: DEMO LIVE (2m 50s) — Brief 14s • Red-Flag 00:05 • Offline Switch • QR 1-Click</div>
-        <span class="mono" style="color:var(--d-muted); font-size:0.85rem;">Pilot B: Alt+Tab spre Tab 2 (Login 50/50)</span>
-      </div>
-
-      <div class="speaker-notes">
-        <strong>🖱️ Pilot B (00:25):</strong> Comută pe browser full-screen: 1) Studio Light Brief 14s (CitrusWave) -> 2) Flip Backstage Dark + upload fizzpop_rival_10s.mp4 (Red-Flag 00:05!) -> 3) Kill-Switch Offline Fallback + upload citruswave_conform_10s.mp4 -> 4) QR Brand 1-Click Live -> 5) Descarcă PDF SHA-256, DOCX, XML + Admin 72h.
-      </div>
+      <footer class="slide-foot">
+        <span>4 Roluri: Brand (cu sau fără cont) · Agenție/Studio · Creator · Admin GDPR/AI</span>
+        <span>Slide 3 / 8 · Cue 00:35 - 00:55</span>
+      </footer>
     </section>
 
-    <!-- SLIDE 4: IMPACT & BUSINESS MODEL (03:20 - 03:35) -->
-    <section class="slide" data-time="03:20 - 03:35">
-      <span class="eyebrow">Impact Măsurabil (30%) &amp; Aplicabilitate (15%)</span>
-      <h2 class="slide-title">Gata de adoptat luni dimineață de agenții, case de discuri și festivaluri.</h2>
+    <!-- SLIDE 4: DEMO LIVE GUIDE -->
+    <section class="slide" data-time="00:55 - 02:55" data-note="DEMO LIVE (2m00s) — Alt+Tab în browser pe https://cr-dev-2026.com/sponsorsync! Act 1: Brand Elena Varga -> upload Brief_Contract_CitrusWave_2026.pdf -> Pregătire AI 4/4 -> Trimite. Act 2: Agenție Radu Ionescu -> Cereri Branduri -> Auto-Shortlist -> Preia (1:1 blocat) -> Generează QR. Act 3: Creator Mara -> 1 click Clip Demo V1 (Rival) -> Pauză 00:04 + Chenar Roșu pe FizzPop + Hook Coach -> 1 click Clip Demo V2 (Curat) -> Trimite. Act 4: Brand 1-Click -> Delta +37% -> Semnează -> PDF/DOCX/XML.">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>03 · Demo Live pe Scenă (5 Acte fără Fricțiune)</span>
+        </div>
+        <span class="pill accent">DEMO LIVE · 02:00 MIN PE HTTPS://CR-DEV-2026.COM/SPONSORSYNC</span>
+      </header>
 
-      <div class="grid-3">
-        <article class="card">
-          <span class="pill-ok">Viteză de Lansare</span>
-          <div class="big-num" style="color:var(--d-ok);">90 sec</div>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">De la 4 zile la 90 de secunde pe livrabil. <strong>&gt; 900 ore/lună salvate</strong> la o agenție cu 50 de campanii active.</p>
-        </article>
-        <article class="card">
-          <span class="pill-warn">Model SaaS B2B</span>
-          <div class="big-num" style="color:var(--d-indigo);">199–499€</div>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Abonament lunar per studio/agenție, creatori nelimitați + tier Enterprise pentru festivaluri cu 200+ activări.</p>
-        </article>
-        <article class="card">
-          <span class="pill-ok">Motor Viral Organic</span>
-          <div class="big-num" style="color:var(--d-text);">1-Click</div>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Fiecare Brand care aprobă fără cont descoperă platforma și o solicită pentru următoarele campanii.</p>
-        </article>
+      <div class="slide-body">
+        <div class="demo-cue-banner">
+          <div>
+            <strong>Secvență Live Verificată End-to-End pe Serverul de Producție</strong>
+            <div class="kpi-label">Toate acțiunile folosesc clipurile și PDF-ul real pre-încărcate în scenă, cu Offline Fallback automat dacă pică Wi-Fi-ul.</div>
+          </div>
+          <span class="demo-cue-link">Alt+Tab → cr-dev-2026.com/sponsorsync</span>
+        </div>
+
+        <div class="grid-5">
+          <div class="card">
+            <span class="step-num">ACT 1 · 00:55 - 01:20</span>
+            <h3>Brand Portal PDF AI</h3>
+            <p>Login rapid <span class="mono">Elena Varga</span>. Upload real <span class="mono">Brief_Contract_CitrusWave_2026.pdf</span>.</p>
+            <ul class="clean-list">
+              <li><strong>AI:</strong> <span class="text-ok">Pregătire 4/4</span></li>
+              <li><strong>Extras:</strong> 3.200 EUR · Spark 60z · SUNSET20 · 8 rivali</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="step-num">ACT 2 · 01:20 - 01:45</span>
+            <h3>Inbox & Auto-Shortlist</h3>
+            <p>Login <span class="mono">Radu Ionescu</span> → <span class="mono">Cereri Branduri</span> → <span class="mono">Preia & Alocă</span>.</p>
+            <ul class="clean-list">
+              <li><strong>Imutabil:</strong> Pas 1 blocat 1:1</li>
+              <li><strong>Shortlist:</strong> 3 recomandați · 2 blocați (conflict rival)</li>
+            </ul>
+          </div>
+          <div class="card-danger">
+            <span class="step-num">ACT 3 · 01:45 - 02:15</span>
+            <h3>Creator V1: Rival 00:04</h3>
+            <p>Click pe <span class="mono">Clip Demo V1 (Rival)</span> — update instant în DOM fără refresh.</p>
+            <ul class="clean-list">
+              <li><strong>Blocaj:</strong> <span class="text-danger">HTTP 422</span> (5/8)</li>
+              <li><strong>Overlay:</strong> Chenar roșu <span class="mono">FizzPop</span> la <span class="mono">00:04</span> + Hook Coach</li>
+            </ul>
+          </div>
+          <div class="card-ok">
+            <span class="step-num">ACT 4 · 02:15 - 02:35</span>
+            <h3>Creator V2: Curat</h3>
+            <p>Click pe <span class="mono">Clip Demo V2 (Curat)</span> + bifă anti-deepfake & trimitere.</p>
+            <ul class="clean-list">
+              <li><strong>Verdict:</strong> <span class="text-ok">Gemini AI Live 8/8</span></li>
+              <li><strong>Hook 3s:</strong> <span class="text-ok">85/100</span> (+37% conformitate)</li>
+            </ul>
+          </div>
+          <div class="card-accent">
+            <span class="step-num">ACT 5 · 02:35 - 02:55</span>
+            <h3>Brand 1-Click & Acte</h3>
+            <p>Deschidere link/QR Brand (<span class="mono">/d/&lt;token&gt;</span>) fără parolă + Semnare 1-Click.</p>
+            <ul class="clean-list">
+              <li><strong>Live:</strong> Delta <span class="text-ok">+37%</span> · <span class="mono">SHA-256</span></li>
+              <li><strong>Download:</strong> PDF · DOCX · XML</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
-      <div class="speaker-notes">
-        <strong>🎙️ Note Speaker (03:20–03:35):</strong> Vorbește direct spre Ștefan Lucian, Selly și Dan Oros: agențiile de talente și festivalurile rulează zeci/sute de livrabile simultan, iar Brand 1-Click elimină bariera de onboarding.
-      </div>
+      <footer class="slide-foot">
+        <span>Notă: Butoanele Clip Demo V1/V2 din scenă evită selectoarele OS de fișiere și rulează real în backend</span>
+        <span>Slide 4 / 8 · Cue 00:55 - 02:55</span>
+      </footer>
     </section>
 
-    <!-- SLIDE 5: INGINERIE & CONFORMITATE (03:35 - 03:45) -->
-    <section class="slide" data-time="03:35 - 03:45">
-      <span class="eyebrow">Arhitectură de Producție &amp; Conformitate EU</span>
-      <h2 class="slide-title">Construit să nu pice niciodată — nici la festival, nici la audit.</h2>
+    <!-- SLIDE 5: DIFERENTIATORI AI & INGINERIE -->
+    <section class="slide" data-time="02:55 - 03:10" data-note="Originalitate & Funcționalitate (15s): „Trei inovații tehnice concrete: 1) Contract 1:1 imutabil cu blocare tranzacțională PostgreSQL FOR UPDATE, 2) Chenar Rival 2D calibrat pixel-perfect cu Side-Consistency Guard care nu confundă produsul sponsorului din centru cu rivalul din fundal, 3) Hook Coach 0-3s cu 25 de tipare pe 5 industrii injectat în același apel Gemini Vision fără latență extra.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>04 · Diferențiatori AI & Arhitectură Tehnică</span>
+        </div>
+        <span class="pill">ORIGINALITATE 20% · FUNCȚIONALITATE 25%</span>
+      </header>
 
-      <div class="grid-2">
-        <article class="card">
-          <span class="pill-warn">⚡ Offline Fallback Mode (Art. 12.2)</span>
-          <h3 style="font-size:1.25rem;">Zero dependență de Wi-Fi sau CDN</h3>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Fonturi 100% locale, analiză 9:16 deterministă locală la timeout/eroare și generare locală de PDF SHA-256, DOCX și XML.</p>
-        </article>
-        <article class="card">
-          <span class="pill-ok">🔐 Securitate OWASP &amp; Anti-IDOR</span>
-          <h3 style="font-size:1.25rem;">Token izolat + Integritate SHA-256</h3>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Acces Brand strict pe livrabilul unic, stocare media privată HTTP 206, XML anti-XXE și sigiliu criptografic verificabil la nivel de byte.</p>
-        </article>
-        <article class="card">
-          <span class="eyebrow" style="font-size:0.75rem;">EU AI Act • Reg. UE 2024/1689</span>
-          <h3 style="font-size:1.25rem;">Transparență AI &amp; Clauză Anti-Deepfake</h3>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Marcaje explicite pe fiecare output AI și declarație anti-deepfake obligatorie inserată automat în PDF și Anexa Spark Ads.</p>
-        </article>
-        <article class="card">
-          <span class="pill-ok">🛡️ GDPR 72h &amp; Clean-Room 24h</span>
-          <h3 style="font-size:1.25rem;">Retenție automată &amp; Repo 12 Luni</h3>
-          <p style="color:var(--d-muted); font-size:0.95rem; margin:0;">Ștergere media la max. 72h + curățare post-eveniment, 100% date fictive în demo și cod nou scris curat în hackathon.</p>
-        </article>
+      <div class="slide-body">
+        <div>
+          <h2>Inginerie deterministă peste AI generativ — fără halucinații și fără latență ascunsă.</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="pill accent">INOVAȚIA 1 · ANTI-TAMPERING 1:1</span>
+            <h3>Brief Imutabil + Auto-Shortlist</h3>
+            <p>Preluarea briefului de către agenție folosește blocare pesimistă <span class="mono">SELECT ... FOR UPDATE</span> și protecție <span class="mono">HTTP 409</span> contra dublei conversii. Câmpurile contractuale ale brandului devin read-only garantat server-side.</p>
+          </article>
+          <article class="card">
+            <span class="pill danger">INOVAȚIA 2 · CHENAR RIVAL 2D</span>
+            <h3>v8vis: + Side-Consistency Guard</h3>
+            <p>Decuplăm cadrele JPEG Vision de atașamentele audio (~2s latență Gemini Live) cu probă locală <span class="mono">volumedetect</span>. Gardianul geometric calibrează chenarul exact pe obiectul rival (<span class="mono">FizzPop 00:04</span>), protejând produsul sponsorului din centru.</p>
+          </article>
+          <article class="card">
+            <span class="pill ok">INOVAȚIA 3 · HOOK COACH 0-3s</span>
+            <h3>25 Tipare pe 5 Industrii (0ms Extra)</h3>
+            <p><span class="mono">utils/hook_playbook.py</span> injectează playbook-ul editorial în același apel Gemini Vision și oferă un evaluator determinist offline cu sugestii concrete copy-paste.</p>
+          </article>
+        </div>
+
+        <div class="card-subtle" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <span><strong>Stivă Producție:</strong> Python Flask · PostgreSQL schema izolat <span class="mono">"sponsorsync"</span> (22 tabele, Zero DROP) · Gunicorn 2 workeri · Nginx SSL</span>
+          <span class="pill">Fonturi locale WOFF2/TTF · 0 cereri CDN externe</span>
+        </div>
       </div>
 
-      <div class="speaker-notes">
-        <strong>🎙️ Note Speaker (03:35–03:45):</strong> Punctezi scurt în 10 secunde pentru Andrei Pitiș, Laurențiu Bălașa și zona legală: Offline Fallback, Anti-IDOR, SHA-256, EU AI Act, Anti-Deepfake, GDPR 72h.
-      </div>
+      <footer class="slide-foot">
+        <span>Tehnologia rezolvă exact punctele critice de refilmări și dispute comerciale</span>
+        <span>Slide 5 / 8 · Cue 02:55 - 03:10</span>
+      </footer>
     </section>
 
-    <!-- SLIDE 6: CLOSE MEMORABIL & Q&A (03:45 - 04:00) -->
-    <section class="slide" data-time="03:45 - 04:00" style="align-items:center; text-align:center;">
-      <svg width="96" height="96" viewBox="0 0 512 512" role="img" aria-label="Logo SponsorSync Studio">
-        <defs>
-          <linearGradient id="gIndigo6" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#818CF8"/></linearGradient>
-          <linearGradient id="gEmerald6" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#34D399"/></linearGradient>
-        </defs>
-        <rect x="16" y="16" width="480" height="480" rx="112" fill="#06070D" stroke="#2E3654" stroke-width="8"/>
-        <rect x="108" y="136" width="212" height="156" rx="78" fill="none" stroke="url(#gIndigo6)" stroke-width="34" stroke-linecap="round"/>
-        <rect x="192" y="220" width="212" height="156" rx="78" fill="none" stroke="url(#gEmerald6)" stroke-width="34" stroke-linecap="round"/>
-        <path d="M 192 214 A 78 78 0 0 1 270 136" fill="none" stroke="url(#gIndigo6)" stroke-width="34" stroke-linecap="round"/>
-        <circle cx="256" cy="256" r="22" fill="#06070D" stroke="#F8FAFC" stroke-width="6"/>
-        <circle cx="256" cy="256" r="8" fill="#F8FAFC"/>
-      </svg>
+    <!-- SLIDE 6: IMPACT & MODEL COMERCIAL SAAS -->
+    <section class="slide" data-time="03:10 - 03:25" data-note="Impact & Aplicabilitate (15s): „Economia este măsurabilă: 4.5 ore salvate pe livrabil și 35% mai puține refilmări înseamnă peste 2.300 EUR economisiți lunar la o agenție cu 8 campanii. Monetizăm cu SaaS clar 49 / 149 / 399 EUR pe lună și creștere virală B2B prin link-ul 1-click primit de fiecare brand.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>05 · Impact Măsurabil & Model Comercial SaaS</span>
+        </div>
+        <span class="pill ok">IMPACT 30% · APLICABILITATE 15%</span>
+      </header>
 
-      <span class="eyebrow">Entertainment 2.0 • Fără Haos</span>
-      <h2 class="hero-title" style="max-width:920px;">
-        Brief în 30s. Aprobat cu 1 click. Dovedit cu SHA-256.
-      </h2>
-      <p class="lead" style="margin:0 auto;">
-        <strong>SponsorSync Studio</strong> • CRSS Team • HACKSTAGE 2026
-      </p>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card-accent">
+            <div class="kpi-num text-accent">4.5 ore</div>
+            <h3>Salvate per livrabil</h3>
+            <p>De la citirea PDF-ului și verificarea exclusivității până la audit video și facturare XML.</p>
+          </div>
+          <div class="card-ok">
+            <div class="kpi-num text-ok">-35%</div>
+            <h3>Reducere refaceri & reshoot-uri</h3>
+            <p>Creatorul corectează rivalii (<span class="mono">00:04</span>) și hook-ul (<span class="mono">0-3s</span>) înainte ca brandul să vadă draftul.</p>
+          </div>
+          <div class="card">
+            <div class="kpi-num">&gt; 2.300 EUR</div>
+            <h3>Economie / lună / agenție</h3>
+            <p>Calculat pe reperul de <span class="mono">8 campanii / 48 livrabile</span> în calculatorul ROI live din <span class="mono">/sponsorsync/despre</span>.</p>
+          </div>
+        </div>
 
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:8px;">
-        <span class="pill-ok mono">https://cr-dev-2026.com/</span>
-        <span class="eyebrow">Vă mulțumim — Gata de Q&amp;A (3:00 min)!</span>
+        <div class="grid-3">
+          <article class="card-subtle">
+            <span class="step-num">STARTER · BOUTIQUE</span>
+            <h3>49 EUR / lună</h3>
+            <p>10 campanii active · 512 MB media (retenție GDPR 72h) · Verificare AI + Offline Fallback.</p>
+          </article>
+          <article class="card tier-featured">
+            <span class="pill accent">RECOMANDAT · PRO AGENCIES</span>
+            <h3>149 EUR / lună</h3>
+            <p>50 campanii · 2 GB media · Inbox Branduri + Auto-Shortlist + Spark Ads DOCX + e-Factura XML.</p>
+          </article>
+          <article class="card-subtle">
+            <span class="step-num">ENTERPRISE · NETWORKS</span>
+            <h3>399 EUR / lună</h3>
+            <p>500 campanii · 25 GB · Izolare multi-agenție strictă + audit trail complet + webhook-uri.</p>
+          </article>
+        </div>
       </div>
 
-      <div class="speaker-notes">
-        <strong>🎙️ Note Speaker (03:45–04:00):</strong> Oprește-te cu 3–5 secunde înainte de 04:00, zâmbește, contact vizual cu juriul: „Vă mulțumim și vă ascultăm întrebările!”
-      </div>
+      <footer class="slide-foot">
+        <span>Motor Viral B2B: Fiecare link QR 1-click trimis unui Brand nou îl convertește în potențial client de Portal Brief</span>
+        <span>Slide 6 / 8 · Cue 03:10 - 03:25</span>
+      </footer>
     </section>
 
+    <!-- SLIDE 7: REZILIENTA, SECURITATE & CONFORMITATE -->
+    <section class="slide" data-time="03:25 - 03:35" data-note="Conformitate & Reziliență (10s): „Platforma este construită pentru producție din prima zi: Offline Fallback garantat conform Art. 12.2, transparență EU AI Act, clauză Anti-Deepfake, retenție GDPR 72h, izolare OWASP Anti-IDOR / Anti-XXE și repository privat read-only 12 luni pentru HACKSTAGE.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>06 · Reziliență, Securitate & Conformitate HACKSTAGE</span>
+        </div>
+        <span class="pill ok">AUDIT OWASP · EU AI ACT · GDPR 72H</span>
+      </header>
+
+      <div class="slide-body grid-2">
+        <article class="card">
+          <span class="pill accent">REZILIENȚĂ & ACCES CONTROLAT</span>
+          <ul class="clean-list">
+            <li><strong>Offline Fallback Mode (Art. 12.2):</strong> Comutare automată la timeout/offline sau manual din Admin — audit 9:16, SHA-256, PDF, DOCX și XML rulează 100% local.</li>
+            <li><strong>Anti-IDOR & Izolare Multi-Tenant:</strong> Tokenuri criptografice de înaltă entropie pe camera Brand; zero acces cross-agency.</li>
+            <li><strong>Upload & XML Defense:</strong> Magic Bytes (<span class="mono">.mp4/.mov</span> max 25 MB), <span class="mono">defusedxml</span> Anti-XXE, SQL strict parametrizat <span class="mono">%s</span>.</li>
+            <li><strong>Zero Dependențe Externe:</strong> Fonturi locale <span class="mono">WOFF2/TTF</span>, video preview și demo clips locale, zero CDN.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="pill ok">CONFORMITATE LEGALĂ & REGULAMENT</span>
+          <ul class="clean-list">
+            <li><strong>EU AI Act (Reg. UE 2024/1689):</strong> Etichetare explicită a evaluărilor AI în interfață, PDF SHA-256 și documentație.</li>
+            <li><strong>Clauză Anti-Deepfake (Art. 9.2):</strong> Consimțământ obligatoriu la upload Creator, inserat automat în PDF și Anexa Spark Ads DOCX.</li>
+            <li><strong>GDPR 72h & Date Fictive (Art. 9.1 / 9.3):</strong> Expirare media la <span class="mono">72h</span> + curățare 1-click în Admin; 100% branduri sintetice (<span class="mono">CitrusWave</span>, <span class="mono">FizzPop</span>).</li>
+            <li><strong>Repo Privat 12 Luni (Art. 5.2 / 5.5 / 8.4):</strong> Acces <span class="mono">read-only</span> organizator până la <span class="mono">13 Dec 2027</span>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <footer class="slide-foot">
+        <span>/api/sponsorsync/ready → 22/22 tabele · 13/13 șabloane · stealth_zero_identity_leaks: true</span>
+        <span>Slide 7 / 8 · Cue 03:25 - 03:35</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 8: INCHIDERE & Q&A -->
+    <section class="slide" data-time="03:35 - 03:45" data-note="Închidere (10s): „Brief PDF în 30 de secunde. Rival oprit la 00:04. Aprobat cu 1-Click QR. Dovedit cu SHA-256. Vă invităm să scanați link-ul live și suntem pregătiți pentru întrebările juriului.”">
+      <header class="slide-top">
+        <div class="brand-lockup">
+          <span>SponsorSync Studio · Final & Q&A</span>
+        </div>
+        <span class="pill ok">PREZENTARE 03:45 · MARJĂ 15s · Q&A 03:00</span>
+      </header>
+
+      <div class="slide-body" style="align-items:center;text-align:center;">
+        <span class="pill accent">CRSS TEAM · TEMA #03 BRAND PARTNERSHIPS</span>
+        <h1 style="max-width:22ch;">Brief PDF în 30s. Rival oprit la <span class="text-danger">00:04</span>. Aprobat cu <span class="text-accent">1-Click QR</span>. Dovedit cu <span class="text-ok">SHA-256</span>.</h1>
+        <p class="lead" style="text-align:center;">Platformă live în producție, pregătită pentru utilizare reală din prima zi și complet imună la căderile de rețea.</p>
+
+        <div class="grid-3" style="width:100%;max-width:1080px;text-align:left;">
+          <div class="card">
+            <span class="step-num">APLICAȚIE LIVE VPS</span>
+            <h3>https://cr-dev-2026.com/sponsorsync</h3>
+            <p>Conturi demo 1-click + Public Brand Request fără autentificare.</p>
+          </div>
+          <div class="card">
+            <span class="step-num">REPOSITORY PRIVAT (ART. 5.2)</span>
+            <h3>github.com/praetor1987/sponsorsync</h3>
+            <p>Branch <span class="mono">main</span> · Acces <span class="mono">read-only</span> 12 luni până la 13 Dec 2027.</p>
+          </div>
+          <div class="card-ok">
+            <span class="step-num">SESIUNE ÎNTREBĂRI JURIU</span>
+            <h3>3 Minute Q&A</h3>
+            <p>Pregătiți pe Impact, Tehnic/AI, e-Factura XML, GDPR 72h & Securitate.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span>Vă mulțumim! · SponsorSync Studio — HACKSTAGE 2026</span>
+        <span>Slide 8 / 8 · Cue 03:35 - 03:45</span>
+      </footer>
+    </section>
   </main>
 
-  <!-- DISCRETE PRESENTER HUD -->
-  <footer class="deck-hud">
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-      <strong class="mono" id="slideCounter">Slide 1 / 6</strong>
-      <span class="mono" id="slideCue" style="color:var(--d-indigo);">00:00 - 00:10</span>
-      <span class="mono" id="hudClock" style="color:var(--d-ok); font-weight:700;">⏱ 00:00 / 04:00</span>
+  <aside class="speaker-notes" id="speaker-notes" aria-live="polite">
+    <div class="speaker-notes-head">
+      <h4>Notițe Prezentator (Cue Curent)</h4>
+      <button type="button" class="hud-btn" id="btn-close-notes">Închide (N)</button>
     </div>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <button id="btnPrev" class="hud-btn" type="button">← Înapoi</button>
-      <button id="btnNext" class="hud-btn hud-btn-primary" type="button">Înainte →</button>
-      <button id="btnClock" class="hud-btn" type="button" title="Tasta S">▶ Timer (S)</button>
-      <button id="btnNotes" class="hud-btn" type="button" title="Tasta N">Note (N)</button>
-      <button id="btnTheme" class="hud-btn" type="button" title="Tasta T">Dark / Light (T)</button>
-      <button id="btnFull" class="hud-btn" type="button" title="Tasta F">Fullscreen (F)</button>
-      <button id="btnPrint" class="hud-btn" type="button" title="Tasta P">Print PDF (P)</button>
+    <p id="speaker-notes-body"></p>
+  </aside>
+
+  <nav class="deck-hud" aria-label="Controale prezentare">
+    <div class="hud-group">
+      <button type="button" class="hud-btn" id="btn-prev" title="Înapoi (Săgeată Stânga)">← Înapoi</button>
+      <span class="pill" id="slide-counter">1 / 8</span>
+      <button type="button" class="hud-btn primary" id="btn-next" title="Înainte (Săgeată Dreapta / Space)">Înainte →</button>
+      <span class="pill accent" id="slide-cue">00:00 - 00:15</span>
     </div>
-  </footer>
+
+    <div class="hud-group">
+      <span class="timer-badge" id="timer-display" title="Țintă scenă: 03:45 (limită regulament 04:00)">00:00 / 03:45</span>
+      <button type="button" class="hud-btn" id="btn-timer-toggle" title="Pornește / Pune pauză (S)">Start (S)</button>
+      <button type="button" class="hud-btn" id="btn-timer-reset" title="Resetează cronometru (R)">Reset</button>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" class="hud-btn" id="btn-notes" title="Notițe prezentator (N)">Notițe (N)</button>
+      <button type="button" class="hud-btn" id="btn-theme" title="Comută Dark / Light (T)">Mod Light (T)</button>
+      <button type="button" class="hud-btn" id="btn-fullscreen" title="Ecran complet (F)">Fullscreen (F)</button>
+      <button type="button" class="hud-btn" id="btn-print" title="Export PDF landscape (P)">PDF (P)</button>
+    </div>
+  </nav>
 
   <script>
     (function () {
-      const slides = Array.from(document.querySelectorAll('.slide'));
-      let idx = 0;
-      let sec = 0;
-      let running = null;
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const progressFill = document.getElementById("progress-fill");
+      const counterEl = document.getElementById("slide-counter");
+      const cueEl = document.getElementById("slide-cue");
+      const notesPanel = document.getElementById("speaker-notes");
+      const notesBody = document.getElementById("speaker-notes-body");
+      const timerDisplay = document.getElementById("timer-display");
+      const btnTimerToggle = document.getElementById("btn-timer-toggle");
+      const btnTheme = document.getElementById("btn-theme");
 
-      function show(i) {
-        idx = Math.max(0, Math.min(slides.length - 1, i));
-        slides.forEach((s, k) => s.classList.toggle('active', k === idx));
-        document.getElementById('slideCounter').textContent = `Slide ${idx + 1} / ${slides.length}`;
-        document.getElementById('slideCue').textContent = slides[idx].dataset.time || '';
-        document.getElementById('progressFill').style.width = `${((idx + 1) / slides.length) * 100}%`;
+      let currentIndex = 0;
+      let elapsedSec = 0;
+      let timerId = null;
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
       }
 
-      function fmt(n) {
-        return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
-      }
-
-      function toggleTimer() {
-        const btn = document.getElementById('btnClock');
-        const el = document.getElementById('hudClock');
-        if (running) {
-          clearInterval(running);
-          running = null;
-          btn.textContent = '▶ Timer (S)';
-        } else {
-          if (sec >= 240) sec = 0;
-          btn.textContent = '⏸ Pauză (S)';
-          running = setInterval(() => {
-            sec++;
-            el.textContent = `⏱ ${fmt(sec)} / 04:00`;
-            el.style.color = sec > 225 ? 'var(--d-err)' : (sec > 195 ? 'var(--d-warn)' : 'var(--d-ok)');
-            if (sec >= 240) { clearInterval(running); running = null; btn.textContent = '↺ Reset (S)'; }
-          }, 1000);
+      function renderTimer() {
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+        timerDisplay.textContent = `${pad(mins)}:${pad(secs)} / 03:45`;
+        timerDisplay.classList.remove("warn", "err");
+        if (elapsedSec >= 225) {
+          timerDisplay.classList.add("err");
+        } else if (elapsedSec >= 210) {
+          timerDisplay.classList.add("warn");
         }
       }
 
+      function toggleTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+          btnTimerToggle.textContent = "Continuă (S)";
+          return;
+        }
+        btnTimerToggle.textContent = "Pauză (S)";
+        timerId = setInterval(() => {
+          elapsedSec += 1;
+          renderTimer();
+        }, 1000);
+      }
+
+      function resetTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        elapsedSec = 0;
+        btnTimerToggle.textContent = "Start (S)";
+        renderTimer();
+      }
+
+      function showSlide(index) {
+        currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle("is-active", idx === currentIndex);
+        });
+        const active = slides[currentIndex];
+        counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+        cueEl.textContent = active.dataset.time || "";
+        notesBody.textContent = active.dataset.note || "";
+        progressFill.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+      }
+
       function toggleTheme() {
-        const html = document.documentElement;
-        html.setAttribute('data-deck-theme', html.getAttribute('data-deck-theme') === 'dark' ? 'light' : 'dark');
+        const root = document.documentElement;
+        const isDark = root.getAttribute("data-deck-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        root.setAttribute("data-deck-theme", next);
+        btnTheme.textContent = next === "dark" ? "Mod Light (T)" : "Mod Dark (T)";
       }
 
       function toggleFullscreen() {
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+          document.documentElement.requestFullscreen?.().catch(() => {});
         } else {
-          document.exitFullscreen && document.exitFullscreen().catch(() => {});
+          document.exitFullscreen?.().catch(() => {});
         }
       }
 
-      document.getElementById('btnPrev').addEventListener('click', () => show(idx - 1));
-      document.getElementById('btnNext').addEventListener('click', () => show(idx + 1));
-      document.getElementById('btnClock').addEventListener('click', toggleTimer);
-      document.getElementById('btnNotes').addEventListener('click', () => document.body.classList.toggle('show-notes'));
-      document.getElementById('btnTheme').addEventListener('click', toggleTheme);
-      document.getElementById('btnFull').addEventListener('click', toggleFullscreen);
-      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById("btn-prev").addEventListener("click", () => showSlide(currentIndex - 1));
+      document.getElementById("btn-next").addEventListener("click", () => showSlide(currentIndex + 1));
+      document.getElementById("btn-timer-toggle").addEventListener("click", toggleTimer);
+      document.getElementById("btn-timer-reset").addEventListener("click", resetTimer);
+      document.getElementById("btn-notes").addEventListener("click", () => notesPanel.classList.toggle("is-open"));
+      document.getElementById("btn-close-notes").addEventListener("click", () => notesPanel.classList.remove("is-open"));
+      document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+      document.getElementById("btn-fullscreen").addEventListener("click", toggleFullscreen);
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
-        else if (e.key.toLowerCase() === 'n') document.body.classList.toggle('show-notes');
-        else if (e.key.toLowerCase() === 't') toggleTheme();
-        else if (e.key.toLowerCase() === 's') toggleTimer();
-        else if (e.key.toLowerCase() === 'f') toggleFullscreen();
-        else if (e.key.toLowerCase() === 'p') window.print();
+      document.addEventListener("keydown", (event) => {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")) return;
+        switch (event.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+            event.preventDefault();
+            showSlide(currentIndex + 1);
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+            event.preventDefault();
+            showSlide(currentIndex - 1);
+            break;
+          case "Home":
+            event.preventDefault();
+            showSlide(0);
+            break;
+          case "End":
+            event.preventDefault();
+            showSlide(slides.length - 1);
+            break;
+          case "s":
+          case "S":
+            event.preventDefault();
+            toggleTimer();
+            break;
+          case "r":
+          case "R":
+            event.preventDefault();
+            resetTimer();
+            break;
+          case "n":
+          case "N":
+            event.preventDefault();
+            notesPanel.classList.toggle("is-open");
+            break;
+          case "t":
+          case "T":
+            event.preventDefault();
+            toggleTheme();
+            break;
+          case "f":
+          case "F":
+            event.preventDefault();
+            toggleFullscreen();
+            break;
+          case "p":
+          case "P":
+            event.preventDefault();
+            window.print();
+            break;
+          case "Escape":
+            notesPanel.classList.remove("is-open");
+            break;
+        }
       });
 
-      show(0);
+      showSlide(0);
+      renderTimer();
     })();
   </script>
 </body>
